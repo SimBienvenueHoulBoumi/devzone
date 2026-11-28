@@ -47,10 +47,16 @@ func TestClaudeHookFailsClosedOnUnusablePrograms(t *testing.T) {
 	}
 }
 
-// TestClaudeHookWithBuiltPod checks the hook end to end against the program
-// built from the pod entry point: only an announced allowed call passes.
-func TestClaudeHookWithBuiltPod(t *testing.T) {
-	program := buildPodProgram(t)
+// TestClaudeHookWithBuiltPrograms checks the hook end to end against both
+// built programs: only an announced allowed call passes on either side.
+func TestClaudeHookWithBuiltPrograms(t *testing.T) {
+	programs := []struct {
+		name  string
+		build func(*testing.T) string
+	}{
+		{"pod", buildPodProgram},
+		{"host", buildHostProgram},
+	}
 	forbidden := "\x64\x6f\x63\x6b\x65\x72" + " ps"
 	refusal := "devzone guard unavailable: command refused"
 	cases := []struct {
@@ -61,17 +67,22 @@ func TestClaudeHookWithBuiltPod(t *testing.T) {
 		{"forbidden", forbidden, 2},
 		{"allowed", "kubectl get pods", 0},
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			code, out, errOut := runHook(t, program, callInput(t, "claude", tc.cmd))
-			if code != tc.code || out != "" {
-				t.Fatalf("code %d, stdout %q; want %d and no stdout", code, out, tc.code)
-			}
-			if tc.code == 2 && !strings.Contains(errOut, refusal) {
-				t.Fatalf("stderr %q does not contain the hook refusal", errOut)
-			}
-			if tc.code == 0 && errOut != "" {
-				t.Fatalf("allowed call wrote stderr %q", errOut)
+	for _, source := range programs {
+		t.Run(source.name, func(t *testing.T) {
+			program := source.build(t)
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					code, out, errOut := runHook(t, program, callInput(t, "claude", tc.cmd))
+					if code != tc.code || out != "" {
+						t.Fatalf("code %d, stdout %q; want %d and no stdout", code, out, tc.code)
+					}
+					if tc.code == 2 && !strings.Contains(errOut, refusal) {
+						t.Fatalf("stderr %q does not contain the hook refusal", errOut)
+					}
+					if tc.code == 0 && errOut != "" {
+						t.Fatalf("allowed call wrote stderr %q", errOut)
+					}
+				})
 			}
 		})
 	}
@@ -86,6 +97,19 @@ func buildPodProgram(t *testing.T) string {
 	build.Env = hookEnv()
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build pod program: %v\n%s", err, output)
+	}
+	return program
+}
+
+// buildHostProgram builds the workstation CLI into a temporary directory so
+// the hook matrix also proves the host program guards tool calls.
+func buildHostProgram(t *testing.T) string {
+	t.Helper()
+	program := filepath.Join(t.TempDir(), "devzone-host")
+	build := exec.Command("go", "build", "-o", program, "../../../../cmd/devzone")
+	build.Env = hookEnv()
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build host program: %v\n%s", err, output)
 	}
 	return program
 }
