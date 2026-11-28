@@ -575,9 +575,9 @@ The family is deduced from the chart: `dependencies:` present = wrapper, otherwi
 
 **Check**
 
-The script `manage/scripts/ci/check-charts.sh` applies the convention to each folder of `charts/` and to any `charts/devzone-<x>` reference in the code; it runs `helm lint` and the rendering when helm is present. A failure is shown as `✖ charts/<x> : <rule>` and fails the check. Before applying a chart, devzone checks that `charts/devzone-<service>/Chart.yaml` exists and carries `name: devzone-<service>`; otherwise it stops before any call to `kubectl` or `helm`, exits with code 2 and shows `✖ <service> : chart charts/devzone-<service> missing or misnamed (manage/docs/reference.md#devzone-charts)`. The catalog callers (`app.sh`, `mysql.sh`) receive this failure as an ordinary failure and exit with code 1.
+The check `devzone-checks charts` applies the convention to each folder of `charts/` and to any `charts/devzone-<x>` reference in the code; it runs `helm lint` and the rendering when helm is present. A failure is shown as `✖ charts/<x> : <rule>` and fails the check. Before applying a chart, devzone checks that `charts/devzone-<service>/Chart.yaml` exists and carries `name: devzone-<service>`; otherwise it stops before any call to `kubectl` or `helm`, exits with code 2 and shows `✖ <service> : chart charts/devzone-<service> missing or misnamed (manage/docs/reference.md#devzone-charts)`. The catalog callers (`app.sh`, `mysql.sh`) receive this failure as an ordinary failure and exit with code 1.
 
-**Adding a service**: create `charts/devzone-<service>` according to the family, add the useful common values, run `bash manage/scripts/ci/check-charts.sh`, then a test `chart-<service>.bats` (lint and rendering).
+**Adding a service**: create `charts/devzone-<service>` according to the family, add the useful common values, run `devzone-checks charts`, then a test `chart-<service>.bats` (lint and rendering).
 
 ## Argo CD
 
