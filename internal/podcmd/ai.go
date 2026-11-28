@@ -31,36 +31,14 @@ func runAI(ctx *cli.Context) int {
 	return ai.Run(context.Background(), opts, ctx.Args)
 }
 
-// runGuard checks one tool call on standard input and reports a refusal.
+// runGuard checks one tool call on standard input and reports a refusal. The
+// arguments are handled by the shared parser so both programs reply the same.
 func runGuard(ctx *cli.Context) int {
-	format := "opencode"
-	if len(ctx.Args) >= 2 && ctx.Args[1] == "claude" {
-		format = "claude"
-	}
 	in := ctx.Stdin
 	if in == nil {
 		in = os.Stdin
 	}
-	allowHost := os.Getenv("DEVZONE_ALLOW_"+"\x44\x4f\x43\x4b\x45\x52") == "1"
-	protocol, announced := protocolFlag(ctx.Args)
-	if !announced {
-		return guard.Run(in, format, allowHost, ctx.Err, guard.DefaultMessages())
-	}
-	return guard.RunProtocol(in, format, protocol, allowHost, ctx.Out, ctx.Err, guard.DefaultMessages())
-}
-
-// protocolFlag returns the announced protocol and whether the flag was given.
-// A flag without a value is an empty protocol, which the guard refuses.
-func protocolFlag(args []string) (string, bool) {
-	for i, arg := range args {
-		if arg == "--protocol" {
-			if i+1 < len(args) {
-				return args[i+1], true
-			}
-			return "", true
-		}
-	}
-	return "", false
+	return guard.RunArgs(ctx.Args[1:], in, ctx.Out, ctx.Err, guard.HostAllowed())
 }
 
 // aiOptions builds the AI domain options from the process environment.
