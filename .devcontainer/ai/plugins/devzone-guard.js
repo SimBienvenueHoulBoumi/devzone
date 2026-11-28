@@ -1,38 +1,40 @@
-// Guard for opencode 1.x: blocks Docker commands in devzone (Kubernetes-first).
-// Each shell tool call is checked by docker-guard.sh. Exit code 2: error shown
-// to the agent with stderr message. Script absent or failing: nothing blocked.
-// The installed copy (devzone enable ai) replaces the placeholder below with
-// the script path; DEVZONE_DOCKER_GUARD overrides it. The script is resolved
-// from the plugin location itself (.devcontainer/ai/plugins -> ../docker-guard.sh).
+// Guard for opencode 1.x: checks every shell tool call in devzone (Kubernetes-first).
+// The call goes to the Go guard through DEVZONE_BIN or the devzone on PATH.
+// Only the exact `devzone-guard/1 allow` line with exit code 0 permits a call.
+// A missing, old, failing or timed-out guard refuses the call.
 import { spawnSync } from "node:child_process"
-import { existsSync } from "node:fs"
-import { fileURLToPath } from "node:url"
-import { dirname, join } from "node:path"
 
-const INSTALLED = process.env.DEVZONE_DOCKER_GUARD || "__DEVZONE_DOCKER_GUARD__"
+const allowLine = "devzone-guard/1 allow"
+const refusal = "devzone guard unavailable: command refused"
 
-function guardScript() {
-  if (INSTALLED && INSTALLED.indexOf("__DEVZONE_DOCKER_GUARD__") !== 0 && existsSync(INSTALLED)) {
-    return INSTALLED
-  }
-  const script = join(dirname(fileURLToPath(import.meta.url)), "..", "docker-guard.sh")
-  if (existsSync(script)) {
-    return script
-  }
-  return null
+// guardFailure builds the refusal error, using the guard's own stderr when it
+// has text so the agent sees why the call was blocked.
+function guardFailure(result) {
+  const stderr = String(result.stderr || "").trim()
+  return new Error(stderr || refusal)
 }
 
+// checkCall sends one tool call to the guard and throws unless the guard
+// announces protocol 1 on stdout and exits with status 0. Every other outcome
+// is a refusal, including a spawn error or a timeout.
+export function checkCall(tool, args, cwd) {
+  const result = spawnSync(process.env.DEVZONE_BIN || "devzone", ["ai", "guard", "--protocol", "1"], {
+    input: JSON.stringify({ tool, args, cwd }),
+    encoding: "utf8",
+    timeout: 3000,
+  })
+  const stdout = String(result.stdout || "").replace(/\r?\n$/, "")
+  if (result.error || result.status !== 0 || stdout !== allowLine) {
+    throw guardFailure(result)
+  }
+}
+
+// DevzoneGarde registers the guard before each opencode 1.x tool execution.
 export const DevzoneGarde = async (ctx) => {
   const cwd = ctx?.directory || ctx?.location?.directory || process.cwd()
-  const script = guardScript()
   return {
     "tool.execute.before": async (input, output) => {
-      if (!script || !existsSync(script)) return
-      const r = spawnSync("bash", [script], {
-        input: JSON.stringify({ tool: input.tool, args: output.args, cwd }),
-        encoding: "utf8",
-      })
-      if (r.status === 2) throw new Error((r.stderr || "").trim())
+      checkCall(input.tool, output.args, cwd)
     },
   }
 }
