@@ -15,8 +15,8 @@ func withCode(t *testing.T, f fixture) fixture {
 	dir := t.TempDir()
 	files := map[string]string{
 		"opencode.jsonc":                 opencodeMarker + "\n{}\n",
-		"ai/plugins/devzone-guard.js":    "const guard = \"__DEVZONE_" + "\x44\x4f\x43\x4b\x45\x52" + "_GUARD__\";\n",
-		"ai/plugins/devzone-guard-v2.js": "const guard = \"__DEVZONE_" + "\x44\x4f\x43\x4b\x45\x52" + "_GUARD__\";\n",
+		"ai/plugins/devzone-guard.js":    "const guard = \"devzone ai guard --protocol 1\"\n",
+		"ai/plugins/devzone-guard-v2.js": "const guard = \"devzone ai guard --protocol 1\"\n",
 		"skills/devzone/SKILL.md":        skillMarker + "\n# devzone\n",
 	}
 	for name, content := range files {
@@ -71,14 +71,14 @@ func TestEnableInstallsAssistantsAndGuard(t *testing.T) {
 		t.Fatalf("out = %q", f.out.String())
 	}
 	settings, err := os.ReadFile(settingsFile(f.o.home()))
-	if err != nil || !strings.Contains(string(settings), "--format claude") ||
+	if err != nil || countCommand(settingsCommands(t, settings), guardHookCommand) != 1 ||
 		!strings.Contains(string(settings), "KUBECONFIG") {
 		t.Fatalf("settings = %q, %v", settings, err)
 	}
 	for _, name := range []string{"devzone-guard.js", "devzone-guard-v2.js"} {
 		path := filepath.Join(f.o.home(), ".config", "opencode", "plugins", name)
 		data, err := os.ReadFile(path)
-		if err != nil || strings.Contains(string(data), "GUARD__") {
+		if err != nil || !strings.Contains(string(data), "ai guard --protocol 1") {
 			t.Fatalf("plugin %s = %q, %v", name, data, err)
 		}
 	}
@@ -131,7 +131,7 @@ func TestDisableRestoresHome(t *testing.T) {
 		}
 	}
 	settings, err := os.ReadFile(settingsFile(f.o.home()))
-	if err != nil || strings.Contains(string(settings), "--format claude") || !strings.Contains(string(settings), "outil-personnel") {
+	if err != nil || countCommand(settingsCommands(t, settings), guardHookCommand) != 0 || !strings.Contains(string(settings), "outil-personnel") {
 		t.Fatalf("settings = %q, %v", settings, err)
 	}
 	if !strings.Contains(f.out.String(), "ai disabled") {

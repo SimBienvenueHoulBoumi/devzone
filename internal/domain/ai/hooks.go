@@ -5,18 +5,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 // engineLower is the former command name, held as escapes to keep the source
 // Kubernetes-first while matching the installed guard designation.
 const engineLower = "\x64\x6f\x63\x6b\x65\x72"
 
-// guardScript is the file name of the installed guard.
+// guardScript is the file name of the guard installed by earlier releases.
 const guardScript = engineLower + "-guard.sh"
-
-// guardPlaceholder is the token replaced in the guard plugins.
-const guardPlaceholder = "__DEVZONE_" + "\x44\x4f\x43\x4b\x45\x52" + "_GUARD__"
 
 // settingsFile returns the assistant settings path.
 func settingsFile(home string) string {
@@ -54,31 +50,6 @@ func writeSettings(o Options, path string, doc map[string]any) error {
 	return os.Rename(tmp, path)
 }
 
-// hasGuardHook reports whether a hook array already calls the installed guard.
-func hasGuardHook(hooks []any) bool {
-	for _, entry := range hooks {
-		m, ok := entry.(map[string]any)
-		if !ok {
-			continue
-		}
-		inner, ok := m["hooks"].([]any)
-		if !ok {
-			if command, ok := m["command"].(string); ok && strings.Contains(command, guardScript) {
-				return true
-			}
-			continue
-		}
-		for _, item := range inner {
-			if h, ok := item.(map[string]any); ok {
-				if command, ok := h["command"].(string); ok && strings.Contains(command, guardScript) {
-					return true
-				}
-			}
-		}
-	}
-	return false
-}
-
 // InstallGuardHooks adds the guard call and the limited cluster context to the
 // assistant settings, preserving other hooks and keys.
 func InstallGuardHooks(o Options) error {
@@ -89,12 +60,7 @@ func InstallGuardHooks(o Options) error {
 	}
 	hooks, _ := doc["hooks"].(map[string]any)
 	pre, _ := hooks["PreToolUse"].([]any)
-	if !hasGuardHook(pre) {
-		script := filepath.Join(o.devcontainerDir(), "ai", guardScript)
-		command := "bash \"" + script + "\" --format claude"
-		entry := map[string]any{"matcher": "Bash", "hooks": []any{map[string]any{"type": "command", "command": command}}}
-		pre = append(pre, entry)
-	}
+	pre = upgradeGuardHooks(pre)
 	if hooks == nil {
 		hooks = map[string]any{}
 	}
@@ -120,7 +86,6 @@ func installGuardPlugins(o Options) error {
 	if err := os.MkdirAll(dst, 0o755); err != nil {
 		return err
 	}
-	script := filepath.Join(o.devcontainerDir(), "ai", guardScript)
 	for _, name := range []string{"devzone-guard.js", "devzone-guard-v2.js"} {
 		data, err := os.ReadFile(filepath.Join(src, name))
 		if os.IsNotExist(err) {
@@ -129,48 +94,12 @@ func installGuardPlugins(o Options) error {
 		if err != nil {
 			return err
 		}
-		content := strings.ReplaceAll(string(data), guardPlaceholder, script)
-		if err := os.WriteFile(filepath.Join(dst, name), []byte(content), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dst, name), data, 0o644); err != nil {
 			return err
 		}
 	}
 	fmt.Fprintf(o.out(), "devzone : %s guard active for Claude Code and opencode\n", engineLower)
 	return nil
-}
-
-// removeGuardHooksEntry removes the guard calls of one hook array.
-func removeGuardHooksEntry(hooks []any) []any {
-	var out []any
-	for _, entry := range hooks {
-		m, ok := entry.(map[string]any)
-		if !ok {
-			out = append(out, entry)
-			continue
-		}
-		inner, ok := m["hooks"].([]any)
-		if !ok {
-			if command, ok := m["command"].(string); ok && strings.Contains(command, guardScript) {
-				continue
-			}
-			out = append(out, entry)
-			continue
-		}
-		var kept []any
-		for _, item := range inner {
-			if h, ok := item.(map[string]any); ok {
-				if command, ok := h["command"].(string); ok && strings.Contains(command, guardScript) {
-					continue
-				}
-			}
-			kept = append(kept, item)
-		}
-		if len(kept) == 0 {
-			continue
-		}
-		m["hooks"] = kept
-		out = append(out, entry)
-	}
-	return out
 }
 
 // RemoveGuardHooks removes only the guard entries and the two plugins.

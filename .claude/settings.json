@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.devcontainer/ai/docker-guard.sh\" --format claude"
+            "command": "bash -c 'o=$(devzone ai guard claude --protocol 1); [ \"$o\" = \"devzone-guard/1 allow\" ] || { echo \"devzone guard unavailable: command refused\" >&2; exit 2; }'"
           }
         ]
       }
