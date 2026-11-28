@@ -8,7 +8,7 @@ import (
 )
 
 // engineLower is the former command name, held as escapes to keep the source
-// Kubernetes-first while matching the installed guard designation.
+// Kubernetes-first while matching hooks installed by earlier releases.
 const engineLower = "\x64\x6f\x63\x6b\x65\x72"
 
 // guardScript is the file name of the guard installed by earlier releases.
@@ -79,7 +79,7 @@ func InstallGuardHooks(o Options) error {
 	return installGuardPlugins(o)
 }
 
-// installGuardPlugins installs the two plugins that call the installed guard.
+// installGuardPlugins installs the two plugins that call `devzone ai guard`.
 func installGuardPlugins(o Options) error {
 	src := filepath.Join(o.devcontainerDir(), "ai", "plugins")
 	dst := filepath.Join(o.home(), ".config", "opencode", "plugins")
