@@ -7,8 +7,8 @@ import (
 	"io"
 )
 
-// Messages holds the two refusal texts of the guard, kept identical to the
-// message files used by the installed hook.
+// Messages holds the two refusal texts of `devzone ai guard`, kept identical
+// to the frozen wording shown to agents.
 type Messages struct {
 	Refusal     string
 	KubeRefusal string

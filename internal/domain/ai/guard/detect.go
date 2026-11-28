@@ -12,7 +12,7 @@ import (
 var kubePattern = regexp.MustCompile(`\.kube/hote\.config|\.kube-host|(?:^|[^\w])KUBECONFIG\s*=|(?:^|[^\w])export\s+KUBECONFIG\b|--kubeconfig(?:[=\s]|$)`)
 
 // engineWord is the refused word, held as escapes to keep the source wording
-// Kubernetes-first while the pattern still matches the installed guard.
+// Kubernetes-first while the pattern matches the command word.
 const engineWord = "\x64\x6f\x63\x6b\x65\x72"
 
 // commandPattern recognizes the refused command word with a word boundary.

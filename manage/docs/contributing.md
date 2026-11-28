@@ -25,6 +25,8 @@ In CI, the `fonctionnel` workflow runs pod-workspace scenarios on a kind cluster
 
 **Go tests that run Git.** The pre-push hook runs `go test` with the `GIT_*` variables of the repository: a test that runs `git` without clearing them writes to the real repository, even with `git -C`. Use the shared helpers of `internal/framework/testhygiene`; a guard test fails otherwise.
 
+**Agent command guard.** The guard is the Go command `devzone ai guard`; its frozen command corpus lives in `internal/domain/ai/guard/parity_data_*_test.go`. The Claude Code hook and both opencode plugins allow a call only when the guard announces `devzone-guard/1 allow`. There is no installed guard script and no shell test for it.
+
 
 
 ## Versions and delivery

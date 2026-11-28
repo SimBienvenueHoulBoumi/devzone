@@ -59,7 +59,7 @@ devzone is described with **the cluster**, **the pod** and **the nodes**; never 
 
 For a disposable test, create a disposable **pod** or **namespace** (`kubectl run`, `kubectl create ns`), then delete it. Do not run `docker`.
 
-A guard stops agents that run `docker` or `docker-compose`; `DEVZONE_ALLOW_DOCKER=1` is reserved for an action on the **host** itself, never on the cluster.
+The agent command guard is `devzone ai guard`: it refuses the container-engine command word. The explicit host override is reserved for an action on the **host** itself, never on the cluster.
 
 ## Kubernetes services and workspace
 
