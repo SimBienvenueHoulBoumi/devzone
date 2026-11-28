@@ -17,6 +17,12 @@ import (
 // the exit status. Without argument, the help is shown, as manage/devzone does.
 // Standard input is passed on to the delegated bash command.
 func Run(args []string, out, errOut io.Writer) int {
+	// The guard runs before the folder-name routing and before the pod refusal:
+	// the hook calls it on both programs, including when the host binary is
+	// installed inside the pod (#980).
+	if len(args) >= 2 && args[0] == "ai" && args[1] == "guard" {
+		return runAIGuard(args[2:], out, errOut)
+	}
 	if refuseInPod(errOut) {
 		return 1
 	}
