@@ -33,6 +33,11 @@ var namespaceLiteralAllowance = []struct {
 		needles: []string{"Chart:", `"charts"`},
 	},
 	{
+		reason:  "chart folder names",
+		names:   []string{config.NamespacePostgres, config.NamespaceGitLab},
+		needles: []string{`"postgres": "devzone-postgres"`, `"gitlab":   "devzone-gitlab"`},
+	},
+	{
 		reason: "Application name (workspace or GitLab)",
 		names:  []string{config.NamespaceWorkspace, config.NamespaceGitLab},
 		needles: []string{

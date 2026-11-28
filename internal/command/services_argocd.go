@@ -27,6 +27,11 @@ func servicesArgocdToggle(ctx *cli.Context, service, action string, args []strin
 			fmt.Fprintf(ctx.Err, "✖ %s through Argo CD takes no option (got: %s)\n", service, strings.Join(args, " "))
 			return 1
 		}
+		chart, err := argocd.ChartForService(service)
+		if err != nil {
+			fmt.Fprintln(ctx.Err, err)
+			return 1
+		}
 		if code := runWorkstationArgoCD(ctx, "chart-require", service); code != 0 {
 			return code
 		}
@@ -36,7 +41,7 @@ func servicesArgocdToggle(ctx *cli.Context, service, action string, args []strin
 			CodeRoot: filepath.Join(workspace.PackageRoot(), ".devcontainer"),
 			ConfPath: conf.Path,
 			Repo:     os.Getenv("DEVZONE_REPO_URL"),
-			Chart:    "devzone",
+			Chart:    chart,
 		})
 		if err != nil {
 			fmt.Fprintln(ctx.Err, err)

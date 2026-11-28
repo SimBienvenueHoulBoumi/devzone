@@ -67,7 +67,7 @@ func (m *module) catalogApplyCmd(args []string) int {
 	if repoURL == "" {
 		repoURL = "https://github.com/SimBienvenueHoulBoumi/devzone.git"
 	}
-	revision, err := m.argocdRevision()
+	revision, err := m.argocdRevision(app)
 	if err != nil {
 		fmt.Fprintln(m.errOut, err)
 		return 1
@@ -80,9 +80,14 @@ func (m *module) catalogApplyCmd(args []string) int {
 }
 
 // catalogRevisionCmd prints the resolved revision; a failure says why no
-// revision can be used instead of printing an empty line.
+// revision can be used instead of printing an empty line. The service whose
+// chart drives the revision is given as first argument.
 func (m *module) catalogRevisionCmd(args []string) int {
-	revision, err := m.argocdRevision()
+	svc := ""
+	if len(args) > 0 {
+		svc = args[0]
+	}
+	revision, err := m.argocdRevision(svc)
 	if err != nil {
 		fmt.Fprintln(m.errOut, err)
 		return 1
