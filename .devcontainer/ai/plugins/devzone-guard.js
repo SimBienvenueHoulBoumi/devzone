@@ -7,6 +7,13 @@ import { spawnSync } from "node:child_process"
 const allowLine = "devzone-guard/1 allow"
 const refusal = "devzone guard unavailable: command refused"
 
+// guardTimeoutMs returns the guard deadline, ten seconds by default. The
+// override exists so tests can exercise a slow guard without waiting that long.
+function guardTimeoutMs() {
+  const value = Number(process.env.DEVZONE_GUARD_TIMEOUT_MS)
+  return Number.isFinite(value) && value > 0 ? value : 10000
+}
+
 // guardFailure builds the refusal error, using the guard's own stderr when it
 // has text so the agent sees why the call was blocked.
 function guardFailure(result) {
@@ -21,7 +28,7 @@ export function checkCall(tool, args, cwd) {
   const result = spawnSync(process.env.DEVZONE_BIN || "devzone", ["ai", "guard", "--protocol", "1"], {
     input: JSON.stringify({ tool, args, cwd }),
     encoding: "utf8",
-    timeout: 3000,
+    timeout: guardTimeoutMs(),
   })
   const stdout = String(result.stdout || "").replace(/\r?\n$/, "")
   if (result.error || result.status !== 0 || stdout !== allowLine) {

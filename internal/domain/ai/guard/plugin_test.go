@@ -24,7 +24,7 @@ case "${FAKE_GUARD_MODE:-allow}" in
   empty) exit 0 ;;
   refused) printf '%s\n' 'guard refused the command' >&2 ; exit 2 ;;
   extra) printf '%s\n' '` + AllowLine + ` extra' ; exit 0 ;;
-  slow) sleep 5 >/dev/null 2>&1 ; printf '%s\n' '` + AllowLine + `' ; exit 0 ;;
+  slow) sleep 1 >/dev/null 2>&1 ; printf '%s\n' '` + AllowLine + `' ; exit 0 ;;
 esac
 exit 4
 `
@@ -56,18 +56,38 @@ try {
 }
 `
 
-// pluginEnv builds a clean environment with the fake guard and its mode,
-// overriding any host value of those two variables.
+// pluginEnv builds a clean environment with the fake guard, its mode and a
+// short guard deadline, overriding any host value of those variables.
 func pluginEnv(bin, mode string) []string {
-	env := make([]string, 0, len(hookEnv())+2)
+	env := make([]string, 0, len(hookEnv())+3)
 	for _, item := range hookEnv() {
 		key := strings.SplitN(item, "=", 2)[0]
-		if key == "DEVZONE_BIN" || key == "FAKE_GUARD_MODE" {
+		if key == "DEVZONE_BIN" || key == "FAKE_GUARD_MODE" || key == "DEVZONE_GUARD_TIMEOUT_MS" {
 			continue
 		}
 		env = append(env, item)
 	}
-	return append(env, "DEVZONE_BIN="+bin, "FAKE_GUARD_MODE="+mode)
+	return append(env, "DEVZONE_BIN="+bin, "FAKE_GUARD_MODE="+mode, "DEVZONE_GUARD_TIMEOUT_MS=200")
+}
+
+// TestPluginTimeoutDefaultIsTenSeconds checks that the two plugins keep a
+// ten-second guard deadline while accepting the short test override.
+func TestPluginTimeoutDefaultIsTenSeconds(t *testing.T) {
+	sourceDir := filepath.Join("..", "..", "..", "..", ".devcontainer", "ai", "plugins")
+	for _, name := range []string{"devzone-guard.js", "devzone-guard-v2.js"} {
+		t.Run(name, func(t *testing.T) {
+			source, err := os.ReadFile(filepath.Join(sourceDir, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			text := string(source)
+			for _, fragment := range []string{"DEVZONE_GUARD_TIMEOUT_MS", "10000", "guardTimeoutMs()"} {
+				if !strings.Contains(text, fragment) {
+					t.Fatalf("%s does not mention %q", name, fragment)
+				}
+			}
+		})
+	}
 }
 
 // TestOpencodePluginsFailClosed loads both plugins with a fake program and
