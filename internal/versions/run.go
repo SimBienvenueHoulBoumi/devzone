@@ -8,11 +8,11 @@ import (
 
 // UsageVersions is the exact usage line printed by the versions command when a
 // mode is missing or unknown.
-const UsageVersions = "usage: bash manage/scripts/ci/versions.sh [--installed | --tools | --apply <package|tool> <version> [--major] | --existing-ticket <package> <author>]"
+const UsageVersions = "usage: devzone-versions [--installed | --tools | --apply <package|tool> <version> [--major] | --existing-ticket <package> <author>]"
 
 // ApplyToolUsage is the exact usage line printed when --apply takes an option
 // other than --major.
-const ApplyToolUsage = "usage: bash manage/scripts/ci/versions.sh --apply <tool> <version> [--major]"
+const ApplyToolUsage = "usage: devzone-versions --apply <tool> <version> [--major]"
 
 // ImageFileName is the name of the image definition file, spelled without the
 // former engine name in source.
@@ -71,27 +71,26 @@ func usage(opts Options) int {
 }
 
 // HelpText returns the help text printed by the -h and --help modes of the
-// versions command, from the second line of the script header to the
-// compatibility note.
+// versions command, from its summary to the compatibility note.
 func HelpText() string {
 	lines := []string{
 		"Pinned versions: compares repowarden (versions.env) and AI assistants",
 		"(IA_… lines, devzone) to the latest npm version, or applies an upgrade; and",
-		"the tools of the workspace image (" + ImageFileName + ", see tools-image.sh).",
-		"  bash manage/scripts/ci/versions.sh",
+		"the tools of the workspace image (" + ImageFileName + ").",
+		"  devzone-versions",
 		`      one "package old new" line per outdated package, nothing otherwise`,
-		"  bash manage/scripts/ci/versions.sh --installed",
+		"  devzone-versions --installed",
 		`      one "package pinned installed" line per installed tool behind its pin`,
-		"  bash manage/scripts/ci/versions.sh --apply <package> <version>",
+		"  devzone-versions --apply <package> <version>",
 		"      replaces that pinned version in its file, nothing else",
-		"  bash manage/scripts/ci/versions.sh --tools",
+		"  devzone-versions --tools",
 		`      one "tool pinned upstream" line per image tool (Go, k9s, actionlint,`,
 		`      gitleaks, kind) behind its upstream release, " majeure" added when the`,
 		"      major differs; nothing otherwise",
-		"  bash manage/scripts/ci/versions.sh --apply <tool> <version> [--major]",
+		"  devzone-versions --apply <tool> <version> [--major]",
 		"      replaces the version and both sha256 fingerprints of that tool in the",
 		"      " + ImageFileName + ", nothing else; another major version needs --major",
-		"  bash manage/scripts/ci/versions.sh --existing-ticket <package> <author>",
+		"  devzone-versions --existing-ticket <package> <author>",
 		`      "number<TAB>title" of the open ticket by <author>, nothing otherwise`,
 		"Compatible with bash 3.2 (macOS).",
 	}
