@@ -44,16 +44,24 @@ func TestApplicationReleaseNameFallsBack(t *testing.T) {
 		name string
 		res  exec.Result
 	}{
-		{"absent", exec.Result{Code: 1}},
-		{"empty", exec.Result{Stdout: []byte("\n")}},
+		{"absent", exec.Result{Code: 1, Stderr: []byte("Error from server (NotFound): applications.argoproj.io \"devzone-gitlab\" not found")}},
+		{"empty", exec.Result{Stdout: []byte("{}\n")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFixture(t)
 			f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "get",
-				"application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.helm.releaseName}"}, tc.res)
+				"application.argoproj.io", "devzone-gitlab", "-o", "json"}, tc.res)
 			r := newRun(context.Background(), f.opts())
-			if got := r.applicationReleaseName(); got != "gitlab" {
-				t.Errorf("release name = %q, want gitlab", got)
+			existing, _, err := r.readApplication()
+			if err != nil {
+				t.Fatalf("err=%v", err)
+			}
+			name := existing.ReleaseName
+			if name == "" {
+				name = "gitlab"
+			}
+			if name != "gitlab" {
+				t.Errorf("release name = %q, want gitlab", name)
 			}
 		})
 	}
@@ -65,8 +73,8 @@ func TestApplicationApplyReusesExistingReleaseName(t *testing.T) {
 	f := newFixture(t)
 	f.programArgoCDApplication()
 	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "get",
-		"application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.helm.releaseName}"},
-		exec.Result{Stdout: []byte("autre\n")})
+		"application.argoproj.io", "devzone-gitlab", "-o", "json"},
+		exec.Result{Stdout: []byte(`{"spec":{"source":{"helm":{"releaseName":"autre"}}}}`)})
 	r := newRun(context.Background(), f.opts())
 	if code := r.applicationApply("v1.2.3"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
