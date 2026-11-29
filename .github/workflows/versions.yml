@@ -70,10 +70,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # ticket branches and full histories
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
       - name: Compare the pinned versions with npm
         id: retards
         run: |
-          bash manage/scripts/ci/versions.sh > retards.txt
+          go run ./cmd/devzone-versions > retards.txt
           cat retards.txt
           if [ -s retards.txt ]; then
             echo "present=true" >>"$GITHUB_OUTPUT"
@@ -84,7 +87,7 @@ jobs:
         id: outils
         run: |
           # An unreadable upstream must not block the packages: no tool is planned then
-          if bash manage/scripts/ci/versions.sh --tools >outils.txt; then
+          if go run ./cmd/devzone-versions --tools >outils.txt; then
             :
           else
             echo "::warning::versions: upstream of the image tools unreadable, no tool planned"
@@ -148,7 +151,7 @@ jobs:
             titre="$paquet $nouvelle in the pod image"
             # A ticket opened by the App already exists for this package (title "package ...");
             # same title opened by someone else: ignored, it does not block the bump.
-            existant="$(bash manage/scripts/ci/versions.sh --ticket-existant "$paquet" "app/${APP_SLUG}")"
+            existant="$(go run ./cmd/devzone-versions --ticket-existant "$paquet" "app/${APP_SLUG}")"
             if [ -n "$existant" ]; then
               n="${existant%%$'\t'*}"
               titre_existant="${existant#*$'\t'}"
@@ -186,7 +189,7 @@ jobs:
             # Validated automatically so that the ticket branch can be created
             repowarden ticket label "$n" "$label"
             repowarden ticket "$n"
-            bash manage/scripts/ci/versions.sh --appliquer "$paquet" "$nouvelle"
+            go run ./cmd/devzone-versions --appliquer "$paquet" "$nouvelle"
             # versions.env holds the repowarden version since #503
             git add -- .devcontainer/versions.env .devcontainer/devzone
             repowarden cc -m "$paquet $nouvelle" \
@@ -204,7 +207,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
-          bash manage/scripts/ci/versions-tools-plan.sh "app/${APP_SLUG}" <outils.txt >plan.txt
+          go run ./cmd/versions-plan "app/${APP_SLUG}" <outils.txt >plan.txt
           cat plan.txt
           if awk -F'\t' '$1 != "majeure" { found = 1 } END { exit found ? 0 : 1 }' plan.txt; then
             echo "present=true" >>"$GITHUB_OUTPUT"
@@ -266,7 +269,7 @@ jobs:
             # Validated automatically so that the ticket branch can be created
             repowarden ticket label "$n" "$label"
             repowarden ticket "$n"
-            bash manage/scripts/ci/versions.sh --apply "$outil" "$nouvelle"
+            go run ./cmd/devzone-versions --apply "$outil" "$nouvelle"
             git add -- .devcontainer/Dockerfile
             repowarden cc -m "$outil $nouvelle in the image" \
               --type chore --scope devcontainer \
