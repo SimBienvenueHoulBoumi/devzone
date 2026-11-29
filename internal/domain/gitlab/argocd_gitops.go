@@ -11,8 +11,9 @@ import (
 )
 
 // gitopsWriteApp writes the Application manifest into the GitOps repository
-// designated in .argocd.conf, like gitops_apply_application of gitops.sh:
-// GitHub through the gh API (gitops_put), GitLab through its files endpoint.
+// designated by the shared resolution rule, like gitops_apply_application of
+// gitops.sh: GitHub through the gh API (gitops_put), GitLab through its files
+// endpoint.
 func (r *run) gitopsWriteApp(name, manifest, message string) error {
 	if r.gitopsProvider() == "gitlab" {
 		return r.gitopsWriteFileGitLab("apps/"+name+".yaml", manifest, message)

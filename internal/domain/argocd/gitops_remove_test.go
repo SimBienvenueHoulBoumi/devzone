@@ -101,7 +101,7 @@ func TestRemoveApplicationFileWithoutRepositoryDoesNothing(t *testing.T) {
 // receives the DELETE of the file through its API, with the same root token
 // header as the other GitOps calls, and not through gh.
 func TestRemoveApplicationFileGitLabDeletesFile(t *testing.T) {
-	f := gitopsFixture(t, "[argocd]\nprovider = gitlab\nrepo = http://gitlab-webservice-default.devzone-gitlab.svc:8181/devzone/devzone-argocd.git\n")
+	f := gitopsFixture(t, "[argocd]\nprovider = gitlab\nrepo = https://gitlab.localhost/devzone/devzone-argocd.git\n")
 	dir := filepath.Join(f.root, "workspace", ".gitlab")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)

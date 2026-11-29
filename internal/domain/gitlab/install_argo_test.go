@@ -1,32 +1,50 @@
 package gitlab
 
 import (
-	"io"
+	"context"
+	"encoding/base64"
+	"errors"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/platform/kube"
 )
 
-// appliedApplicationManifest returns the manifest sent by install to the
-// Application apply call, failing the test when no such call was recorded.
-func appliedApplicationManifest(t *testing.T, f *fixture) string {
+// writtenApplicationManifest returns the manifest that install wrote into the
+// GitOps repository, failing the test when no write was recorded.
+func writtenApplicationManifest(t *testing.T, f *fixture) string {
 	t.Helper()
 	for _, c := range f.r.Calls() {
-		if c.Name != "kubectl" || c.Opts.Stdin == nil ||
-			strings.Join(c.Args, " ") != "--context devzone -n devzone-argocd apply -f -" {
+		if c.Name != "gh" {
 			continue
 		}
-		data, err := io.ReadAll(c.Opts.Stdin)
-		if err != nil {
-			t.Fatal(err)
+		for _, arg := range c.Args {
+			if !strings.HasPrefix(arg, "content=") {
+				continue
+			}
+			data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(arg, "content="))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(data)
 		}
-		return string(data)
 	}
-	t.Fatalf("no Application apply in %v", f.calls())
+	t.Fatalf("no Application written in %v", f.calls())
 	return ""
+}
+
+// assertNoApplicationApply checks that no test wrote the service Application
+// straight into the cluster: Argo CD must apply the file from the repository.
+func assertNoApplicationApply(t *testing.T, f *fixture) {
+	t.Helper()
+	for _, c := range f.calls() {
+		if strings.Contains(c, "--context devzone -n devzone-argocd apply -f -") {
+			t.Errorf("Application applied directly: %s", c)
+		}
+	}
 }
 
 // assertNoProgramCalls checks that the fake runner never launched a program.
@@ -48,7 +66,7 @@ func assertNoKubectlWrites(t *testing.T, f *fixture) {
 		}
 		for _, arg := range c.Args {
 			switch arg {
-			case "apply", "create", "delete", "patch":
+			case "apply", "annotate", "create", "delete", "patch":
 				t.Errorf("kubectl %s before the Argo CD check: %v", arg, f.calls())
 			}
 		}
@@ -73,10 +91,8 @@ func TestInstallFromClusterWithoutLocalState(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	if !f.hasCall("-n devzone-argocd apply -f -") {
-		t.Fatalf("Application not declared: %v", f.calls())
-	}
-	manifest := appliedApplicationManifest(t, f)
+	assertNoApplicationApply(t, f)
+	manifest := writtenApplicationManifest(t, f)
 	if !strings.Contains(manifest, "      releaseName: gitlab-adoptee") {
 		t.Errorf("existing release name not reused:\n%s", manifest)
 	}
@@ -119,8 +135,9 @@ func TestInstallClusterOverridesLocalStateOff(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	if !f.hasCall("-n devzone-argocd apply -f -") {
-		t.Errorf("Application not declared: %v", f.calls())
+	assertNoApplicationApply(t, f)
+	if manifest := writtenApplicationManifest(t, f); !strings.Contains(manifest, "name: devzone-gitlab") {
+		t.Errorf("Application not written: %s", manifest)
 	}
 	assertNoProgramCalls(t, f, "helm")
 }
@@ -136,7 +153,7 @@ func TestInstallFirstApplicationAutomatedWithoutPruning(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	manifest := appliedApplicationManifest(t, f)
+	manifest := writtenApplicationManifest(t, f)
 	for _, want := range []string{"    automated:\n      prune: false\n      selfHeal: false\n", "      - PruneLast=true"} {
 		if !strings.Contains(manifest, want) {
 			t.Errorf("first install lacks %q:\n%s", want, manifest)
@@ -149,18 +166,82 @@ func TestInstallFirstApplicationAutomatedWithoutPruning(t *testing.T) {
 	}
 }
 
-// TestInstallCommandErrorShowsStderr checks that a failed Application apply
-// reports the command's text and the name of the step, not just its status.
-func TestInstallCommandErrorShowsStderr(t *testing.T) {
+// TestInstallGitOpsWriteFailureStops checks that a refused repository write
+// stops the installation and names the Application and the repository.
+func TestInstallGitOpsWriteFailureStops(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	reason := "admission webhook denied the request"
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"},
-		exec.Result{Code: 1, Stderr: []byte(reason)})
+	f.r.OnError("gh", nil, exec.Result{}, errors.New("repository write refused"))
 	if code := f.run("install"); code == 0 {
 		t.Fatal("code = 0, want failure")
 	}
-	if !strings.Contains(f.errStr(), reason) || !strings.Contains(f.errStr(), "Application devzone-gitlab") {
-		t.Errorf("stderr = %q, want the reason and the step", f.errStr())
+	if !strings.Contains(f.errStr(), "application devzone-gitlab not written to the GitOps repository") {
+		t.Errorf("stderr = %q", f.errStr())
+	}
+	assertNoApplicationApply(t, f)
+}
+
+// TestInstallUsesEnvRepoWithoutConfigFile checks that the repository address
+// alone is enough: install writes the Application to that repository, asks for
+// a hard refresh and waits for the revision without applying anything itself.
+func TestInstallUsesEnvRepoWithoutConfigFile(t *testing.T) {
+	f := newFixture(t)
+	f.programInstallFull()
+	if _, err := os.Stat(f.root + "/.argocd.conf"); !os.IsNotExist(err) {
+		t.Fatalf("an Argo CD config file exists: %v", err)
+	}
+	if code := f.run("install"); code != 0 {
+		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
+	}
+	assertNoApplicationApply(t, f)
+	if !f.hasCall("repos/x/devzone-argocd/contents/apps%2Fdevzone-gitlab.yaml") {
+		t.Errorf("the environment repository was not used: %v", f.calls())
+	}
+	if !f.hasCall("annotate application.argoproj.io devzone argocd.argoproj.io/refresh=hard --overwrite") {
+		t.Errorf("the root Application was not hard-refreshed: %v", f.calls())
+	}
+	if !f.hasCall("get application.argoproj.io devzone-gitlab -o jsonpath={.spec.source.targetRevision}") {
+		t.Errorf("the applied revision was not awaited: %v", f.calls())
+	}
+}
+
+// TestWaitApplicationRevisionTimeout reports the exact bounded-wait message
+// after the injected refresh timeout, without depending on the wall clock.
+func TestWaitApplicationRevisionTimeout(t *testing.T) {
+	f := newFixture(t)
+	f.r.On("kubectl", nil, exec.Result{Stdout: []byte("v0.0.0\n")})
+	opts := f.opts()
+	opts.RefreshTimeout = 10 * time.Second
+	opts.RefreshInterval = 2 * time.Second
+	r := newRun(context.Background(), opts)
+	if code := r.waitApplicationRevision("v1.2.3"); code != 1 {
+		t.Fatalf("code = %d, want 1", code)
+	}
+	want := "Argo CD did not apply devzone-gitlab at v1.2.3 within 10s: check devzone argocd status\n"
+	if got := f.errStr(); got != want {
+		t.Errorf("stderr = %q, want %q", got, want)
+	}
+}
+
+// TestInstallWithoutGitOpsRepoStopsBeforeWrites checks that the missing
+// repository is reported right after the memory check, before any write to
+// the cluster or to a repository.
+func TestInstallWithoutGitOpsRepoStopsBeforeWrites(t *testing.T) {
+	f := newFixture(t)
+	f.tb.Setenv("DEVZONE_ARGOCD_REPO", "")
+	f.programCurrentContext("devzone-services")
+	f.programMemory("16777216Ki\n")
+	if code := f.run("install"); code != 1 {
+		t.Fatalf("code = %d, want 1", code)
+	}
+	want := "devzone : gitlab : no GitOps repository declared,\ndeclare one first: devzone argocd init\n"
+	if got := f.errStr(); got != want {
+		t.Errorf("stderr = %q, want %q", got, want)
+	}
+	assertNoKubectlWrites(t, f)
+	for _, c := range f.r.Calls() {
+		if c.Name == "gh" {
+			t.Errorf("repository called without an address: %v", f.calls())
+		}
 	}
 }

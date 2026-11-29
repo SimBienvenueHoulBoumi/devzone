@@ -2,7 +2,6 @@ package gitlab
 
 import (
 	"context"
-	"io"
 	"strings"
 	"testing"
 
@@ -64,27 +63,16 @@ func TestApplicationReleaseNameFallsBack(t *testing.T) {
 // Application keeps its Helm release name when the manifest is rewritten.
 func TestApplicationApplyReusesExistingReleaseName(t *testing.T) {
 	f := newFixture(t)
+	f.programArgoCDApplication()
 	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "get",
 		"application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.helm.releaseName}"},
 		exec.Result{Stdout: []byte("autre\n")})
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"},
-		exec.Result{})
 	r := newRun(context.Background(), f.opts())
 	if code := r.applicationApply("v1.2.3"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	manifest := ""
-	for _, call := range f.r.Calls() {
-		if call.Name != "kubectl" || call.Opts.Stdin == nil ||
-			strings.Join(call.Args, " ") != "--context devzone -n devzone-argocd apply -f -" {
-			continue
-		}
-		data, err := io.ReadAll(call.Opts.Stdin)
-		if err != nil {
-			t.Fatal(err)
-		}
-		manifest = string(data)
-	}
+	assertNoApplicationApply(t, f)
+	manifest := writtenApplicationManifest(t, f)
 	if !strings.Contains(manifest, "      releaseName: autre") {
 		t.Errorf("existing release name was not reused:\n%s", manifest)
 	}

@@ -68,13 +68,29 @@ func (f *fixture) programNamespacePrepare(ns string) {
 	}
 }
 
-// programArgoCDApplication programs the namespace lookup and the Application
-// declaration of an install that goes through Argo CD.
+// gitOpsTestRepo is the GitOps repository declared by the install fixtures.
+const gitOpsTestRepo = "https://github.com/x/devzone-argocd.git"
+
+// programArgoCDApplication programs the namespace lookup, the write into the
+// GitOps repository, the hard refresh of the root Application and the cluster
+// answers of the wait for the written revision.
 func (f *fixture) programArgoCDApplication() {
+	f.tb.Setenv("DEVZONE_ARGOCD_PROVIDER", "")
+	f.tb.Setenv("DEVZONE_ARGOCD_REPO", gitOpsTestRepo)
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
 		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"},
-		exec.Result{})
+	f.r.On("gh", nil, exec.Result{})
+	for _, call := range [][]string{
+		{"annotate", "application.argoproj.io", "devzone", "argocd.argoproj.io/refresh=hard", "--overwrite"},
+		{"get", "application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.targetRevision}"},
+	} {
+		out := ""
+		if call[0] == "get" {
+			out = "v1.2.3\n"
+		}
+		f.r.On("kubectl", append([]string{"--context", "devzone", "-n", "devzone-argocd"}, call...),
+			exec.Result{Stdout: []byte(out)})
+	}
 }
 
 // programInstallFull programs the fake runner and the server for a full
