@@ -145,7 +145,7 @@ func TestMigrateKeepsContextAndOrder(t *testing.T) {
 	}
 	application, kindDelete := -1, -1
 	for i, call := range f.calls() {
-		if strings.Contains(call, "-n devzone-argocd apply -f -") && application < 0 {
+		if strings.Contains(call, "contents/apps%2Fdevzone-gitlab.yaml") && application < 0 {
 			application = i
 		}
 		if strings.Contains(call, "delete cluster --name gitlab") && kindDelete < 0 {

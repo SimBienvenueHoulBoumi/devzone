@@ -40,7 +40,8 @@ func TestSecrets600NeverShownNorInArguments(t *testing.T) {
 }
 
 // TestSecretsApplyBeforeApplicationOnReinstall checks that a kept Rails secret
-// is reapplied before the Application is declared (gitlab-secrets.bats).
+// is reapplied before the Application is written to the GitOps repository
+// (gitlab-secrets.bats).
 func TestSecretsApplyBeforeApplicationOnReinstall(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
@@ -55,7 +56,7 @@ func TestSecretsApplyBeforeApplicationOnReinstall(t *testing.T) {
 		if strings.Contains(line, "apply -f "+f.root+"/workspace/.gitlab/rails-secret.yaml") {
 			apply = i
 		}
-		if strings.Contains(line, "-n devzone-argocd apply -f -") && application < 0 {
+		if strings.Contains(line, "contents/apps%2Fdevzone-gitlab.yaml") && application < 0 {
 			application = i
 		}
 	}
