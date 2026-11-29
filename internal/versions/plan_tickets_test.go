@@ -10,7 +10,7 @@ func TestOpenTicketSameTitleNotPlanned(t *testing.T) {
 	tc := newFakeTicketChecker()
 	tc.tickets["go"] = "50\tgo 1.27.1 → 1.28.0 in the image\tapp/repowarden-devzone"
 	input := "go 1.27.1 1.28.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, tc)
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, tc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -23,7 +23,7 @@ func TestOpenTicketAnotherTitleExistant(t *testing.T) {
 	tc := newFakeTicketChecker()
 	tc.tickets["go"] = "51\tgo 1.26.0 → 1.27.1 in the image\tapp/repowarden-devzone"
 	input := "go 1.27.1 1.28.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, tc)
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, tc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -50,7 +50,7 @@ func TestSameTitleAnotherAuthorIgnored(t *testing.T) {
 	tc := newFakeTicketChecker()
 	tc.tickets["go"] = "52\tgo 1.27.1 → 1.28.0 in the image\tintruder"
 	input := "go 1.27.1 1.28.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, tc)
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, tc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -61,7 +61,7 @@ func TestSameTitleAnotherAuthorIgnored(t *testing.T) {
 
 func TestUnknownToolRefused(t *testing.T) {
 	input := "foo 1.0.0 2.0.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err == nil {
 		t.Fatalf("expected an error, got nil")
 	}
@@ -75,7 +75,7 @@ func TestUnknownToolRefused(t *testing.T) {
 
 func TestLineWithoutUpstreamRefused(t *testing.T) {
 	input := "go 1.27.1"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err == nil {
 		t.Fatalf("expected an error, got nil")
 	}
@@ -88,15 +88,15 @@ func TestLineWithoutUpstreamRefused(t *testing.T) {
 }
 
 func TestMissingAuthorUsage(t *testing.T) {
-	var out bytes.Buffer
-	err := Plan(bytes.NewReader([]byte("")), &out, "", 3, newFakeTicketChecker())
+	var out, errOut bytes.Buffer
+	err := Plan(bytes.NewReader([]byte("")), &out, &errOut, "", 3, newFakeTicketChecker())
 	if err == nil {
 		t.Fatalf("expected an error, got nil")
 	}
-	if !strings.Contains(err.Error(), "usage") {
-		t.Fatalf("error = %q, want to contain %q", err.Error(), "usage")
+	if err.Error() != UsageMessage {
+		t.Fatalf("error = %q, want %q", err.Error(), UsageMessage)
 	}
-	if strings.TrimSpace(out.String()) != "" {
-		t.Fatalf("expected empty output, got: %s", out.String())
+	if out.String() != "" || errOut.String() != "" {
+		t.Fatalf("expected no output, got stdout %q and stderr %q", out.String(), errOut.String())
 	}
 }

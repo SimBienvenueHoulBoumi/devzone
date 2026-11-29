@@ -2,11 +2,15 @@ package versions
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"strings"
 )
+
+// UsageMessage is the exact usage line printed by the shell plan.
+const UsageMessage = "usage: versions.sh --tools | bash versions-tools-plan.sh <author> [max]"
 
 // ToolInfo represents one line of input from `versions.sh --tools`:
 //
@@ -49,11 +53,12 @@ type TicketChecker interface {
 
 // Plan runs the plan of the image tools to bump, reproducing the behaviour of
 // manage/scripts/ci/versions-tools-plan.sh. It reads tool descriptions from r,
-// writes one TAB-separated line per tool to w, and handles deferred tools when
-// the max limit is reached.
-func Plan(r io.Reader, w io.Writer, author string, max int, tc TicketChecker) error {
+// writes one TAB-separated line per tool to out as soon as it is known, and
+// writes the deferred message to errOut after the loop. Streaming the lines
+// keeps earlier output when a later line fails, as in the shell script.
+func Plan(r io.Reader, out, errOut io.Writer, author string, max int, tc TicketChecker) error {
 	if author == "" {
-		return fmt.Errorf("usage: versions.sh --tools | bash versions-tools-plan.sh <author> [max]")
+		return errors.New(UsageMessage)
 	}
 	if max < 0 {
 		return fmt.Errorf("versions-tools-plan: invalid max: %d", max)
@@ -109,7 +114,7 @@ func Plan(r io.Reader, w io.Writer, author string, max int, tc TicketChecker) er
 		notes := notesOf(tool, upstream)
 
 		if kind == "majeure" {
-			emitPlanLine(w, "majeure", tool, pinned, upstream, title, notes)
+			emitPlanLine(out, "majeure", tool, pinned, upstream, title, notes)
 			continue
 		}
 
@@ -125,7 +130,7 @@ func Plan(r io.Reader, w io.Writer, author string, max int, tc TicketChecker) er
 				if idx := strings.Index(existing, "\t"); idx >= 0 {
 					ticketNum = existing[:idx]
 				}
-				emitPlanLine(w, "existant", tool, pinned, upstream, title, notes, ticketNum)
+				emitPlanLine(out, "existant", tool, pinned, upstream, title, notes, ticketNum)
 			}
 			continue
 		}
@@ -135,7 +140,7 @@ func Plan(r io.Reader, w io.Writer, author string, max int, tc TicketChecker) er
 			continue
 		}
 		count++
-		emitPlanLine(w, "plan", tool, pinned, upstream, title, notes)
+		emitPlanLine(out, "plan", tool, pinned, upstream, title, notes)
 	}
 
 	if err := scanner.Err(); err != nil {
@@ -143,7 +148,7 @@ func Plan(r io.Reader, w io.Writer, author string, max int, tc TicketChecker) er
 	}
 
 	if deferred != "" {
-		fmt.Fprintf(w, "versions-tools-plan: deferred to the next run (at most %d per run):%s\n", max, deferred)
+		fmt.Fprintf(errOut, "versions-tools-plan: deferred to the next run (at most %d per run):%s\n", max, deferred)
 	}
 
 	return nil
@@ -152,7 +157,7 @@ func Plan(r io.Reader, w io.Writer, author string, max int, tc TicketChecker) er
 // PlanFromStdin is a convenience that reads from os.Stdin, uses os.Stdout for
 // plan output, and delegates to Plan with the given author and max.
 func PlanFromStdin(author string, max int, tc TicketChecker) error {
-	return Plan(os.Stdin, os.Stdout, author, max, tc)
+	return Plan(os.Stdin, os.Stdout, os.Stderr, author, max, tc)
 }
 
 // notesOf returns the release-notes URL for the given tool and upstream version.

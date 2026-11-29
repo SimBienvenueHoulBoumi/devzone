@@ -1,69 +1,39 @@
 package main
 
 import (
-	"bufio"
-	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/versions"
 )
 
-func usage() {
-	fmt.Fprintln(os.Stderr, "usage: devzone-versions-plan <author> [max]")
-	os.Exit(2)
+// run reads the arguments, runs the plan and returns the process exit code.
+func run(args []string, in io.Reader, out, errOut io.Writer, tc versions.TicketChecker) int {
+	if len(args) == 0 || args[0] == "" {
+		fmt.Fprintln(errOut, versions.UsageMessage)
+		return 2
+	}
+
+	max := 3
+	if len(args) > 1 {
+		value, err := strconv.Atoi(args[1])
+		if err != nil || value < 0 {
+			fmt.Fprintf(errOut, "versions-tools-plan: invalid max: %s\n", args[1])
+			return 2
+		}
+		max = value
+	}
+
+	if err := versions.Plan(in, out, errOut, args[0], max, tc); err != nil {
+		fmt.Fprintln(errOut, err)
+		return 1
+	}
+	return 0
 }
 
+// main connects the process streams to run and exits with its return code.
 func main() {
-	if len(os.Args) < 2 {
-		usage()
-	}
-	author := os.Args[1]
-	max := 3
-	if len(os.Args) >= 3 {
-		var err error
-		max, err = strconv.Atoi(os.Args[2])
-		if err != nil || max < 0 {
-			fmt.Fprintf(os.Stderr, "versions-tools-plan: invalid max: %s\n", os.Args[2])
-			os.Exit(2)
-		}
-	}
-
-	// Read from stdin (the output of `versions.sh --tools`)
-	reader := bufio.NewReader(os.Stdin)
-	var out bytes.Buffer
-
-	err := versions.Plan(reader, &out, author, max, versions.NewDefaultTicketChecker())
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-
-	outBytes := out.Bytes()
-	// The Plan function may include a deferred message at the end.
-	// Follow the shell script convention: print the deferred message to stderr.
-	if bytes.Contains(outBytes, []byte("deferred")) {
-		// Find the deferred line and separate it from the plan lines
-		lines := bytes.Split(outBytes, []byte("\n"))
-		var planLines [][]byte
-		var deferredLine []byte
-		for _, line := range lines {
-			if bytes.Contains(line, []byte("deferred")) {
-				deferredLine = line
-			} else {
-				planLines = append(planLines, line)
-			}
-		}
-		// Rebuild stdout output without the deferred line
-		out = *bytes.NewBuffer(bytes.Join(planLines, []byte("\n")))
-		// Print deferred message to stderr
-		if deferredLine != nil {
-			fmt.Fprintln(os.Stderr, string(deferredLine))
-		}
-	}
-
-	// Write plan lines to stdout
-	os.Stdout.Write(out.Bytes())
-	os.Exit(0)
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr, versions.NewDefaultTicketChecker()))
 }

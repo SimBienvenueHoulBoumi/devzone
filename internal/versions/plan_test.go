@@ -6,14 +6,12 @@ import (
 	"testing"
 )
 
-func runPlan(t *testing.T, author string, max int, input string, tc TicketChecker) (string, error) {
+// runPlan runs Plan and returns its stdout, stderr and error.
+func runPlan(t *testing.T, author string, max int, input string, tc TicketChecker) (string, string, error) {
 	t.Helper()
-	var out bytes.Buffer
-	err := Plan(bytes.NewReader([]byte(input)), &out, author, max, tc)
-	if err != nil {
-		return out.String(), err
-	}
-	return out.String(), nil
+	var out, errOut bytes.Buffer
+	err := Plan(bytes.NewReader([]byte(input)), &out, &errOut, author, max, tc)
+	return out.String(), errOut.String(), err
 }
 
 func splitLines(data []byte) [][]byte {
@@ -79,7 +77,7 @@ func countKind(out, kind string) int {
 
 func TestMinorUpgradeOnePlanLine(t *testing.T) {
 	input := "go 1.27.1 1.28.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -116,7 +114,7 @@ func TestMinorUpgradeOnePlanLine(t *testing.T) {
 
 func TestTitleHasForm(t *testing.T) {
 	input := "k9s 0.51.0 0.52.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -130,7 +128,7 @@ func TestTitleHasForm(t *testing.T) {
 
 func TestToolNotesReleaseTag(t *testing.T) {
 	input := "gitleaks 8.28.0 8.29.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -144,7 +142,7 @@ func TestToolNotesReleaseTag(t *testing.T) {
 
 func TestMajorVersionMaureNeverPlanned(t *testing.T) {
 	input := "actionlint 1.7.7 2.0.0 majeure"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -169,7 +167,7 @@ func TestMajorVersionMaureNeverPlanned(t *testing.T) {
 
 func TestMajorVersionsDontUseLimit(t *testing.T) {
 	input := "actionlint 1.7.7 2.0.0 majeure\ngo 1.27.1 1.28.0\nkind 0.30.0 0.31.0\nk9s 0.51.0 0.52.0\ngitleaks 8.28.0 8.29.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -183,38 +181,37 @@ func TestMajorVersionsDontUseLimit(t *testing.T) {
 
 func TestMoreThanThreeToolsDeferred(t *testing.T) {
 	input := "go 1.27.1 1.28.0\nk9s 0.51.0 0.52.0\nkind 0.30.0 0.31.0\ngitleaks 8.28.0 8.29.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, errOut, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if countKind(out, "plan") != 3 {
 		t.Fatalf("expected 3 plan lines, got %d", countKind(out, "plan"))
 	}
-	if !strings.Contains(out, "deferred") {
-		t.Fatalf("expected deferred message, got: %s", out)
-	}
-	if !strings.Contains(out, "gitleaks") {
-		t.Fatalf("expected gitleaks in deferred message, got: %s", out)
+	want := "versions-tools-plan: deferred to the next run (at most 3 per run): gitleaks\n"
+	if errOut != want {
+		t.Fatalf("stderr = %q, want %q", errOut, want)
 	}
 }
 
 func TestLimitGivenAsArgument(t *testing.T) {
 	input := "go 1.27.1 1.28.0\nk9s 0.51.0 0.52.0"
-	out, err := runPlan(t, "app/repowarden-devzone", 1, input, newFakeTicketChecker())
+	out, errOut, err := runPlan(t, "app/repowarden-devzone", 1, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if countKind(out, "plan") != 1 {
 		t.Fatalf("expected 1 plan line, got %d", countKind(out, "plan"))
 	}
-	if !strings.Contains(out, "deferred") {
-		t.Fatalf("expected deferred message, got: %s", out)
+	want := "versions-tools-plan: deferred to the next run (at most 1 per run): k9s\n"
+	if errOut != want {
+		t.Fatalf("stderr = %q, want %q", errOut, want)
 	}
 }
 
 func TestNothingToDo(t *testing.T) {
 	input := ""
-	out, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
+	out, _, err := runPlan(t, "app/repowarden-devzone", 3, input, newFakeTicketChecker())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
