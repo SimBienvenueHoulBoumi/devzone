@@ -6,7 +6,7 @@ import (
 )
 
 // commandTicketChecker is an in-memory ticket source that reproduces the two
-// filters of versions.sh --existing-ticket: the title prefix and the author.
+// filters of the --existing-ticket mode: the title prefix and the author.
 // It keeps every case offline and independent of the gh process.
 type commandTicketChecker struct {
 	lines []string

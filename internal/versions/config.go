@@ -14,9 +14,8 @@ type Config struct {
 }
 
 // DiscoverConfig walks up from start until it finds the directory holding both
-// the pinned files and the CI scripts, then returns their paths. Walking up
-// keeps the command independent of the directory it is started from, as the
-// script is independent of the caller's directory.
+// the pinned files and the stable repository anchor, then returns their paths.
+// Walking up keeps the command independent of the caller's directory.
 func DiscoverConfig(start string) (Config, bool) {
 	dir, err := filepath.Abs(start)
 	if err != nil {
@@ -29,9 +28,9 @@ func DiscoverConfig(start string) (Config, bool) {
 			Devzone:     filepath.Join(devDir, "devzone"),
 			ImageDef:    filepath.Join(devDir, ImageFileName),
 		}
-		script := filepath.Join(dir, "manage", "scripts", "ci", "versions.sh")
+		anchor := filepath.Join(dir, "manage", "scripts", "ci", "ticket-protocol.txt")
 		if isRegularFile(candidate.VersionsEnv) && isRegularFile(candidate.Devzone) &&
-			isRegularFile(candidate.ImageDef) && isRegularFile(script) {
+			isRegularFile(candidate.ImageDef) && isRegularFile(anchor) {
 			return candidate, true
 		}
 		parent := filepath.Dir(dir)
