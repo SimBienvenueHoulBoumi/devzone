@@ -39,9 +39,9 @@ func TestSecrets600NeverShownNorInArguments(t *testing.T) {
 	}
 }
 
-// TestSecretsApplyBeforeHelmOnReinstall checks that a kept Rails secret is
-// reapplied before the helm pass of a reinstallation (gitlab-secrets.bats).
-func TestSecretsApplyBeforeHelmOnReinstall(t *testing.T) {
+// TestSecretsApplyBeforeApplicationOnReinstall checks that a kept Rails secret
+// is reapplied before the Application is declared (gitlab-secrets.bats).
+func TestSecretsApplyBeforeApplicationOnReinstall(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.r.On("kubectl", nil, exec.Result{})
@@ -49,18 +49,18 @@ func TestSecretsApplyBeforeHelmOnReinstall(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("install: code = %d, stderr = %q", code, f.errStr())
 	}
-	apply, helm := -1, -1
+	apply, application := -1, -1
 	for i, call := range f.r.Calls() {
 		line := call.Name + " " + strings.Join(call.Args, " ")
 		if strings.Contains(line, "apply -f "+f.root+"/workspace/.gitlab/rails-secret.yaml") {
 			apply = i
 		}
-		if call.Name == "helm" && strings.Contains(line, "upgrade --install gitlab") && helm < 0 {
-			helm = i
+		if strings.Contains(line, "-n devzone-argocd apply -f -") && application < 0 {
+			application = i
 		}
 	}
-	if apply < 0 || helm < 0 || apply > helm {
-		t.Errorf("Rails secret applied at %d, helm at %d: %v", apply, helm, f.calls())
+	if apply < 0 || application < 0 || apply > application {
+		t.Errorf("Rails secret applied at %d, Application at %d: %v", apply, application, f.calls())
 	}
 }
 
@@ -133,8 +133,8 @@ func TestSeedPushUsesCredentialHelper(t *testing.T) {
 }
 
 // TestSeedFailureStopsInstall checks that a failed group creation stops the
-// installation before the second helm pass, with the message of the shell
-// (gitlab.bats "seed failure → installation fails").
+// installation with the message of the shell (gitlab.bats "seed failure →
+// installation fails").
 func TestSeedFailureStopsInstall(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
@@ -157,11 +157,6 @@ func TestSeedFailureStopsInstall(t *testing.T) {
 	}
 	if !strings.Contains(f.errStr(), "devzone group") {
 		t.Errorf("stderr = %q", f.errStr())
-	}
-	for _, call := range f.calls() {
-		if strings.Contains(call, "gitlab-runner.replicas=1") {
-			t.Errorf("runner pass after a failed seed: %q", call)
-		}
 	}
 }
 

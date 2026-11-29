@@ -23,8 +23,8 @@ func TestInstallDoesNotSwitchWorkingContext(t *testing.T) {
 			}
 		}
 	}
-	if !f.hasCall("--namespace devzone-gitlab") {
-		t.Errorf("no install in the instance namespace: %v", f.calls())
+	if !f.hasCall("get namespace devzone-argocd") {
+		t.Errorf("no cluster check of Argo CD: %v", f.calls())
 	}
 }
 
@@ -143,10 +143,10 @@ func TestMigrateKeepsContextAndOrder(t *testing.T) {
 	if code := f.run("migrate", "--yes"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	helm, kindDelete := -1, -1
+	application, kindDelete := -1, -1
 	for i, call := range f.calls() {
-		if strings.Contains(call, "upgrade --install gitlab") && helm < 0 {
-			helm = i
+		if strings.Contains(call, "-n devzone-argocd apply -f -") && application < 0 {
+			application = i
 		}
 		if strings.Contains(call, "delete cluster --name gitlab") && kindDelete < 0 {
 			kindDelete = i
@@ -155,8 +155,8 @@ func TestMigrateKeepsContextAndOrder(t *testing.T) {
 			t.Errorf("working context switched: %s", call)
 		}
 	}
-	if helm < 0 || kindDelete < 0 || helm > kindDelete {
-		t.Errorf("install at %d, old cluster deletion at %d: %v", helm, kindDelete, f.calls())
+	if application < 0 || kindDelete < 0 || application > kindDelete {
+		t.Errorf("install at %d, old cluster deletion at %d: %v", application, kindDelete, f.calls())
 	}
 	if !f.hasCall("create secret generic gitlab-runner-secret") {
 		t.Errorf("seed not redone by migrate: %v", f.calls())
