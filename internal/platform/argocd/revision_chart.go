@@ -126,8 +126,7 @@ func chartError(chart, tag, repo, detail string) error {
 // githubNotFound reports whether gh answered with an HTTP 404. Only that
 // status means the chart is absent at a tag; other failures must be errors.
 func githubNotFound(output string) bool {
-	text := strings.ToLower(output)
-	return strings.Contains(text, "http 404") || strings.Contains(text, "not found")
+	return strings.Contains(strings.ToLower(output), "http 404")
 }
 
 // repoSlug returns owner/name for a GitHub URL, or an empty string for another

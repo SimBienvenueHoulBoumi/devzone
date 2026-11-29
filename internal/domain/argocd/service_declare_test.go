@@ -35,15 +35,18 @@ func declareFixture(t *testing.T, svc, chart string) *modFixture {
 	return f
 }
 
-// allowChartAt registers a `gh api` answer for charts/<chart> at one tag: found
-// when found is true, absent otherwise.
+// allowChartAt registers a `gh api` answer for the chart manifest at one tag: a
+// "file" answer when found, an HTTP 404 otherwise.
 func allowChartAt(f *modFixture, chart, tag string, found bool) {
-	path := "repos/acme/devzone/contents/charts/" + chart + "?ref=" + tag
+	path := "repos/acme/devzone/contents/charts/" + chart + "/Chart.yaml?ref=" + tag
 	if found {
-		f.r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{Stdout: []byte("dir\n"), Code: 0})
+		f.r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{Stdout: []byte("file\n"), Code: 0})
 		return
 	}
-	f.r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{Code: 1})
+	f.r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{
+		Stderr: []byte("gh: Not Found (HTTP 404)\n"),
+		Code:   1,
+	})
 }
 
 // appliedManifest returns the stdin of the kubectl apply -f - call carrying

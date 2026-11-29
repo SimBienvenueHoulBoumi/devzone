@@ -44,8 +44,11 @@ func TestInstallArgoCDPublishedTag(t *testing.T) {
 	f.r.On("git", []string{"ls-remote", "--tags", "--refs", repo}, exec.Result{
 		Stdout: []byte("sha\trefs/tags/v9.0.0\nsha\trefs/tags/v2.1.0\n"),
 	})
-	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab?ref=v9.0.0", "--jq", ".type"}, exec.Result{Code: 1})
-	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab?ref=v2.1.0", "--jq", ".type"}, exec.Result{Stdout: []byte("dir\n")})
+	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab/Chart.yaml?ref=v9.0.0", "--jq", ".type"}, exec.Result{
+		Stderr: []byte("gh: Not Found (HTTP 404)\n"),
+		Code:   1,
+	})
+	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab/Chart.yaml?ref=v2.1.0", "--jq", ".type"}, exec.Result{Stdout: []byte("file\n")})
 	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"}, exec.Result{})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())

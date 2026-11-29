@@ -128,7 +128,11 @@ func TestChartAtSeparatesMissingFromFailures(t *testing.T) {
 		wantText  string
 	}{
 		{"file", fexec.Result{Stdout: []byte("file\n")}, nil, true, ""},
-		{"not found", fexec.Result{Stderr: []byte("gh: Not Found (HTTP 404)\n"), Code: 1}, nil, false, ""},
+		{"gh Not Found (HTTP 404)", fexec.Result{Stderr: []byte("gh: Not Found (HTTP 404)\n"), Code: 1}, nil, false, ""},
+		{"bare HTTP 404", fexec.Result{Stderr: []byte("HTTP 404\n"), Code: 1}, nil, false, ""},
+		{"gh command not found", fexec.Result{Stderr: []byte("gh: command not found\n"), Code: 127}, nil, false, "gh: command not found"},
+		{"gh executable missing", fexec.Result{Stderr: []byte("exec: \"gh\": executable file not found in $PATH\n"), Code: 1}, nil, false, "executable file not found in $PATH"},
+		{"bad credentials", fexec.Result{Stderr: []byte("gh: Bad credentials (HTTP 401)\n"), Code: 1}, nil, false, "Bad credentials"},
 		{"array error", fexec.Result{Stderr: []byte("expected an object but got: array\n"), Code: 1}, nil, false, "expected an object but got: array"},
 		{"rate limit", fexec.Result{Stderr: []byte("gh: API rate limit exceeded\n"), Code: 1}, nil, false, "API rate limit exceeded"},
 		{"network error", fexec.Result{}, errors.New("dial tcp: network is unreachable"), false, "network is unreachable"},

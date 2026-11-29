@@ -86,12 +86,15 @@ func TestResolveRevisionLatestTag(t *testing.T) {
 		"sha5\trefs/tags/not-a-version\n"
 	r.On("git", []string{"ls-remote", "--tags", "--refs", in.Repo}, fexec.Result{Stdout: []byte(tags)})
 	for _, tag := range []string{"v9.9.9", "v1.10.0", "v1.9.0"} {
-		path := "repos/acme/devzone/contents/charts/devzone-mysql?ref=" + tag
-		code := 1
+		path := "repos/acme/devzone/contents/charts/devzone-mysql/Chart.yaml?ref=" + tag
 		if tag == "v1.9.0" {
-			code = 0
+			r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{Stdout: []byte("file\n")})
+			continue
 		}
-		r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{Stdout: []byte("dir\n"), Code: code})
+		r.On("gh", []string{"api", path, "--jq", ".type"}, fexec.Result{
+			Stderr: []byte("gh: Not Found (HTTP 404)\n"),
+			Code:   1,
+		})
 	}
 	got, err := ResolveRevision(t.Context(), in)
 	if err != nil || got != "v1.9.0" {
@@ -99,9 +102,9 @@ func TestResolveRevisionLatestTag(t *testing.T) {
 	}
 	want := []string{
 		"git ls-remote --tags --refs " + in.Repo,
-		"gh api repos/acme/devzone/contents/charts/devzone-mysql?ref=v9.9.9 --jq .type",
-		"gh api repos/acme/devzone/contents/charts/devzone-mysql?ref=v1.10.0 --jq .type",
-		"gh api repos/acme/devzone/contents/charts/devzone-mysql?ref=v1.9.0 --jq .type",
+		"gh api repos/acme/devzone/contents/charts/devzone-mysql/Chart.yaml?ref=v9.9.9 --jq .type",
+		"gh api repos/acme/devzone/contents/charts/devzone-mysql/Chart.yaml?ref=v1.10.0 --jq .type",
+		"gh api repos/acme/devzone/contents/charts/devzone-mysql/Chart.yaml?ref=v1.9.0 --jq .type",
 	}
 	if got := renderCalls(r); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("calls = %v, want %v", got, want)
@@ -132,7 +135,10 @@ func TestResolveRevisionNoChartTag(t *testing.T) {
 	r, in := revisionFixture(t)
 	writeTestFile(t, in.Root+"/package.json", `{"version": "0.0.0"}`+"\n")
 	r.On("git", []string{"ls-remote", "--tags", "--refs", in.Repo}, fexec.Result{Stdout: []byte("sha\trefs/tags/v1.0.0\n")})
-	r.On("gh", []string{"api", "repos/acme/devzone/contents/charts/devzone-mysql?ref=v1.0.0", "--jq", ".type"}, fexec.Result{Code: 1})
+	r.On("gh", []string{"api", "repos/acme/devzone/contents/charts/devzone-mysql/Chart.yaml?ref=v1.0.0", "--jq", ".type"}, fexec.Result{
+		Stderr: []byte("gh: Not Found (HTTP 404)\n"),
+		Code:   1,
+	})
 	got, err := ResolveRevision(t.Context(), in)
 	if got != "" || err == nil || !strings.Contains(err.Error(), "no published tag") {
 		t.Fatalf("revision = %q, err = %v", got, err)
