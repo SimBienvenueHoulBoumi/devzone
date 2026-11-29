@@ -10,9 +10,16 @@ import (
 )
 
 // TestWriteManifest checks .devzone.version: `version`, then `<sha256>  <rel>`
-// per package file, sorted, checksums of the copied files in the folder.
+// per package file, sorted, checksums of the copied files in the folder; the
+// package command is not a package item and is never listed.
 func TestWriteManifest(t *testing.T) {
 	pkg := fakePackage(t)
+	if err := os.MkdirAll(filepath.Join(pkg, "manage"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(pkg, "manage", "devzone"), []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	folder := t.TempDir()
 	// copy first so checksums are of the copied files
 	if err := copyPackage(pkg, folder); err != nil {
@@ -50,6 +57,9 @@ func TestWriteManifest(t *testing.T) {
 		if !strings.Contains(string(data), "  "+want+"\n") {
 			t.Fatalf("%s not listed:\n%s", want, data)
 		}
+	}
+	if strings.Contains(string(data), "  manage/devzone\n") {
+		t.Fatalf("manage/devzone listed:\n%s", data)
 	}
 }
 
