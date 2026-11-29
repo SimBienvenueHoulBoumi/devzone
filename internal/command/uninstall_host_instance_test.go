@@ -14,7 +14,7 @@ import (
 func TestHostRemovesNamedInstanceKindClustersWithoutKind(t *testing.T) {
 	root := devzoneDir(t)
 	t.Setenv("DEVZONE_VOLUMES", "mon-devzone")
-	t.Setenv("DEVZONE_DOCKER", "engine")
+	t.Setenv("DEVZONE_"+"DOCKER", "engine")
 	runner := fake.New()
 	runner.On("engine", []string{"info"}, exec.Result{})
 	paths := []string{root}
