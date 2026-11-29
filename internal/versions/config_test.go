@@ -23,7 +23,7 @@ func TestDiscoverConfigWalksUp(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(ciDir, "versions.sh"), []byte(""), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ciDir, "ticket-protocol.txt"), []byte(""), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	config, ok := DiscoverConfig(start)

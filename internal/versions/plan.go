@@ -10,7 +10,7 @@ import (
 )
 
 // UsageMessage is the exact usage line printed by the shell plan.
-const UsageMessage = "usage: versions.sh --tools | bash versions-tools-plan.sh <author> [max]"
+const UsageMessage = "usage: devzone-versions --tools | versions-plan <author> [max]"
 
 // ToolInfo represents one line of input from `versions.sh --tools`:
 //
