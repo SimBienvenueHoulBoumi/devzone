@@ -70,23 +70,17 @@ func (r *run) applicationApply(revision string) int {
 	if repo == "" {
 		return 1
 	}
-	present, err := r.applicationPresent()
+	existing, first, err := r.readApplication()
 	if err != nil {
 		fmt.Fprintf(r.errOut(), "devzone : cannot read Application devzone-gitlab: %v\n", err)
 		return 1
 	}
-	first := !present
-	policy := argocd.SyncPolicy{}
-	if !first {
-		p, err := r.applicationSyncPolicy()
-		if err != nil {
-			fmt.Fprintf(r.errOut(), "devzone : cannot read Application devzone-gitlab: %v\n", err)
-			return 1
-		}
-		policy = p
+	releaseName := existing.ReleaseName
+	if releaseName == "" {
+		releaseName = "gitlab"
 	}
-	manifest := applicationManifestWithRelease(r.namespace(), r.repoURL(), revision, r.applicationReleaseName(),
-		first, policy,
+	manifest := applicationManifestWithRelease(r.namespace(), r.repoURL(), revision, releaseName,
+		first, existing.SyncPolicy,
 		"gitlab-runner.gitlabUrl=http://gitlab-webservice-default."+r.namespace()+".svc:8181")
 	if err := r.gitopsWriteApp("devzone-gitlab", manifest, "devzone: application devzone-gitlab"); err != nil {
 		fmt.Fprintf(r.errOut(), "devzone : application devzone-gitlab not written to the GitOps repository (%s): %v\n", repo, err)
@@ -125,55 +119,21 @@ func (r *run) applicationRetirer() {
 		"devzone-gitlab", "--ignore-not-found", "--wait=true"})
 }
 
-// applicationPresent reports whether the Application devzone-gitlab exists in
-// the cluster. A NotFound answer means it is absent; any other error is
-// returned so the caller can stop instead of guessing.
-func (r *run) applicationPresent() (bool, error) {
-	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-gitlab"})
-	if err != nil {
-		if isNotFoundText(err.Error() + string(res.Stderr) + string(res.Stdout)) {
-			return false, nil
-		}
-		text := strings.TrimSpace(err.Error())
-		if text == "" {
-			text = strings.TrimSpace(string(res.Stderr))
-		}
-		if text == "" {
-			text = strings.TrimSpace(string(res.Stdout))
-		}
-		return false, fmt.Errorf("%s", text)
-	}
-	if res.Code == 0 {
-		return true, nil
-	}
-	text := string(res.Stderr) + string(res.Stdout)
-	if isNotFoundText(text) {
-		return false, nil
-	}
-	errText := strings.TrimSpace(string(res.Stderr))
-	if errText == "" {
-		errText = strings.TrimSpace(string(res.Stdout))
-	}
-	if errText == "" {
-		errText = fmt.Sprintf("exit status %d", res.Code)
-	}
-	return false, fmt.Errorf("%s", errText)
-}
-
-// applicationReleaseName reads the Helm release name of an existing
-// Application so an adopted GitLab keeps its object names and its data. An
-// absent or empty release name falls back to "gitlab".
-func (r *run) applicationReleaseName() string {
+// readApplication reads devzone-gitlab once with -o json and takes its
+// release name and synchronization policy from that same answer. A NotFound
+// answer means a first installation; any other read error is returned so no
+// policy is guessed.
+func (r *run) readApplication() (argocd.ExistingApplication, bool, error) {
 	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io",
-		"devzone-gitlab", "-o", "jsonpath={.spec.source.helm.releaseName}"})
-	if err != nil || res.Code != 0 {
-		return "gitlab"
+		config.NamespaceGitLab, "-o", "json"})
+	found, readErr := argocd.ClassifyApplicationRead(res, err)
+	if readErr != nil {
+		return argocd.ExistingApplication{}, false, readErr
 	}
-	name := strings.TrimSpace(string(res.Stdout))
-	if name == "" {
-		return "gitlab"
+	if !found {
+		return argocd.ExistingApplication{}, true, nil
 	}
-	return name
+	return argocd.ParseExistingApplication(res.Stdout), false, nil
 }
 
 // applicationManifest returns the safe Application manifest with the default
@@ -202,46 +162,4 @@ func applicationManifestWithRelease(namespace, repo, revision, releaseName strin
 		return ""
 	}
 	return b.String()
-}
-
-// applicationSyncPolicy reads the synchronization policy of the existing
-// Application so a rewrite keeps it as read on the cluster. A NotFound answer
-// yields the zero policy; any other error is returned.
-func (r *run) applicationSyncPolicy() (argocd.SyncPolicy, error) {
-	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-gitlab", "-o", "json"})
-	if err != nil {
-		if isNotFoundText(err.Error() + string(res.Stderr) + string(res.Stdout)) {
-			return argocd.SyncPolicy{}, nil
-		}
-		text := strings.TrimSpace(err.Error())
-		if text == "" {
-			text = strings.TrimSpace(string(res.Stderr))
-		}
-		if text == "" {
-			text = strings.TrimSpace(string(res.Stdout))
-		}
-		return argocd.SyncPolicy{}, fmt.Errorf("%s", text)
-	}
-	if res.Code != 0 {
-		text := string(res.Stderr) + string(res.Stdout)
-		if isNotFoundText(text) {
-			return argocd.SyncPolicy{}, nil
-		}
-		errText := strings.TrimSpace(string(res.Stderr))
-		if errText == "" {
-			errText = strings.TrimSpace(string(res.Stdout))
-		}
-		if errText == "" {
-			errText = fmt.Sprintf("exit status %d", res.Code)
-		}
-		return argocd.SyncPolicy{}, fmt.Errorf("%s", errText)
-	}
-	return argocd.ParseExistingApplication(res.Stdout).SyncPolicy, nil
-}
-
-// isNotFoundText reports whether kubectl's answer means the Application is
-// absent, reusing the NotFound/not found wording already used by the rest of
-// the code.
-func isNotFoundText(text string) bool {
-	return strings.Contains(text, "NotFound") || strings.Contains(strings.ToLower(text), "not found")
 }

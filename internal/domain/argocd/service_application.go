@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
+	fexec "github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 )
 
 // SyncPolicy is the synchronization policy of an existing Application as read
@@ -122,6 +123,35 @@ func writeSyncOptions(b *strings.Builder, existing []string) {
 		seen[option] = true
 		b.WriteString("      - " + option + "\n")
 	}
+}
+
+// ClassifyApplicationRead interprets one kubectl get -o json answer. A zero
+// exit code means the Application was found; NotFound in kubectl's stderr means
+// a first installation; every other answer is a read error, so no
+// synchronization policy is guessed from a failed command.
+func ClassifyApplicationRead(res fexec.Result, err error) (found bool, readErr error) {
+	if err != nil {
+		text := strings.TrimSpace(err.Error())
+		if text == "" {
+			text = "cannot run kubectl"
+		}
+		return false, fmt.Errorf("%s", text)
+	}
+	if res.Code == 0 {
+		return true, nil
+	}
+	text := strings.TrimSpace(string(res.Stderr))
+	lower := strings.ToLower(text)
+	if strings.Contains(text, "(NotFound)") || strings.Contains(lower, "not found") || strings.Contains(lower, "notfound") {
+		return false, nil
+	}
+	if text == "" {
+		text = strings.TrimSpace(string(res.Stdout))
+	}
+	if text == "" {
+		text = fmt.Sprintf("exit status %d", res.Code)
+	}
+	return false, fmt.Errorf("%s", text)
 }
 
 // ParseExistingApplication decodes the JSON of an Application read on the

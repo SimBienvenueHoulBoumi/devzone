@@ -67,46 +67,19 @@ func (m *module) applyDataServiceApplication(name, namespace, repo, revision, pa
 	return m.gitopsWriteApplication(name, b.String())
 }
 
-// existingDataServiceApplication reads devzone-<svc> from the cluster. A
-// NotFound answer is a first installation; a successful read keeps the
-// Application's policy; any other error is returned so no policy is guessed.
+// existingDataServiceApplication reads devzone-<svc> once and takes both its
+// presence and its policy from that JSON answer. A NotFound answer is a first
+// installation; any other read error is returned so no policy is guessed.
 func (m *module) existingDataServiceApplication(name string) (ExistingApplication, bool, error) {
 	res, err := m.kubectl("-n", gitopsNS, "get", "application.argoproj.io", name, "-o", "json")
-	if err != nil {
-		if isNotFoundText(err.Error() + string(res.Stderr) + string(res.Stdout)) {
-			return ExistingApplication{}, true, nil
-		}
-		text := strings.TrimSpace(err.Error())
-		if text == "" {
-			text = strings.TrimSpace(string(res.Stderr))
-		}
-		if text == "" {
-			text = strings.TrimSpace(string(res.Stdout))
-		}
-		return ExistingApplication{}, false, fmt.Errorf("%s", text)
+	found, readErr := ClassifyApplicationRead(res, err)
+	if readErr != nil {
+		return ExistingApplication{}, false, readErr
 	}
-	if res.Code != 0 {
-		text := string(res.Stderr) + string(res.Stdout)
-		if isNotFoundText(text) {
-			return ExistingApplication{}, true, nil
-		}
-		errText := strings.TrimSpace(string(res.Stderr))
-		if errText == "" {
-			errText = strings.TrimSpace(string(res.Stdout))
-		}
-		if errText == "" {
-			errText = fmt.Sprintf("exit status %d", res.Code)
-		}
-		return ExistingApplication{}, false, fmt.Errorf("%s", errText)
+	if !found {
+		return ExistingApplication{}, true, nil
 	}
 	return ParseExistingApplication(res.Stdout), false, nil
-}
-
-// isNotFoundText reports whether kubectl's answer means the Application is
-// absent, reusing the NotFound/not found wording already used by the rest of
-// the code.
-func isNotFoundText(text string) bool {
-	return strings.Contains(text, "NotFound") || strings.Contains(strings.ToLower(text), "not found")
 }
 
 // servicesChartMySQL returns Helm params for mysql chart.

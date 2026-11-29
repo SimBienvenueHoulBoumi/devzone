@@ -84,10 +84,8 @@ func TestInstallFromClusterWithoutLocalState(t *testing.T) {
 		t.Fatalf("a local charts folder exists: %v", err)
 	}
 	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
-		"get", "application.argoproj.io", "devzone-gitlab"}, exec.Result{})
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
-		"get", "application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.helm.releaseName}"},
-		exec.Result{Stdout: []byte("gitlab-adoptee\n")})
+		"get", "application.argoproj.io", "devzone-gitlab", "-o", "json"},
+		exec.Result{Stdout: []byte(`{"spec":{"source":{"helm":{"releaseName":"gitlab-adoptee"}}}}`)})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
@@ -149,7 +147,7 @@ func TestInstallFirstApplicationAutomatedWithoutPruning(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
-		"get", "application.argoproj.io", "devzone-gitlab"}, exec.Result{Code: 1, Stderr: []byte("Error from server (NotFound): not found")})
+		"get", "application.argoproj.io", "devzone-gitlab", "-o", "json"}, exec.Result{Code: 1, Stderr: []byte("Error from server (NotFound): not found")})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
