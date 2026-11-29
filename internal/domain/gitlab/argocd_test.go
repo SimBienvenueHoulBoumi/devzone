@@ -4,7 +4,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"io"
-	"os"
 	"strings"
 	"testing"
 
@@ -12,56 +11,12 @@ import (
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/platform/kube"
 )
 
-// TestInstallArgoCDModuleOn checks the Application path: with the module
-// argocd on, the install applies the Application devzone-gitlab and does not
-// run the helm pass of GitLab (gitlab-argocd.bats).
-func TestInstallArgoCDModuleOn(t *testing.T) {
-	f := newFixture(t)
-	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
-	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
-	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
-		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"}, exec.Result{})
-	if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(f.root+"/charts/devzone-gitlab/Chart.yaml", []byte("name: devzone-gitlab\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if code := f.run("install"); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
-	}
-	applied := false
-	for _, c := range f.r.Calls() {
-		if c.Name == "kubectl" && strings.Join(c.Args, " ") == "--context devzone -n devzone-argocd apply -f -" {
-			applied = true
-		}
-	}
-	if !applied {
-		t.Errorf("no apply of the Application in calls: %v", f.calls())
-	}
-	for _, forbidden := range []string{"delete secret", "delete pvc", "delete namespace"} {
-		if f.hasCall(forbidden) {
-			t.Errorf("data was removed during adoption (%s): %v", forbidden, f.calls())
-		}
-	}
-	if f.hasCall("upgrade --install gitlab") {
-		t.Errorf("helm direct was used with Argo CD on: %v", f.calls())
-	}
-}
-
 // TestInstallArgoCDUnknownRevisionFails checks that a development clone with
-// no usable revision fails before installing anything, with no helm fallback.
+// no usable revision fails before installing anything.
 func TestInstallArgoCDUnknownRevisionFails(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
 	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
-	if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	f.writeFile("charts/devzone-gitlab/Chart.yaml", "name: devzone-gitlab\n")
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
 		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
 	f.r.OnError("git", []string{"ls-remote", "--tags", "--refs", "https://github.com/SimBienvenueHoulBoumi/devzone.git"},
@@ -72,22 +27,17 @@ func TestInstallArgoCDUnknownRevisionFails(t *testing.T) {
 	if !strings.Contains(f.errStr(), "cannot list the tags") || !strings.Contains(f.errStr(), "DEVZONE_ARGOCD_REVISION") {
 		t.Fatalf("unclear failure: %q", f.errStr())
 	}
-	if f.hasCall("apply -f -") || f.hasCall("upgrade --install gitlab") {
+	if f.hasCall("apply -f -") {
 		t.Errorf("partial installation after a revision failure: %v", f.calls())
 	}
 }
 
 // TestInstallArgoCDPublishedTag checks that a development clone adopts the
-// newest published tag containing the chart instead of installing with helm.
+// newest published tag containing the chart.
 func TestInstallArgoCDPublishedTag(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
 	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
-	if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	f.writeFile("charts/devzone-gitlab/Chart.yaml", "name: devzone-gitlab\n")
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
 		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
 	repo := "https://github.com/SimBienvenueHoulBoumi/devzone.git"
@@ -112,9 +62,6 @@ func TestInstallArgoCDPublishedTag(t *testing.T) {
 	}
 	if !strings.Contains(manifest, "targetRevision: v2.1.0") {
 		t.Errorf("the published tag was not used: %s / %v", manifest, f.calls())
-	}
-	if f.hasCall("upgrade --install gitlab") {
-		t.Errorf("helm direct was used with Argo CD on: %v", f.calls())
 	}
 }
 
@@ -166,7 +113,6 @@ func TestGitopsRepo(t *testing.T) {
 func TestApplicationApplyGitOpsRepo(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
 	f.writeFile(".argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
@@ -180,9 +126,6 @@ func TestApplicationApplyGitOpsRepo(t *testing.T) {
 		"-f", "message=devzone: application devzone-gitlab",
 		"-f", "content=" + content, "-f", "sha=abcdef1234567890abcdef1234567890abcdef12"},
 		exec.Result{})
-	if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
-		t.Fatal(err)
-	}
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}

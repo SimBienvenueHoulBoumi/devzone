@@ -47,16 +47,12 @@ func (r *run) argocdRevision() (string, error) {
 	})
 }
 
-// argocdActive reports whether the Application devzone-gitlab must be used:
-// the module argocd is on, the chart is present and Argo CD is installed. The
-// revision is resolved separately and its failure stops the installation.
+// argocdActive reports whether Argo CD is running in the cluster: it is true
+// exactly when its namespace exists there (kubectl get namespace, code 0). The
+// command runs in the pod, where the local state file and the charts folder do
+// not reflect the cluster, so neither is consulted. The revision is resolved
+// separately and its failure stops the installation.
 func (r *run) argocdActive() bool {
-	if r.stateValue("argocd") != "on" {
-		return false
-	}
-	if _, err := os.Stat(r.root + "/charts/devzone-gitlab"); err != nil {
-		return false
-	}
 	res, err := r.kubectlAdmin([]string{"get", "namespace", config.NamespaceArgoCD})
 	return err == nil && res.Code == 0
 }
