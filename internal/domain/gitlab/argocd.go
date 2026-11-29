@@ -7,6 +7,7 @@ import (
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/domain/argocd"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/platform/kube"
 )
 
 // repoURL is the default GitOps repository URL of the Applications
@@ -47,14 +48,11 @@ func (r *run) argocdRevision() (string, error) {
 	})
 }
 
-// argocdActive reports whether Argo CD is running in the cluster: it is true
-// exactly when its namespace exists there (kubectl get namespace, code 0). The
-// command runs in the pod, where the local state file and the charts folder do
-// not reflect the cluster, so neither is consulted. The revision is resolved
-// separately and its failure stops the installation.
+// argocdActive reports whether Argo CD is running in the cluster through the
+// shared namespace check. The command runs in the pod, where the local state
+// file and the charts folder do not reflect the cluster, so neither is used.
 func (r *run) argocdActive() bool {
-	res, err := r.kubectlAdmin([]string{"get", "namespace", config.NamespaceArgoCD})
-	return err == nil && res.Code == 0
+	return kube.Kube{Runner: r.runner()}.ArgoCDActive(r.ctx, r.accountContext())
 }
 
 // applicationApply writes the Application devzone-gitlab on the wrapper chart

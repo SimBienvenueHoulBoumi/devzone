@@ -1,36 +1,48 @@
 package mysql
 
 import (
-	"bytes"
 	"context"
-	"os"
-	"path/filepath"
+	"strings"
 	"testing"
 
-	fexec "github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
-	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec/fake"
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 )
 
-// TestArgoCDLibraryCall checks that argocdApply delegates to the Go Argo CD
-// module with the MySQL chart values.
-func TestArgoCDLibraryCall(t *testing.T) {
-	root := t.TempDir()
-	codeRoot := filepath.Join(root, ".devcontainer")
-	if err := os.MkdirAll(filepath.Join(codeRoot, "argocd"), 0o755); err != nil {
-		t.Fatal(err)
+// TestApplyApplicationWritesGitOps checks that the MySQL Application is written
+// in the GitOps repository and waited for, with no direct Application apply.
+func TestApplyApplicationWritesGitOps(t *testing.T) {
+	f := newFixture(t)
+	f.installClock()
+	f.programGitOps("kind-devzone", "v1.2.3", false, "")
+	e := newEnv(context.Background(), f.opts)
+	if code := e.applyApplication("data"); code != 0 {
+		t.Fatalf("applyApplication: code %d, stderr %q", code, f.errOut.String())
 	}
-	if err := os.MkdirAll(filepath.Join(root, "charts", "devzone-mysql"), 0o755); err != nil {
-		t.Fatal(err)
+	manifest := writtenApplication(t, f.r.Calls())
+	for _, want := range []string{
+		"name: devzone-mysql", "targetRevision: v1.2.3", "path: charts/devzone-mysql",
+		"releaseName: mysql", "name: claim", `value: "data"`,
+	} {
+		if !strings.Contains(manifest, want) {
+			t.Errorf("Application manifest %q misses %q", manifest, want)
+		}
 	}
-	if err := os.WriteFile(filepath.Join(root, "charts", "devzone-mysql", "Chart.yaml"), []byte("name: devzone-mysql\n"), 0o644); err != nil {
-		t.Fatal(err)
+	waited := false
+	for _, call := range f.r.Calls() {
+		joined := strings.Join(call.Args, " ")
+		if call.Name == "helm" {
+			t.Fatalf("chart installed directly: %v", call)
+		}
+		if call.Name == "kubectl" && strings.Contains(joined, "apply") &&
+			strings.Contains(joined, "application.argoproj.io") {
+			t.Fatalf("Application applied directly: %v", call)
+		}
+		if call.Name == "kubectl" && strings.Contains(joined, config.NamespaceArgoCD) &&
+			strings.Contains(joined, "jsonpath={.spec.source.targetRevision}") {
+			waited = true
+		}
 	}
-	runner := fake.New()
-	runner.On("kubectl", nil, fexec.Result{})
-	t.Setenv("DEVZONE_ARGOCD_REVISION", "v1.0.0")
-	var out bytes.Buffer
-	e := newEnv(context.Background(), Options{Root: root, CodeRoot: codeRoot, StatePath: filepath.Join(root, "state"), Out: &out, Runner: runner})
-	if err := e.argocdApply(ns, "claim=data"); err != nil {
-		t.Fatal(err)
+	if !waited {
+		t.Fatalf("the Application revision was not waited for: %+v", f.r.Calls())
 	}
 }

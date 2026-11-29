@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/domain/argocd"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 )
@@ -77,10 +78,10 @@ func newRun(ctx context.Context, opts Options) *run {
 		r.sleep = time.Sleep
 	}
 	if r.refreshTimeout <= 0 {
-		r.refreshTimeout = applicationRefreshTimeout
+		r.refreshTimeout = argocd.DefaultApplicationRefreshTimeout
 	}
 	if r.refreshInterval <= 0 {
-		r.refreshInterval = applicationRefreshInterval
+		r.refreshInterval = argocd.DefaultApplicationRefreshInterval
 	}
 	return r
 }

@@ -14,6 +14,15 @@ import (
 // used when neither DEVZONE_REPO_URL nor the caller says otherwise.
 const defaultRepo = "https://github.com/SimBienvenueHoulBoumi/devzone.git"
 
+// RepoURL returns the repository that carries the devzone charts: the explicit
+// override when set, the published repository otherwise.
+func RepoURL() string {
+	if url := os.Getenv("DEVZONE_REPO_URL"); url != "" {
+		return url
+	}
+	return defaultRepo
+}
+
 // packageVersion reads the first "version": "..." field of a package.json,
 // as the shell sed did. Reading it by hand keeps this package small enough for
 // the launcher binary.
