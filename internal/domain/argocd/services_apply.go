@@ -13,6 +13,10 @@ func randRead(b []byte) (int, error) { return rand.Read(b) }
 
 // servicesApplicationApply applies devzone-<svc> Application.
 func (m *module) servicesApplicationApply(svc string) int {
+	if _, err := ChartForService(svc); err != nil {
+		fmt.Fprintln(m.errOut, err)
+		return 1
+	}
 	if rc := m.chartRequire(svc); rc != 0 {
 		return rc
 	}
@@ -28,7 +32,7 @@ func (m *module) servicesApplicationApply(svc string) int {
 		}
 		params = append(params, p...)
 	}
-	revision, err := m.argocdRevision()
+	revision, err := m.argocdRevision(svc)
 	if err != nil {
 		fmt.Fprintln(m.errOut, err)
 		return 1

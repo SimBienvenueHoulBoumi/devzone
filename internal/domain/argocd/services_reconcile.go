@@ -26,7 +26,7 @@ func (m *module) hookOn(svc string) int {
 	if code := m.servicesReconcile(); code != 0 {
 		return 1
 	}
-	revision, err := m.argocdRevision()
+	revision, err := m.argocdRevision(svc)
 	if err != nil {
 		fmt.Fprintln(m.errOut, err)
 		return 1
