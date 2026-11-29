@@ -42,18 +42,32 @@ func (e UpdateEnv) Run(args []string) int {
 			fmt.Fprintf(e.ErrOut, "✖ no stable release found in %s (network, or no vX.Y.Z tag): nothing changed\n", imageRepository)
 			return 1
 		}
-		version = LatestVersion(e.Tags(imageRepository))
+		imageExists := e.ImageExists
+		if imageExists == nil {
+			imageExists = func(string) bool { return false }
+		}
+		var skipped []string
+		version, skipped = LatestVersionWithImage(e.Tags(imageRepository), imageExists, updateImageChecks)
 		if version == "" {
-			fmt.Fprintf(e.ErrOut, "✖ no stable release found in %s (network, or no vX.Y.Z tag): nothing changed\n", imageRepository)
+			if len(skipped) == 0 {
+				fmt.Fprintf(e.ErrOut, "✖ no stable release found in %s (network, or no vX.Y.Z tag): nothing changed\n", imageRepository)
+			} else {
+				fmt.Fprintf(e.ErrOut, "✖ no recent release has a published image (the registry may be unreachable): tried %s; nothing changed\n", strings.Join(skipped, ", "))
+			}
 			return 1
 		}
-	} else if !validRelease(version) {
-		fmt.Fprintf(e.ErrOut, "✖ option --version: expected X.Y.Z, got: %s\n", version)
-		return 1
-	}
-	if e.ImageExists == nil || !e.ImageExists(version) {
-		fmt.Fprintf(e.ErrOut, "✖ image %s:%s not found on ghcr.io (the release may still be publishing, or the network is down): nothing changed\n", imageRepo(), version)
-		return 1
+		for _, skippedVersion := range skipped {
+			fmt.Fprintf(e.ErrOut, "⚠ v%s skipped: its image is not published (the build failed or is still running)\n", skippedVersion)
+		}
+	} else {
+		if !validRelease(version) {
+			fmt.Fprintf(e.ErrOut, "✖ option --version: expected X.Y.Z, got: %s\n", version)
+			return 1
+		}
+		if e.ImageExists == nil || !e.ImageExists(version) {
+			fmt.Fprintf(e.ErrOut, "✖ image %s:%s not found on ghcr.io (the release may still be publishing, or the network is down): nothing changed\n", imageRepo(), version)
+			return 1
+		}
 	}
 	if upToDate(e.Runner, version) {
 		fmt.Fprintf(e.Out, "✔ already up to date: v%s\n", version)
