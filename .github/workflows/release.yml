@@ -52,8 +52,9 @@ jobs:
   # (trusted publishing). Turned on by the REPOWARDEN_NPM variable; set up once,
   # on your machine: npx repowarden npm-publication. The NPM_TOKEN secret is only
   # used for the very first publication.
+  # A npm package must never exist for a version without an image (the v7.9.4 case demonstrated this).
   npm:
-    needs: release
+    needs: [release, image]
     # New release, or manual run: catches up the last release if it is not on
     # npm yet (no effect otherwise)
     if: vars.REPOWARDEN_NPM == 'true' && (needs.release.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch')
