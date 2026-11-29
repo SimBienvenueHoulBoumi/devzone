@@ -73,8 +73,8 @@ func (r *run) applicationApply(revision string) int {
 			fmt.Fprintf(r.errOut(), "devzone : application devzone-gitlab not written to the GitOps repository (%s): %v\n", repo, err)
 			return 1
 		}
-	} else if _, err := r.kubectlDevzoneWithStdin([]string{"-n", config.NamespaceArgoCD, "apply", "-f", "-"}, manifest); err != nil {
-		return 1
+	} else if res, err := r.kubectlDevzoneWithStdin([]string{"-n", config.NamespaceArgoCD, "apply", "-f", "-"}, manifest); err != nil || res.Code != 0 {
+		return r.commandError("Application devzone-gitlab", res, err)
 	}
 	_, _ = r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "annotate", "application.argoproj.io",
 		"devzone-gitlab", "argocd.argoproj.io/refresh=normal", "--overwrite"})

@@ -2,9 +2,10 @@ package gitlab
 
 import (
 	"fmt"
-	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"os"
+	"strings"
 
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 )
 
@@ -49,6 +50,20 @@ func (r *run) devzoneKubectlArgs(args []string) []string {
 // relay do, with the current context when no services context is declared.
 func (r *run) kubectlDevzone(args []string) (exec.Result, error) {
 	return r.runner().Run(r.ctx, "kubectl", r.devzoneKubectlArgs(args), exec.Opts{})
+}
+
+// commandError writes why the external command of a step failed and returns 1:
+// the command's stderr when available, else the runner error, else its status.
+func (r *run) commandError(step string, res exec.Result, err error) int {
+	reason := strings.TrimSpace(string(res.Stderr))
+	if reason == "" && err != nil {
+		reason = err.Error()
+	}
+	if reason == "" {
+		reason = fmt.Sprintf("exit code %d", res.Code)
+	}
+	fmt.Fprintf(r.errOut(), "devzone : gitlab : %s : %s\n", step, reason)
+	return 1
 }
 
 // install installs GitLab and its runner through an Argo CD Application in the
