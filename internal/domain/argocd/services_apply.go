@@ -37,7 +37,49 @@ func (m *module) servicesApplicationApply(svc string) int {
 		fmt.Fprintln(m.errOut, err)
 		return 1
 	}
-	return m.gitopsApplyApplication("devzone-"+svc, "service", "devzone-"+svc, repoURL, revision, "charts/devzone-"+svc, params...)
+	return m.applyDataServiceApplication("devzone-"+svc, "devzone-"+svc, repoURL, revision, "charts/devzone-"+svc, params)
+}
+
+// applyDataServiceApplication renders the Application of a data service
+// through the shared renderer and writes it on the unchanged GitOps path. An
+// existing Application keeps its release name and synchronization policy.
+func (m *module) applyDataServiceApplication(name, namespace, repo, revision, path string, params []string) int {
+	existing, first, err := m.existingDataServiceApplication(name)
+	if err != nil {
+		fmt.Fprintf(m.errOut, "devzone : cannot read Application %s: %v\n", name, err)
+		return 1
+	}
+	var b strings.Builder
+	if err := RenderServiceApplication(&b, ServiceApplication{
+		Name:        name,
+		Namespace:   namespace,
+		Repo:        repo,
+		Revision:    revision,
+		Path:        path,
+		ReleaseName: existing.ReleaseName,
+		Params:      params,
+		First:       first,
+		Existing:    existing,
+	}); err != nil {
+		fmt.Fprintln(m.errOut, err)
+		return 1
+	}
+	return m.gitopsWriteApplication(name, b.String())
+}
+
+// existingDataServiceApplication reads devzone-<svc> once and takes both its
+// presence and its policy from that JSON answer. A NotFound answer is a first
+// installation; any other read error is returned so no policy is guessed.
+func (m *module) existingDataServiceApplication(name string) (ExistingApplication, bool, error) {
+	res, err := m.kubectl("-n", gitopsNS, "get", "application.argoproj.io", name, "-o", "json")
+	found, readErr := ClassifyApplicationRead(res, err)
+	if readErr != nil {
+		return ExistingApplication{}, false, readErr
+	}
+	if !found {
+		return ExistingApplication{}, true, nil
+	}
+	return ParseExistingApplication(res.Stdout), false, nil
 }
 
 // servicesChartMySQL returns Helm params for mysql chart.
