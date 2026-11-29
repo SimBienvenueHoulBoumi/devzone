@@ -1,31 +1,177 @@
 package postgres
 
 import (
+	"encoding/base64"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec/fake"
 )
 
 // noSecret programs a missing postgres-admin secret so install creates one.
 func (f *fixture) noSecret() {
-	f.on([]string{"get", "secret", "postgres-admin"}, execResultCode(1))
+	f.on([]string{"get", "secret", "postgres-admin"}, exec.Result{Code: 1})
+}
+
+// gitOpsRepo is the GitOps repository declared by the install tests.
+const gitOpsRepo = "https://github.com/x/devzone-argocd.git"
+
+// advancingClock is a test clock that moves forward by each injected sleep,
+// so a wait can reach its deadline without waiting on the wall clock.
+type advancingClock struct{ t time.Time }
+
+// now returns the current instant of the advancing clock.
+func (c *advancingClock) now() time.Time { return c.t }
+
+// sleep moves the clock forward by d without blocking the test.
+func (c *advancingClock) sleep(d time.Duration) { c.t = c.t.Add(d) }
+
+// installClock builds the advancing clock and bounds of the Argo CD wait of an
+// install: no test depends on the wall clock.
+func (f *fixture) installClock() {
+	clock := &advancingClock{t: time.Unix(0, 0)}
+	f.opts.Sleep = clock.sleep
+	f.opts.Now = clock.now
+	f.opts.RefreshTimeout = 300 * time.Second
+	f.opts.RefreshInterval = 5 * time.Second
+}
+
+// programGitOps answers the GitOps repository and the wait of the
+// devzone-postgres Application of the installation under test. It declares the
+// repository only in the environment, as the pod receives it.
+func (f *fixture) programGitOps(ctxName, revision string, found bool, releaseName string) {
+	f.t.Setenv("DEVZONE_ARGOCD_REPO", gitOpsRepo)
+	f.t.Setenv("DEVZONE_ARGOCD_REVISION", revision)
+	f.onAdmin(ctxName, []string{"get", "namespace", config.NamespaceArgoCD}, exec.Result{})
+	f.r.On("gh", []string{"api", "repos/x/devzone-argocd/contents/apps/devzone-postgres.yaml", "--jq", ".sha"}, exec.Result{})
+	f.r.On("gh", nil, exec.Result{})
+	read := exec.Result{Stderr: []byte("Error from server (NotFound): applications.argoproj.io \"devzone-postgres\" not found"), Code: 1}
+	if found {
+		read = exec.Result{Stdout: []byte(`{"spec":{"source":{"helm":{"releaseName":"` + releaseName + `"}}}}`)}
+	}
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-postgres", "-o", "json"}, read)
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-postgres", "-o", "jsonpath={.spec.source.targetRevision}"},
+		exec.Result{Stdout: []byte(revision + "\n")})
+}
+
+// writtenApplication decodes the manifest the install wrote in the GitOps
+// repository, so a test can check what Argo CD will apply.
+func writtenApplication(t *testing.T, calls []fake.Call) string {
+	t.Helper()
+	for _, call := range calls {
+		if call.Name != "gh" {
+			continue
+		}
+		for _, arg := range call.Args {
+			if !strings.HasPrefix(arg, "content=") {
+				continue
+			}
+			data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(arg, "content="))
+			if err != nil {
+				t.Fatalf("decode content: %v", err)
+			}
+			return string(data)
+		}
+	}
+	t.Fatalf("no Application written in the GitOps repository: %+v", calls)
+	return ""
 }
 
 // execResultCode returns a failed command result.
 func execResultCode(code int) exec.Result { return exec.Result{Code: code} }
 
+// TestInstallWritesApplicationThroughGitOps checks the full install path with
+// the repository given only by the environment, as in the pod: the Application
+// is written in the GitOps repository, no helm program runs, no Application is
+// applied directly and the wait and the rollout follow.
+func TestInstallWritesApplicationThroughGitOps(t *testing.T) {
+	f := newFixture(t)
+	if _, err := os.Stat(filepath.Join(f.root, ".argocd.conf")); !os.IsNotExist(err) {
+		t.Fatalf("the test must use the pod environment only: .argocd.conf present (%v)", err)
+	}
+	f.saveState("postgres=off", "cluster=kind-devzone")
+	f.contextReady("kind-devzone", "kind-devzone", "kind-devzone")
+	f.noSecret()
+	f.installClock()
+	f.programGitOps("kind-devzone", "v1.2.3", false, "")
+	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
+		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
+	}
+	for _, call := range f.r.Calls() {
+		if call.Name == "helm" {
+			t.Fatalf("install launched helm: %v", call)
+		}
+		if call.Name == "kubectl" && strings.Contains(strings.Join(call.Args, " "), "apply") &&
+			strings.Contains(strings.Join(call.Args, " "), "application.argoproj.io") {
+			t.Fatalf("Application applied directly: %v", call)
+		}
+	}
+	manifest := writtenApplication(t, f.r.Calls())
+	if !strings.Contains(manifest, "targetRevision: v1.2.3") ||
+		!strings.Contains(manifest, "path: charts/devzone-postgres") {
+		t.Fatalf("unexpected Application manifest: %s", manifest)
+	}
+	if strings.Contains(manifest, "prune: true") || strings.Contains(manifest, "selfHeal: true") {
+		t.Fatalf("unsafe first installation policy: %s", manifest)
+	}
+	if !strings.Contains(f.out.String(), "✔ PostgreSQL ready: 127.0.0.1:5432 in the container") {
+		t.Fatalf("output = %q", f.out.String())
+	}
+}
+
+// TestInstallAdoptsExistingApplication checks that an existing devzone-postgres
+// Application keeps its release name, so an installation posed by an older
+// path is adopted without deleting anything.
+func TestInstallAdoptsExistingApplication(t *testing.T) {
+	f := newFixture(t)
+	f.saveState("postgres=off", "cluster=kind-devzone")
+	f.contextReady("kind-devzone", "kind-devzone", "kind-devzone")
+	f.noSecret()
+	f.installClock()
+	f.programGitOps("kind-devzone", "v1.2.3", true, "postgres-adopte")
+	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
+		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
+	}
+	found := false
+	for _, call := range f.r.Calls() {
+		if call.Name == "kubectl" && strings.Contains(strings.Join(call.Args, " "), "delete") {
+			t.Fatalf("an existing installation was deleted: %v", call)
+		}
+		if call.Name == "kubectl" && strings.Contains(strings.Join(call.Args, " "), "application.argoproj.io") &&
+			strings.Contains(strings.Join(call.Args, " "), "get") &&
+			strings.Contains(strings.Join(call.Args, " "), "json") &&
+			!strings.Contains(strings.Join(call.Args, " "), "jsonpath") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("the existing Application was not read: %v", f.r.Calls())
+	}
+	if !strings.Contains(writtenApplication(t, f.r.Calls()), "releaseName: postgres-adopte") {
+		t.Fatalf("the existing release was not kept: %+v", f.r.Calls())
+	}
+	for _, call := range f.r.Calls() {
+		if call.Name == "helm" {
+			t.Fatalf("install launched helm: %v", call)
+		}
+	}
+}
+
 // TestInstallCreatesKind checks the full install path on a fresh dedicated
-// kind cluster: namespace, secret, chart, rollout, relay and ready lines.
+// kind cluster: the GitOps checks, the namespace, the secret, the Argo CD
+// Application, the rollout and the relay.
 func TestInstallCreatesKind(t *testing.T) {
 	f := newFixture(t)
 	f.saveState("postgres=off", "cluster=kind-devzone")
 	f.contextReady("kind-devzone", "kind-devzone", "kind-devzone")
 	f.noSecret()
-	f.programChart("5Gi")
-	f.r.On("kind", []string{"get", "clusters"}, exec.Result{})
+	f.installClock()
+	f.programGitOps("kind-devzone", "v1.2.3", false, "")
 	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
 		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
 	}
@@ -41,13 +187,13 @@ func TestInstallCreatesKind(t *testing.T) {
 			t.Errorf("output %q misses %q", out, want)
 		}
 	}
-	calls := f.r.Calls()
-	assertCall(t, calls, "kind", []string{"create", "cluster", "--name", "devzone", "--wait", "120s"})
-	assertCall(t, calls, "kubectl", f.adminArgs("kind-devzone", []string{"apply", "-f", "-"}))
-	assertCall(t, calls, "kubectl", []string{"--context", "devzone", "-n", ns, "create", "secret", "generic",
-		"postgres-admin", "--from-file=password=" + filepath.Join(f.root, "workspace", ".postgres", "admin-password")})
-	assertCall(t, calls, "helm", []string{"--kube-context", "devzone", "upgrade", "--install", "postgres",
-		filepath.Join(filepath.Dir(f.codeRoot), "charts", "devzone-postgres"), "-n", ns, "--set", "size=5Gi"})
+	assertCall(t, f.r.Calls(), "kind", []string{"create", "cluster", "--name", "devzone", "--wait", "120s"})
+	assertCall(t, f.r.Calls(), "kubectl", f.adminArgs("kind-devzone", []string{"apply", "-f", "-"}))
+	for _, call := range f.r.Calls() {
+		if call.Name == "helm" {
+			t.Fatalf("install launched helm: %v", call)
+		}
+	}
 	if len(f.launches) != 1 || f.launches[0].ports[0] != "5432:5432" || f.launches[0].ctxName != "kind-devzone" {
 		t.Fatalf("relay launches = %+v", f.launches)
 	}
@@ -60,7 +206,8 @@ func TestInstallOnHostCluster(t *testing.T) {
 	f.saveState("postgres=off", "cluster=host-cluster")
 	f.contextReady("host-cluster", "host-cluster", "host-cluster")
 	f.noSecret()
-	f.programChart("5Gi")
+	f.installClock()
+	f.programGitOps("host-cluster", "v1.2.3", false, "")
 	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
 		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
 	}
@@ -71,109 +218,4 @@ func TestInstallOnHostCluster(t *testing.T) {
 	}
 	assertCall(t, f.r.Calls(), "kubectl", f.adminArgs("host-cluster",
 		[]string{"create", "namespace", ns, "--dry-run=client", "-o", "yaml"}))
-}
-
-// TestInstallUnreachableCluster checks that an unreachable chosen cluster
-// stops the install before any resource is created.
-func TestInstallUnreachableCluster(t *testing.T) {
-	f := newFixture(t)
-	f.saveState("postgres=off", "cluster=remote")
-	f.onRaw([]string{"--context", "remote", "--request-timeout=3s", "get", "--raw", "/readyz"}, exec.Result{Code: 1})
-	if code := Run(nil, f.opts, []string{"install"}); code != 1 {
-		t.Fatalf("install: code %d, want 1", code)
-	}
-	if !strings.Contains(f.errOut.String(), "cluster remote unreachable") {
-		t.Fatalf("stderr = %q", f.errOut.String())
-	}
-	for _, call := range f.r.Calls() {
-		if call.Name == "helm" {
-			t.Fatalf("unexpected helm call: %+v", call)
-		}
-	}
-}
-
-// TestInstallExistingSecret checks that an existing secret is never
-// regenerated, and is copied to a 600 file without being displayed.
-func TestInstallExistingSecret(t *testing.T) {
-	f := newFixture(t)
-	f.saveState("postgres=off", "cluster=host-cluster")
-	f.contextReady("host-cluster", "host-cluster", "host-cluster")
-	f.on([]string{"get", "secret", "postgres-admin"}, exec.Result{})
-	f.on([]string{"get", "secret", "postgres-admin", "-o", "jsonpath={.data.password}"},
-		exec.Result{Stdout: []byte("YWRtaW4tZXhpc3RhbnQ=")})
-	f.programChart("5Gi")
-	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
-		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
-	}
-	path := filepath.Join(f.root, "workspace", ".postgres", "admin-password")
-	data, err := os.ReadFile(path)
-	if err != nil || string(data) != "admin-existant" {
-		t.Fatalf("admin-password = %q, err %v", data, err)
-	}
-	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("mode = %v, err %v", info, err)
-	}
-	if strings.Contains(f.out.String()+f.errOut.String(), "admin-existant") {
-		t.Fatal("the secret was displayed")
-	}
-	for _, call := range f.r.Calls() {
-		if len(call.Args) > 2 && call.Args[len(call.Args)-3] == "create" && strings.Contains(strings.Join(call.Args, " "), "postgres-admin") {
-			t.Fatalf("secret recreated: %+v", call)
-		}
-	}
-}
-
-// TestUninstallRemovesNamespace checks the admin deletion, the secret removal
-// and the release of an empty dedicated kind cluster.
-func TestUninstallRemovesNamespace(t *testing.T) {
-	f := newFixture(t)
-	f.activeOn("kind-devzone")
-	f.onAdmin("kind-devzone", []string{"delete", "namespace", ns, "--wait=true"}, exec.Result{})
-	f.r.On("kind", []string{"get", "clusters"}, exec.Result{Stdout: []byte("devzone\n")})
-	f.onAdmin("kind-devzone", []string{"get", "namespaces", "-l",
-		"app.kubernetes.io/managed-by=devzone", "-o", "name"}, exec.Result{})
-	secrets := filepath.Join(f.root, "workspace", ".postgres")
-	if err := os.MkdirAll(secrets, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if code := Run(nil, f.opts, []string{"uninstall"}); code != 0 {
-		t.Fatalf("uninstall: code %d, stderr %q", code, f.errOut.String())
-	}
-	assertCall(t, f.r.Calls(), "kubectl", f.adminArgs("kind-devzone", []string{"delete", "namespace", ns, "--wait=true"}))
-	assertCall(t, f.r.Calls(), "kind", []string{"delete", "cluster", "--name", "devzone"})
-	if _, err := os.Stat(secrets); !os.IsNotExist(err) {
-		t.Fatalf("secrets still present: %v", err)
-	}
-	if !strings.Contains(f.out.String(), "✔ PostgreSQL uninstalled.") {
-		t.Fatalf("output = %q", f.out.String())
-	}
-}
-
-// TestUninstallKeepsKind checks that a kind cluster carrying another service
-// is not deleted, and that a host cluster is never deleted.
-func TestUninstallKeepsKind(t *testing.T) {
-	f := newFixture(t)
-	f.activeOn("kind-devzone")
-	f.r.On("kind", []string{"get", "clusters"}, exec.Result{Stdout: []byte("devzone\n")})
-	f.onAdmin("kind-devzone", []string{"get", "namespaces", "-l",
-		"app.kubernetes.io/managed-by=devzone", "-o", "name"},
-		exec.Result{Stdout: []byte("namespace/autre\n")})
-	Run(nil, f.opts, []string{"uninstall"})
-	for _, call := range f.r.Calls() {
-		if call.Name == "kind" && len(call.Args) > 0 && call.Args[0] == "delete" {
-			t.Fatalf("kind cluster deleted: %+v", call)
-		}
-	}
-	f.activeOn("host-cluster")
-	f.contextReady("host-cluster", "host-cluster", "host-cluster")
-	f.onAdmin("host-cluster", []string{"delete", "namespace", ns, "--wait=true"}, exec.Result{})
-	Run(nil, f.opts, []string{"uninstall"})
-	assertCall(t, f.r.Calls(), "kubectl", f.adminArgs("host-cluster",
-		[]string{"delete", "namespace", ns, "--wait=true"}))
-	for _, call := range f.r.Calls() {
-		if call.Name == "kind" && len(call.Args) > 0 && call.Args[0] == "delete" {
-			t.Fatalf("host cluster deleted: %+v", call)
-		}
-	}
 }

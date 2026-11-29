@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec/fake"
 )
@@ -149,22 +150,45 @@ func (f *fixture) contextReady(ctxName, cluster, user string) {
 	f.onRaw([]string{"config", "set-context", "devzone", "--cluster=" + cluster, "--user=" + user}, exec.Result{})
 }
 
-// programChart programs the helm template and upgrade responses for mysql.
-func (f *fixture) programChart(claim string) {
-	manifest := "kind: StatefulSet\n  name: " + claim + "\n  storage: 5Gi\n"
-	sets := []string{"image=mysql:8.4", "port=3306", "memory=1Gi", "size=5Gi", "claim=" + claim}
-	chart := filepath.Join(filepath.Dir(f.codeRoot), "charts", "devzone-mysql")
-	f.r.On("helm", append([]string{"template", "mysql", chart, "-n", ns}, flags(sets)...), exec.Result{Stdout: []byte(manifest)})
-	f.r.On("helm", append([]string{"--kube-context", "devzone", "upgrade", "--install", "mysql", chart, "-n", ns}, flags(sets)...), exec.Result{})
+// gitOpsRepo is the GitOps repository declared by the install tests.
+const gitOpsRepo = "https://github.com/x/devzone-argocd.git"
+
+// advancingClock is a test clock that moves forward by each injected sleep,
+// so a wait can reach its deadline without waiting on the wall clock.
+type advancingClock struct{ t time.Time }
+
+// now returns the current instant of the advancing clock.
+func (c *advancingClock) now() time.Time { return c.t }
+
+// sleep moves the clock forward by d without blocking the test.
+func (c *advancingClock) sleep(d time.Duration) { c.t = c.t.Add(d) }
+
+// installClock builds the advancing clock and bounds of the Argo CD wait of an
+// install: no test depends on the wall clock.
+func (f *fixture) installClock() {
+	clock := &advancingClock{t: time.Unix(0, 0)}
+	f.opts.Sleep = clock.sleep
+	f.opts.Now = clock.now
+	f.opts.RefreshTimeout = 300 * time.Second
+	f.opts.RefreshInterval = 5 * time.Second
 }
 
-// flags turns chart values into helm --set arguments.
-func flags(sets []string) []string {
-	out := make([]string, 0, len(sets)*2)
-	for _, set := range sets {
-		out = append(out, "--set", set)
+// programGitOps answers the GitOps repository and the wait of the
+// devzone-mysql Application of the installation under test. It declares the
+// repository only in the environment, as the pod receives it.
+func (f *fixture) programGitOps(ctxName, revision string, found bool, releaseName string) {
+	f.t.Setenv("DEVZONE_ARGOCD_REPO", gitOpsRepo)
+	f.t.Setenv("DEVZONE_ARGOCD_REVISION", revision)
+	f.onAdmin(ctxName, []string{"get", "namespace", config.NamespaceArgoCD}, exec.Result{})
+	f.r.On("gh", []string{"api", "repos/x/devzone-argocd/contents/apps/devzone-mysql.yaml", "--jq", ".sha"}, exec.Result{})
+	f.r.On("gh", nil, exec.Result{})
+	read := exec.Result{Stderr: []byte("Error from server (NotFound): applications.argoproj.io \"devzone-mysql\" not found"), Code: 1}
+	if found {
+		read = exec.Result{Stdout: []byte(`{"spec":{"source":{"helm":{"releaseName":"` + releaseName + `"}}}}`)}
 	}
-	return out
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-mysql", "-o", "json"}, read)
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-mysql", "-o", "jsonpath={.spec.source.targetRevision}"},
+		exec.Result{Stdout: []byte(revision + "\n")})
 }
 
 // noSecret programs a missing mysql-admin secret so install creates one.

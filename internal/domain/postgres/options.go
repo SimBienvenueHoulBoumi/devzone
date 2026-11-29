@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
@@ -23,24 +24,29 @@ const ns = config.NamespacePostgres
 
 // Options carries the collaborators, the paths and the switches of a run.
 type Options struct {
-	Runner      exec.Runner
-	Out         io.Writer
-	Err         io.Writer
-	Stdin       io.Reader
-	Root        string
-	CodeRoot    string
-	StatePath   string
-	Interactive bool
-	TTY         bool
-	Launcher    relay.Launcher
+	Runner          exec.Runner
+	Out             io.Writer
+	Err             io.Writer
+	Stdin           io.Reader
+	Root            string
+	CodeRoot        string
+	StatePath       string
+	Interactive     bool
+	TTY             bool
+	Launcher        relay.Launcher
+	Now             func() time.Time
+	Sleep           func(time.Duration)
+	RefreshTimeout  time.Duration
+	RefreshInterval time.Duration
 }
 
 // env is the execution context of one postgres subcommand.
 type env struct {
-	ctx      context.Context
-	opts     Options
-	kube     kube.Kube
-	state    *state.State
+	ctx   context.Context
+	opts  Options
+	kube  kube.Kube
+	state *state.State
+	timing
 	root     string
 	codeRoot string
 	secrets  string
@@ -78,6 +84,7 @@ func newEnv(ctx context.Context, opts Options) *env {
 		opts:     opts,
 		kube:     kube.Kube{Runner: opts.Runner},
 		state:    state.At(statePath),
+		timing:   newTiming(opts),
 		root:     root,
 		codeRoot: codeRoot,
 		secrets:  filepath.Join(root, "workspace", ".postgres"),

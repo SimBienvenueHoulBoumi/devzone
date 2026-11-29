@@ -24,25 +24,29 @@ const ns = "devzone-mysql"
 
 // Options carries the collaborators, the paths and the switches of a run.
 type Options struct {
-	Runner      exec.Runner
-	Out         io.Writer
-	Err         io.Writer
-	Stdin       io.Reader
-	Root        string
-	CodeRoot    string
-	StatePath   string
-	Interactive bool
-	TTY         bool
-	Launcher    relay.Launcher
-	Sleep       func(time.Duration)
+	Runner          exec.Runner
+	Out             io.Writer
+	Err             io.Writer
+	Stdin           io.Reader
+	Root            string
+	CodeRoot        string
+	StatePath       string
+	Interactive     bool
+	TTY             bool
+	Launcher        relay.Launcher
+	Now             func() time.Time
+	Sleep           func(time.Duration)
+	RefreshTimeout  time.Duration
+	RefreshInterval time.Duration
 }
 
 // env is the execution context of one mysql subcommand.
 type env struct {
-	ctx      context.Context
-	opts     Options
-	kube     kube.Kube
-	state    *state.State
+	ctx   context.Context
+	opts  Options
+	kube  kube.Kube
+	state *state.State
+	timing
 	root     string
 	codeRoot string
 	secrets  string
@@ -80,6 +84,7 @@ func newEnv(ctx context.Context, opts Options) *env {
 		opts:     opts,
 		kube:     kube.Kube{Runner: opts.Runner},
 		state:    state.At(statePath),
+		timing:   newTiming(opts),
 		root:     root,
 		codeRoot: codeRoot,
 		secrets:  filepath.Join(root, "workspace", ".mysql"),
@@ -211,15 +216,6 @@ func (e *env) answer() string {
 		return ""
 	}
 	return strings.TrimRight(line, "\r\n")
-}
-
-// sleep waits between two rollout polls; tests replace it with a no-op.
-func (e *env) sleep(d time.Duration) {
-	if e.opts.Sleep != nil {
-		e.opts.Sleep(d)
-		return
-	}
-	time.Sleep(d)
 }
 
 // regenerate rebuilds the grouped credentials view with the shared Go library,

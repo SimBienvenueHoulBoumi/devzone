@@ -19,6 +19,7 @@ func TestInstallUnknownRevisionFails(t *testing.T) {
 	f.activeOn("kind-devzone")
 	f.contextReady("kind-devzone", "kind-devzone", "kind-devzone")
 	f.saveState("mysql=on", "cluster=kind-devzone", "argocd=on")
+	f.t.Setenv("DEVZONE_ARGOCD_REPO", gitOpsRepo)
 	f.r.OnError("git", []string{"ls-remote", "--tags", "--refs", "https://github.com/SimBienvenueHoulBoumi/devzone.git"},
 		exec.Result{}, errNoNetwork)
 	if code := Install(t.Context(), f.opts, nil); code == 0 {

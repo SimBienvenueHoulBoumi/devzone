@@ -37,13 +37,14 @@ func (m *module) servicesApplicationApply(svc string) int {
 		fmt.Fprintln(m.errOut, err)
 		return 1
 	}
-	return m.applyDataServiceApplication("devzone-"+svc, "devzone-"+svc, repoURL, revision, "charts/devzone-"+svc, params)
+	return m.applyDataServiceApplication("devzone-"+svc, "devzone-"+svc, repoURL, revision, "charts/devzone-"+svc, "", params)
 }
 
 // applyDataServiceApplication renders the Application of a data service
 // through the shared renderer and writes it on the unchanged GitOps path. An
-// existing Application keeps its release name and synchronization policy.
-func (m *module) applyDataServiceApplication(name, namespace, repo, revision, path string, params []string) int {
+// existing Application keeps its release name and synchronization policy; a
+// first one uses defaultRelease when the installer adopts an older release.
+func (m *module) applyDataServiceApplication(name, namespace, repo, revision, path, defaultRelease string, params []string) int {
 	existing, first, err := m.existingDataServiceApplication(name)
 	if err != nil {
 		fmt.Fprintf(m.errOut, "devzone : cannot read Application %s: %v\n", name, err)
@@ -56,7 +57,7 @@ func (m *module) applyDataServiceApplication(name, namespace, repo, revision, pa
 		Repo:        repo,
 		Revision:    revision,
 		Path:        path,
-		ReleaseName: existing.ReleaseName,
+		ReleaseName: releaseName(existing.ReleaseName, defaultRelease),
 		Params:      params,
 		First:       first,
 		Existing:    existing,
@@ -65,6 +66,15 @@ func (m *module) applyDataServiceApplication(name, namespace, repo, revision, pa
 		return 1
 	}
 	return m.gitopsWriteApplication(name, b.String())
+}
+
+// releaseName keeps the name read on the cluster, or falls back to the name of
+// the older release an installer adopts on a first Application.
+func releaseName(existing, fallback string) string {
+	if existing != "" {
+		return existing
+	}
+	return fallback
 }
 
 // existingDataServiceApplication reads devzone-<svc> once and takes both its
