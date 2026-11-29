@@ -5,7 +5,6 @@ import (
 	"io"
 	"net/http"
 	neturl "net/url"
-	"os"
 	"strings"
 	"time"
 
@@ -141,35 +140,62 @@ func (r *run) seedDevUser(token string) (string, bool) {
 	return devPassword, true
 }
 
-// seedRunnerToken keeps the saved runner token when it is still valid,
-// recreates it when refused, stops the seed when the check is impossible
-// (seed.sh gitlab_seed).
-func (r *run) seedRunnerToken(token string) int {
-	if _, err := os.Stat(r.secretsDir() + "/runner-token"); err == nil {
-		saved, _ := r.readSecret(r.secretsDir() + "/runner-token")
-		form := neturl.Values{}
-		form.Set("token", saved)
-		code := r.apiStatusCode(token, "POST", "/api/v4/runners/verify", form.Encode())
-		switch code {
-		case 200:
-			fmt.Fprintln(r.out(), "✔ Runner token valid: kept.")
-		case 403, 404:
-			fmt.Fprintln(r.out(), "devzone : runner token of a previous installation refused: recreated.")
-			if !r.createRunnerToken(token) {
-				fmt.Fprintln(r.errOut(), "devzone : seed GitLab : creation of the runner token (POST /api/v4/user/runners) failed, seed stopped.")
-				return 1
-			}
-		default:
-			fmt.Fprintf(r.errOut(), "devzone : seed GitLab : runner token check impossible (code %d), seed stopped.\n", code)
-			return 1
-		}
-		return 0
+// runnerVerifyStatus posts a runner token to the verification endpoint and
+// returns its status; keeping the error lets the seed stop with the network
+// message instead of an anonymous code.
+func (r *run) runnerVerifyStatus(rootToken, runnerToken string) (int, error) {
+	form := neturl.Values{}
+	form.Set("token", runnerToken)
+	req, err := http.NewRequest("POST", baseURL()+"/api/v4/runners/verify", strings.NewReader(form.Encode()))
+	if err != nil {
+		return 0, err
 	}
+	req.Header.Set("PRIVATE-TOKEN", rootToken)
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	res, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer res.Body.Close()
+	_, _ = io.Copy(io.Discard, res.Body)
+	return res.StatusCode, nil
+}
+
+// seedRunnerToken decides from the Secret of the cluster, never from a local
+// file: it keeps a verified token, recreates a refused or absent one and stops
+// on any other answer (seed.sh gitlab_seed).
+func (r *run) seedRunnerToken(token string) int {
+	saved, ok := r.runnerSecretToken()
+	if !ok {
+		fmt.Fprintln(r.out(), "devzone : runner token absent from the cluster secret: created.")
+		return r.createAndStoreRunnerToken(token)
+	}
+	code, err := r.runnerVerifyStatus(token, saved)
+	if err != nil {
+		fmt.Fprintf(r.errOut(), "devzone : seed GitLab : runner token check failed: %v, seed stopped.\n", err)
+		return 1
+	}
+	switch code {
+	case 200:
+		fmt.Fprintln(r.out(), "✔ Runner token valid: kept.")
+		return 0
+	case 403, 404:
+		fmt.Fprintln(r.out(), "devzone : runner token of a previous installation refused: recreated.")
+		return r.createAndStoreRunnerToken(token)
+	default:
+		fmt.Fprintf(r.errOut(), "devzone : seed GitLab : runner token check impossible (code %d), seed stopped.\n", code)
+		return 1
+	}
+}
+
+// createAndStoreRunnerToken creates a token, writes its local copy and updates
+// the Secret of the cluster so the next run can decide from the cluster.
+func (r *run) createAndStoreRunnerToken(token string) int {
 	if !r.createRunnerToken(token) {
 		fmt.Fprintln(r.errOut(), "devzone : seed GitLab : creation of the runner token (POST /api/v4/user/runners) failed, seed stopped.")
 		return 1
 	}
-	return 0
+	return r.writeRunnerSecret()
 }
 
 // createRunnerToken creates an instance runner token through the API and
@@ -207,27 +233,6 @@ end
 		fmt.Fprintln(r.errOut(), "devzone : seed GitLab : creation of the ci_job_token_signing_key failed.")
 		return 1
 	}
-	return 0
-}
-
-// seedRunnerSecret creates the Secret of the chart of the runner
-// (gitlab-runner-secret) out of Git through kubectl.
-func (r *run) seedRunnerSecret() int {
-	yaml, err := r.kubectlDevzoneOutput([]string{"create", "secret", "generic", "gitlab-runner-secret",
-		"--from-file=runner-token=" + r.secretsDir() + "/runner-token",
-		"--from-literal=runner-registration-token=", "--dry-run=client", "-o", "yaml"})
-	if err != nil {
-		fmt.Fprintln(r.errOut(), "devzone : seed GitLab : secret gitlab-runner-secret not created, seed stopped.")
-		return 1
-	}
-	res, err := r.runner().Run(r.ctx, "kubectl",
-		r.devzoneKubectlArgs([]string{"-n", r.namespace(), "apply", "-f", "-"}),
-		exec.Opts{Stdin: strings.NewReader(yaml)})
-	if err != nil || res.Code != 0 {
-		fmt.Fprintln(r.errOut(), "devzone : seed GitLab : secret gitlab-runner-secret not created, seed stopped.")
-		return 1
-	}
-	_, _ = r.kubectlDevzone([]string{"rollout", "restart", "deployment", "--selector=app=gitlab-gitlab-runner"})
 	return 0
 }
 
