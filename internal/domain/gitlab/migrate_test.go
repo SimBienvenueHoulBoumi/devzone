@@ -28,8 +28,8 @@ func TestMigrateWithoutConfirmation(t *testing.T) {
 	if f.hasCall("kind delete") {
 		t.Errorf("kind delete called: %v", f.calls())
 	}
-	if !f.hasCall("upgrade --install gitlab") {
-		t.Errorf("no upgrade --install in calls: %v", f.calls())
+	if !f.hasCall("-n devzone-argocd apply -f -") {
+		t.Errorf("no Application declaration in calls: %v", f.calls())
 	}
 }
 
@@ -48,8 +48,8 @@ func TestMigrateYes(t *testing.T) {
 	if !f.hasCall("config delete-context kind-gitlab") {
 		t.Errorf("no config delete-context in calls: %v", f.calls())
 	}
-	if !f.hasCall("upgrade --install gitlab") {
-		t.Errorf("no upgrade --install in calls: %v", f.calls())
+	if !f.hasCall("-n devzone-argocd apply -f -") {
+		t.Errorf("no Application declaration in calls: %v", f.calls())
 	}
 }
 
