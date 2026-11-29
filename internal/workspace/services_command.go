@@ -50,6 +50,7 @@ type ServicesEnv struct {
 	ErrOut  io.Writer
 	Script  string
 	Token   string
+	Root    string
 }
 
 // Run dispatches enable, disable and seed, as services in workspace services (Go).
@@ -116,8 +117,9 @@ func (e ServicesEnv) run(action, service string, options []string) int {
 		token = strings.TrimSpace(out.String())
 	}
 	fmt.Fprintf(e.Out, "▶ %s %s in the pod %s…\n", action, service, pod)
-	args := append(flag, "exec", "-i", pod, "--namespace", namespace, "-c", container, "--",
-		"devzone", "services-admin", action, service)
+	args := append(flag, "exec", "-i", pod, "--namespace", namespace, "-c", container, "--")
+	args = append(args, servicesGitOpsEnv(e.Root)...)
+	args = append(args, "devzone", "services-admin", action, service)
 	args = append(args, options...)
 	status, err := e.Runner.Kubectl(args, strings.NewReader(token+"\n"), e.Out, e.ErrOut)
 	e.removeAdmin(flag)
@@ -136,6 +138,28 @@ func (e ServicesEnv) run(action, service string, options []string) int {
 	}
 	fmt.Fprintf(e.Out, "✔ %s %s done; in the pod: devzone status; local access: devzone workspace ports\n", action, service)
 	return 0
+}
+
+// servicesGitOpsEnv builds the environment of the command run in the pod. The
+// pod has no workstation config file, so the repository address and provider
+// cross kubectl exec as variables; no variable is passed without a repository,
+// and the access token is never part of this line.
+func servicesGitOpsEnv(root string) []string {
+	if root == "" {
+		root = os.Getenv("DEVZONE_ROOT")
+	}
+	if root == "" {
+		root = "."
+	}
+	repo := config.GitOpsRepo(root)
+	if repo == "" {
+		return nil
+	}
+	env := []string{"env", "DEVZONE_ARGOCD_REPO=" + repo}
+	if provider := config.GitOpsProvider(root); provider != "" {
+		env = append(env, "DEVZONE_ARGOCD_PROVIDER="+provider)
+	}
+	return env
 }
 
 // script returns the installer path, with the test override.

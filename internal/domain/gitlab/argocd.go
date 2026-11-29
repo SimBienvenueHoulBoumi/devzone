@@ -57,79 +57,38 @@ func (r *run) argocdActive() bool {
 	return err == nil && res.Code == 0
 }
 
-// applicationApply applies the Application devzone-gitlab on the wrapper
-// chart at the revision, the internal URL of the webservice following the
-// namespace of the instance. Existing helm objects are adopted as they are:
-// no volume, no secret and no namespace is deleted. When a GitOps repository
-// is designated in .argocd.conf, the Application is written into it as
-// apps/devzone-gitlab.yaml; without a repository it is applied directly.
+// applicationApply writes the Application devzone-gitlab on the wrapper chart
+// at the revision into the GitOps repository, as apps/devzone-gitlab.yaml. The
+// internal URL of the webservice follows the namespace of the instance and
+// existing Helm objects are adopted as they are: no volume, no secret and no
+// namespace is deleted. Argo CD alone applies the file: a hard refresh of the
+// root Application is requested, then the service Application is awaited with
+// the written revision. A run without a repository is stopped by install.
 func (r *run) applicationApply(revision string) int {
 	fmt.Fprintf(r.out(), "▶ Application devzone-gitlab (Argo CD, charts/devzone-gitlab at %s)…\n", revision)
+	repo := r.gitopsRepo()
+	if repo == "" {
+		return 1
+	}
 	manifest := applicationManifestWithRelease(r.namespace(), r.repoURL(), revision, r.applicationReleaseName(),
 		!r.applicationPresent(),
 		"gitlab-runner.gitlabUrl=http://gitlab-webservice-default."+r.namespace()+".svc:8181")
-	if repo := r.gitopsRepo(); repo != "" {
-		if err := r.gitopsWriteApp("devzone-gitlab", manifest, "devzone: application devzone-gitlab"); err != nil {
-			fmt.Fprintf(r.errOut(), "devzone : application devzone-gitlab not written to the GitOps repository (%s): %v\n", repo, err)
-			return 1
-		}
-	} else if res, err := r.kubectlDevzoneWithStdin([]string{"-n", config.NamespaceArgoCD, "apply", "-f", "-"}, manifest); err != nil || res.Code != 0 {
-		return r.commandError("Application devzone-gitlab", res, err)
+	if err := r.gitopsWriteApp("devzone-gitlab", manifest, "devzone: application devzone-gitlab"); err != nil {
+		fmt.Fprintf(r.errOut(), "devzone : application devzone-gitlab not written to the GitOps repository (%s): %v\n", repo, err)
+		return 1
 	}
 	_, _ = r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "annotate", "application.argoproj.io",
-		"devzone-gitlab", "argocd.argoproj.io/refresh=normal", "--overwrite"})
-	return 0
+		"devzone", "argocd.argoproj.io/refresh=hard", "--overwrite"})
+	return r.waitApplicationRevision(revision)
 }
 
-// confValue returns the value of key in the section of .argocd.conf
-// (conf_get of conf.sh: the first line key=value of the section, comments and
-// blanks dropped, "" when absent).
-func (r *run) confValue(section, key string) string {
-	data, err := os.ReadFile(r.root + "/.argocd.conf")
-	if err != nil {
-		return ""
-	}
-	name := ""
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
-			name = strings.TrimSpace(line[1 : len(line)-1])
-			continue
-		}
-		if name != section {
-			continue
-		}
-		i := strings.IndexByte(line, '=')
-		if i < 0 || strings.TrimSpace(line[:i]) != key {
-			continue
-		}
-		value := strings.TrimSpace(line[i+1:])
-		if j := strings.IndexByte(value, '#'); j >= 0 {
-			value = strings.TrimSpace(value[:j])
-		}
-		return value
-	}
-	return ""
-}
-
-// gitopsRepo returns the GitOps repository designated in .argocd.conf
-// ([argocd] repo of gitops.sh gitops_repo), "" when none is designated.
-func (r *run) gitopsRepo() string {
-	repo := r.confValue("argocd", "repo")
-	if repo == "" || repo == "none" {
-		return ""
-	}
-	return repo
-}
+// gitopsRepo returns the GitOps repository designated for this run through
+// the shared resolution rule, "" when none is designated.
+func (r *run) gitopsRepo() string { return config.GitOpsRepo(r.root) }
 
 // gitopsProvider returns the provider of the GitOps repository ("gitlab" or
-// empty like gitops_is_gitlab of gitops.sh).
-func (r *run) gitopsProvider() string {
-	return r.confValue("argocd", "provider")
-}
+// empty like gitops_is_gitlab of gitops.sh) through the same shared rule.
+func (r *run) gitopsProvider() string { return config.GitOpsProvider(r.root) }
 
 // applicationExists reports whether the Application devzone-gitlab is in the
 // devzone-argocd namespace (catalogue_argocd_application_exists).

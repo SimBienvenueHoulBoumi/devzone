@@ -34,6 +34,7 @@ func commandServices(args []string, out, errOut io.Writer) int {
 		Modules: modulesFile(),
 		Out:     out,
 		ErrOut:  errOut,
+		Root:    workspaceRoot(),
 	}
 	return env.Run(args[1:])
 }

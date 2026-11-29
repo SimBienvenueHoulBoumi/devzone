@@ -29,25 +29,29 @@ func baseURL() string {
 
 // Options carries the collaborators and the switches of one gitlab run.
 type Options struct {
-	Runner       exec.Runner
-	Out          io.Writer
-	Err          io.Writer
-	Root         string // devzone root RACINE; "" reads DEVZONE_ROOT
-	ProcessAlive func(pid string) bool
-	StartRelay   func(name, dir string, args []string) (string, error)
-	Now          func() time.Time
-	Sleep        func(time.Duration)
+	Runner          exec.Runner
+	Out             io.Writer
+	Err             io.Writer
+	Root            string // devzone root RACINE; "" reads DEVZONE_ROOT
+	ProcessAlive    func(pid string) bool
+	StartRelay      func(name, dir string, args []string) (string, error)
+	Now             func() time.Time
+	Sleep           func(time.Duration)
+	RefreshTimeout  time.Duration
+	RefreshInterval time.Duration
 }
 
 // run holds the shared collaborators of one gitlab command run.
 type run struct {
-	ctx   context.Context
-	opts  Options
-	root  string
-	state string // path of .devzone.modules
-	ns    string // namespace of the instance, devzone-gitlab + suffix
-	now   func() time.Time
-	sleep func(time.Duration)
+	ctx             context.Context
+	opts            Options
+	root            string
+	state           string // path of .devzone.modules
+	ns              string // namespace of the instance, devzone-gitlab + suffix
+	now             func() time.Time
+	sleep           func(time.Duration)
+	refreshTimeout  time.Duration
+	refreshInterval time.Duration
 }
 
 // newRun builds the run from the options, reading the root, the state and the
@@ -64,12 +68,19 @@ func newRun(ctx context.Context, opts Options) *run {
 	if statePath == "" {
 		statePath = root + "/.devzone.modules"
 	}
-	r := &run{ctx: ctx, opts: opts, root: root, state: statePath, now: opts.Now, sleep: opts.Sleep}
+	r := &run{ctx: ctx, opts: opts, root: root, state: statePath, now: opts.Now, sleep: opts.Sleep,
+		refreshTimeout: opts.RefreshTimeout, refreshInterval: opts.RefreshInterval}
 	if r.now == nil {
 		r.now = time.Now
 	}
 	if r.sleep == nil {
 		r.sleep = time.Sleep
+	}
+	if r.refreshTimeout <= 0 {
+		r.refreshTimeout = applicationRefreshTimeout
+	}
+	if r.refreshInterval <= 0 {
+		r.refreshInterval = applicationRefreshInterval
 	}
 	return r
 }

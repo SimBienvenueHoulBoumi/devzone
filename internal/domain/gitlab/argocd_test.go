@@ -1,9 +1,7 @@
 package gitlab
 
 import (
-	"encoding/base64"
 	"errors"
-	"io"
 	"strings"
 	"testing"
 
@@ -49,22 +47,16 @@ func TestInstallArgoCDPublishedTag(t *testing.T) {
 		Code:   1,
 	})
 	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab/Chart.yaml?ref=v2.1.0", "--jq", ".type"}, exec.Result{Stdout: []byte("file\n")})
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"}, exec.Result{})
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
+		"get", "application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.targetRevision}"},
+		exec.Result{Stdout: []byte("v2.1.0\n")})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	manifest := ""
-	for _, c := range f.r.Calls() {
-		if c.Name == "kubectl" && strings.Join(c.Args, " ") == "--context devzone -n devzone-argocd apply -f -" && c.Opts.Stdin != nil {
-			data, err := io.ReadAll(c.Opts.Stdin)
-			if err != nil {
-				t.Fatal(err)
-			}
-			manifest = string(data)
-		}
-	}
+	assertNoApplicationApply(t, f)
+	manifest := writtenApplicationManifest(t, f)
 	if !strings.Contains(manifest, "targetRevision: v2.1.0") {
-		t.Errorf("the published tag was not used: %s / %v", manifest, f.calls())
+		t.Errorf("the published tag was not written: %s / %v", manifest, f.calls())
 	}
 }
 
@@ -111,32 +103,27 @@ func TestGitopsRepo(t *testing.T) {
 	}
 }
 
-// TestApplicationApplyGitOpsRepo checks the Application written into the
-// GitOps repository of .argocd.conf instead of applied directly (Lot B).
+// TestApplicationApplyGitOpsRepo checks that the Application is written into
+// the GitOps repository, that the root Application is hard-refreshed and that
+// no direct apply of the service Application reaches the cluster.
 func TestApplicationApplyGitOpsRepo(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
 	f.writeFile(".argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
-	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
-		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
-	rr := newRun(nil, f.opts())
-	content := base64.StdEncoding.EncodeToString([]byte(applicationManifest("devzone-gitlab", rr.repoURL(), "v1.2.3",
-		"gitlab-runner.gitlabUrl=http://gitlab-webservice-default.devzone-gitlab.svc:8181")))
-	f.r.On("gh", []string{"api", "repos/x/devzone-argocd/contents/apps%2Fdevzone-gitlab.yaml", "--jq", ".sha"},
-		exec.Result{Stdout: []byte("abcdef1234567890abcdef1234567890abcdef12\n")})
-	f.r.On("gh", []string{"api", "-X", "PUT", "repos/x/devzone-argocd/contents/apps%2Fdevzone-gitlab.yaml",
-		"-f", "message=devzone: application devzone-gitlab",
-		"-f", "content=" + content, "-f", "sha=abcdef1234567890abcdef1234567890abcdef12"},
-		exec.Result{})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
 	if !f.hasCall("repos/x/devzone-argocd/contents/apps%2Fdevzone-gitlab.yaml") {
 		t.Errorf("no write to the GitOps repository in calls: %v", f.calls())
 	}
-	if f.hasCall("--context devzone -n devzone-argocd apply -f -") {
-		t.Errorf("the Application was applied directly: %v", f.calls())
+	if !f.hasCall("annotate application.argoproj.io devzone argocd.argoproj.io/refresh=hard --overwrite") {
+		t.Errorf("the root Application was not hard-refreshed: %v", f.calls())
+	}
+	assertNoApplicationApply(t, f)
+	manifest := writtenApplicationManifest(t, f)
+	if !strings.Contains(manifest, "targetRevision: v1.2.3") {
+		t.Errorf("written manifest lacks the revision:\n%s", manifest)
 	}
 }
 

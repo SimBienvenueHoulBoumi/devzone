@@ -54,6 +54,38 @@ func TestNoHelmRunnerCallsOutsideUninstall(t *testing.T) {
 	}
 }
 
+// applicationApplyExceptions is intentionally empty: no production file may
+// combine a service Application with a direct apply of that Application.
+var applicationApplyExceptions = map[string]string{}
+
+// TestApplicationNotAppliedDirectly forbids a direct apply in any production
+// file that declares a service Application. Argo CD must apply the file that
+// the GitOps repository holds, so the apply word cannot appear beside it.
+func TestApplicationNotAppliedDirectly(t *testing.T) {
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		reason, excepted := applicationApplyExceptions[name]
+		if excepted {
+			t.Logf("%s allowed: %s", name, reason)
+			continue
+		}
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(data), "kind: Application") && strings.Contains(string(data), `"apply"`) {
+			t.Errorf("%s declares an Application and applies it directly", name)
+		}
+	}
+}
+
 // isHelmRunnerCall reports whether a call launches the program through the
 // Runner or through the administrator helper kept for the uninstallation.
 func isHelmRunnerCall(call *ast.CallExpr) bool {
