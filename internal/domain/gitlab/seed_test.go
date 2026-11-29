@@ -29,36 +29,39 @@ func recordingServer(t *testing.T, posts *[]string) *httptest.Server {
 	return srv
 }
 
-// TestSeedRunnerTokenKept200 checks that the saved runner token is kept when
-// it is still valid (gitlab.bats "seed: runner-token present and verified 200
-// → token kept, no creation").
+// TestSeedRunnerTokenKept200 checks that the token of the Secret of the
+// cluster is kept when it is still valid, without local copy or Secret write
+// (gitlab.bats "seed: runner-token present and verified 200 → no creation").
 func TestSeedRunnerTokenKept200(t *testing.T) {
 	f := newFixture(t)
 	f.r.On("kubectl", nil, exec.Result{})
 
 	f.programSeedBase()
 	f.r.On("kubectl", nil, exec.Result{})
-	f.writeFile("workspace/.gitlab/runner-token", "token-runner-secret")
+	f.programClusterRunnerToken("token-runner-secret")
 	testBaseURL = serverOf(t, nil).URL
 	t.Cleanup(func() { testBaseURL = "" })
 	if code := f.run("seed"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "token-runner-secret" {
-		t.Errorf("runner-token = %q", got)
+	if got := f.readFile("workspace/.gitlab/runner-token"); got != "" {
+		t.Errorf("runner-token = %q, want no local copy", got)
+	}
+	if got := countRunnerSecretWrites(f); got != 0 {
+		t.Errorf("Secret writes = %d, want 0: %v", got, f.calls())
 	}
 }
 
-// TestSeedRunnerTokenRefused403 checks the recreation of a refused token
-// (gitlab.bats "seed: runner-token present and refused 403 → token
-// recreated, file overwritten").
+// TestSeedRunnerTokenRefused403 checks the recreation of a token refused by
+// the API even though the cluster Secret still holds it
+// (gitlab.bats "seed: runner-token refused 403 → token recreated").
 func TestSeedRunnerTokenRefused403(t *testing.T) {
 	f := newFixture(t)
 	f.r.On("kubectl", nil, exec.Result{})
 
 	f.programSeedBase()
 	f.r.On("kubectl", nil, exec.Result{})
-	f.writeFile("workspace/.gitlab/runner-token", "old-runner-token")
+	f.programClusterRunnerToken("old-runner-token")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/v4/runners/verify" {
 			w.WriteHeader(http.StatusForbidden)
