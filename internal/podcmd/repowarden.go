@@ -4,26 +4,26 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/cli"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/versions"
 )
 
 // runApplyRepowarden restores the pinned repowarden version and reinstalls its
 // global hooks, as the apply step of the removed repair library did.
 func runApplyRepowarden(ctx *cli.Context) int {
-	versions := filepath.Join(codeRoot(), "..", "manage", "scripts", "ci", "versions.sh")
-	if _, err := os.Stat(versions); err != nil {
+	config, ok := versions.DiscoverConfig(codeRoot())
+	if !ok {
 		return 0
 	}
-	out, code, err := (jsonDeps{ctx: ctx}).run("bash", versions, "--installees")
-	if err != nil || code != 0 {
+	lines, err := versions.OutdatedInstalled(context.Background(),
+		versions.NpmExec{}, config.VersionsEnv, config.Devzone)
+	if err != nil {
 		return 0
 	}
-	pinned, installed, found := repowardenVersions(out)
+	pinned, installed, found := repowardenVersions(strings.Join(lines, "\n"))
 	if !found {
 		return 0
 	}
@@ -48,7 +48,7 @@ func runApplyRepowarden(ctx *cli.Context) int {
 }
 
 // repowardenVersions extracts the pinned and installed versions from the
-// installed-tools listing, ignoring every other package line.
+// installed-packages listing, ignoring every other package line.
 func repowardenVersions(listing string) (pinned, installed string, found bool) {
 	for _, line := range strings.Split(listing, "\n") {
 		fields := strings.Fields(line)
