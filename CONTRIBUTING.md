@@ -12,7 +12,7 @@ All tracked code files are written in English. The Go checks `go run ./cmd/devzo
 ## devzone charts
 
 Each devzone service has a chart `charts/devzone-<service>`: folder name, `Chart.yaml`, common values and labels are fixed by the convention in [manage/docs/reference.md](manage/docs/reference.md#devzone-chart-convention).
-The check `bash manage/scripts/ci/check-charts.sh` verifies it.
+The check `devzone-checks charts` verifies it.
 
 ## Shell script variables
 

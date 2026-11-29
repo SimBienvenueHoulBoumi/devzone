@@ -367,7 +367,7 @@ jobs:
           npx --yes bats@1.10.0 manage/test/cli.bats manage/test/versions.bats manage/test/ci-container.bats
 
   # Code in English: the Go check scans every tracked code file on every run (#502).
-  # The charts convention (#554) is checked here too: manage/scripts/ci/check-charts.sh
+  # The charts convention (#554) is checked here too: devzone-checks charts
   # and $NAME before a non-ASCII byte in the shell scripts (#591): check-utf8-vars.sh
   english:
     runs-on: ubuntu-latest
@@ -382,8 +382,8 @@ jobs:
         run: go run ./cmd/devzone-checks names
       # helm is installed on the runner: lint and render of each chart, wrapper
       # dependency pulled anonymously (OCI)
-      - name: charts convention (manage/scripts/ci/check-charts.sh)
-        run: bash manage/scripts/ci/check-charts.sh
+      - name: charts convention (devzone-checks charts)
+        run: go run ./cmd/devzone-checks charts
       - name: utf8 variables (manage/scripts/ci/check-utf8-vars.sh)
         run: bash manage/scripts/ci/check-utf8-vars.sh
 

@@ -8,11 +8,11 @@ setup() {
     RACINE="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
     command -v helm >/dev/null 2>&1 || skip "helm missing"
     # Helm config specific to the test: the repository of the dependency is declared here
-    # (as in check-charts), the runner does not need to have it locally
+    # the repository of the dependency is declared in a test-only helm config
     export HELM_REPOSITORY_CONFIG="$BATS_TEST_TMPDIR/helm/repositories.yaml" \
         HELM_REPOSITORY_CACHE="$BATS_TEST_TMPDIR/helm/cache"
-    source "$RACINE/manage/scripts/ci/check-charts.sh"
-    charts_helm_repos "$RACINE/charts/devzone-gitlab/Chart.yaml" "$BATS_TEST_TMPDIR/helm" || return 1
+    mkdir -p "$BATS_TEST_TMPDIR/helm"
+    helm repo add gitlab https://charts.gitlab.io >/dev/null || return 1
     CHART="$BATS_TEST_TMPDIR/devzone-gitlab"
     cp -R "$RACINE/charts/devzone-gitlab" "$CHART"
 }
