@@ -29,25 +29,26 @@ func TestVolumeList(t *testing.T) {
 }
 
 // TestVolumeSelect checks that selecting a volume deletes the StatefulSet and
-// reapplies the chart on that claim.
+// rewrites its Application on that claim, without a direct chart install.
 func TestVolumeSelect(t *testing.T) {
 	f := newFixture(t)
 	f.activeOn("host-cluster")
 	f.contextReady("host-cluster", "host-cluster", "host-cluster")
 	f.rootReady("mdproot")
-	f.programChart("data")
+	f.installClock()
+	f.programGitOps("host-cluster", "v1.2.3", false, "")
 	if code := Run(nil, f.opts, []string{"volume", "data"}); code != 0 {
 		t.Fatalf("volume data: code %d, stderr %q", code, f.errOut.String())
 	}
 	assertCall(t, f.r.Calls(), "kubectl", []string{"--context", "devzone", "-n", ns, "delete", "statefulset", "mysql", "--ignore-not-found"})
-	found := false
-	for _, call := range f.r.Calls() {
-		if call.Name == "helm" && strings.Contains(strings.Join(call.Args, " "), "--set claim=data") {
-			found = true
-		}
+	manifest := writtenApplication(t, f.r.Calls())
+	if !strings.Contains(manifest, `name: claim`) || !strings.Contains(manifest, `value: "data"`) {
+		t.Fatalf("claim data not written in the Application: %s", manifest)
 	}
-	if !found {
-		t.Fatalf("chart not applied on data: %+v", f.r.Calls())
+	for _, call := range f.r.Calls() {
+		if call.Name == "helm" {
+			t.Fatalf("chart installed directly: %+v", call)
+		}
 	}
 }
 
