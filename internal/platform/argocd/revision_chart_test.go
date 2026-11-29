@@ -150,7 +150,7 @@ func TestChartAtSeparatesMissingFromFailures(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), tc.wantText) {
 				t.Fatalf("error %v does not carry %q", err, tc.wantText)
 			}
-			if !strings.Contains(err.Error(), "DEVZONE_ARGOCD_REVISION="+tag) {
+			if !strings.Contains(err.Error(), "DEVZONE_ARGOCD_REVISION=<tag>") {
 				t.Fatalf("error %v lost the revision hint", err)
 			}
 		})

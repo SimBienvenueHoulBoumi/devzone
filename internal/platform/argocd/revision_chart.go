@@ -89,20 +89,45 @@ func stableTags(out string) []string {
 	return outTags
 }
 
-// chartAt reports whether the given tag contains charts/<chart> in the
-// repository, through the GitHub contents API of the injected Runner. A
-// network error is reported, while a missing chart simply tries another tag.
+// chartAt reports whether the given tag contains charts/<chart>/Chart.yaml in
+// the repository, through the GitHub contents API of the injected Runner. The
+// manifest is queried because "--jq .type" cannot parse a directory list. Only
+// an HTTP 404 means "absent"; every other failure is returned as an error so a
+// network outage cannot make every tag look empty.
 func chartAt(ctx context.Context, runner fexec.Runner, repo, chart, tag string) (bool, error) {
 	slug := repoSlug(repo)
 	if slug == "" {
 		return false, fmt.Errorf("cannot check charts/%s at %s: unsupported repository URL %s; set DEVZONE_ARGOCD_REVISION=<tag>", chart, tag, repo)
 	}
-	path := "repos/" + slug + "/contents/charts/" + chart + "?ref=" + tag
+	path := "repos/" + slug + "/contents/charts/" + chart + "/Chart.yaml?ref=" + tag
 	res, err := runner.Run(ctx, "gh", []string{"api", path, "--jq", ".type"}, fexec.Opts{})
 	if err != nil {
-		return false, fmt.Errorf("cannot read charts/%s at %s of %s: %v; check the network or set DEVZONE_ARGOCD_REVISION=<tag>", chart, tag, repo, err)
+		return false, chartError(chart, tag, repo, err.Error())
 	}
-	return res.Code == 0 && strings.TrimSpace(string(res.Stdout)) != "", nil
+	if res.Code != 0 {
+		output := strings.TrimSpace(string(res.Stderr) + "\n" + string(res.Stdout))
+		if githubNotFound(output) {
+			return false, nil
+		}
+		return false, chartError(chart, tag, repo, output)
+	}
+	if value := strings.TrimSpace(string(res.Stdout)); value != "file" {
+		return false, chartError(chart, tag, repo, "unexpected gh output: "+value)
+	}
+	return true, nil
+}
+
+// chartError adds the revision hint to a gh failure. Why: an operator must be
+// able to pin a tag when the contents API cannot be read.
+func chartError(chart, tag, repo, detail string) error {
+	return fmt.Errorf("cannot read charts/%s/Chart.yaml at %s of %s: %s; check the network or set DEVZONE_ARGOCD_REVISION=<tag>", chart, tag, repo, detail)
+}
+
+// githubNotFound reports whether gh answered with an HTTP 404. Only that
+// status means the chart is absent at a tag; other failures must be errors.
+func githubNotFound(output string) bool {
+	text := strings.ToLower(output)
+	return strings.Contains(text, "http 404") || strings.Contains(text, "not found")
 }
 
 // repoSlug returns owner/name for a GitHub URL, or an empty string for another

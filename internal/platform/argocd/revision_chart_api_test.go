@@ -4,12 +4,54 @@ package argocd
 
 import (
 	"context"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
 
 	fexec "github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 )
+
+var liveGitHubEnv []string
+
+// init keeps the login configuration before the package TestMain replaces HOME
+// with a disposable folder; the live test needs it to reach the GitHub API.
+func init() {
+	for _, name := range []string{"HOME", "GH_CONFIG_DIR", "XDG_CONFIG_HOME"} {
+		if value := os.Getenv(name); value != "" {
+			liveGitHubEnv = append(liveGitHubEnv, name+"="+value)
+		}
+	}
+}
+
+// withLiveGitHubEnv restores the operator's login configuration for the live
+// test and puts the hermetic values back afterwards.
+func withLiveGitHubEnv(t *testing.T) {
+	t.Helper()
+	names := []string{"HOME", "GH_CONFIG_DIR", "XDG_CONFIG_HOME"}
+	saved := map[string]string{}
+	for _, name := range names {
+		saved[name] = os.Getenv(name)
+	}
+	for _, entry := range liveGitHubEnv {
+		name, value, ok := strings.Cut(entry, "=")
+		if !ok {
+			continue
+		}
+		if err := os.Setenv(name, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(func() {
+		for _, name := range names {
+			if saved[name] == "" {
+				_ = os.Unsetenv(name)
+				continue
+			}
+			_ = os.Setenv(name, saved[name])
+		}
+	})
+}
 
 // errorText returns the text of an error, or an empty string for no error.
 func errorText(err error) string {
@@ -53,6 +95,7 @@ func skipOnTransientGitHubFailure(t *testing.T, err error) {
 // TestChartAtAgainstGitHubAPI checks the real shape of the contents API with
 // the real runner, on a public repository and a published tag.
 func TestChartAtAgainstGitHubAPI(t *testing.T) {
+	withLiveGitHubEnv(t)
 	requireLiveGitHub(t)
 	runner := fexec.ExecRunner{}
 	for _, tc := range []struct {
