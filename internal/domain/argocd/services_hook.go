@@ -86,17 +86,22 @@ func (m *module) servicesNote(svc, state string) int {
 	return 0
 }
 
-// argocdRevision returns the revision of the devzone charts through the shared
-// rule. An unresolved revision is an error, so no caller can fall back to a
-// silent direct installation.
-func (m *module) argocdRevision() (string, error) {
+// argocdRevision returns the revision of the chart of svc through the shared
+// rule, taking the chart name of the service from the single service to chart
+// table. An unknown service or an unresolved revision is an error, so no
+// caller can fall back to a silent direct installation.
+func (m *module) argocdRevision(svc string) (string, error) {
+	chart, err := ChartForService(svc)
+	if err != nil {
+		return "", err
+	}
 	return ResolveRevision(m.ctx, RevisionInputs{
 		Runner:   m.runner,
 		Root:     m.root,
 		CodeRoot: m.codeRoot,
 		ConfPath: m.confPath(),
 		Repo:     os.Getenv("DEVZONE_REPO_URL"),
-		Chart:    "devzone",
+		Chart:    chart,
 	})
 }
 
@@ -119,7 +124,7 @@ func (m *module) catalogArgocdActive(app string) (bool, error) {
 	if !m.isInstalled() {
 		return false, nil
 	}
-	if _, err := m.argocdRevision(); err != nil {
+	if _, err := m.argocdRevision(app); err != nil {
 		return false, err
 	}
 	return true, nil
