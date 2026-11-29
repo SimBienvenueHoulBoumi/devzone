@@ -70,10 +70,20 @@ func (r *run) applicationApply(revision string) int {
 	if repo == "" {
 		return 1
 	}
-	first := !r.applicationPresent()
+	present, err := r.applicationPresent()
+	if err != nil {
+		fmt.Fprintf(r.errOut(), "devzone : cannot read Application devzone-gitlab: %v\n", err)
+		return 1
+	}
+	first := !present
 	policy := argocd.SyncPolicy{}
 	if !first {
-		policy = r.applicationSyncPolicy()
+		p, err := r.applicationSyncPolicy()
+		if err != nil {
+			fmt.Fprintf(r.errOut(), "devzone : cannot read Application devzone-gitlab: %v\n", err)
+			return 1
+		}
+		policy = p
 	}
 	manifest := applicationManifestWithRelease(r.namespace(), r.repoURL(), revision, r.applicationReleaseName(),
 		first, policy,
@@ -116,10 +126,38 @@ func (r *run) applicationRetirer() {
 }
 
 // applicationPresent reports whether the Application devzone-gitlab exists in
-// the cluster. An existing one keeps its manual synchronization.
-func (r *run) applicationPresent() bool {
+// the cluster. A NotFound answer means it is absent; any other error is
+// returned so the caller can stop instead of guessing.
+func (r *run) applicationPresent() (bool, error) {
 	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-gitlab"})
-	return err == nil && res.Code == 0
+	if err != nil {
+		if isNotFoundText(err.Error() + string(res.Stderr) + string(res.Stdout)) {
+			return false, nil
+		}
+		text := strings.TrimSpace(err.Error())
+		if text == "" {
+			text = strings.TrimSpace(string(res.Stderr))
+		}
+		if text == "" {
+			text = strings.TrimSpace(string(res.Stdout))
+		}
+		return false, fmt.Errorf("%s", text)
+	}
+	if res.Code == 0 {
+		return true, nil
+	}
+	text := string(res.Stderr) + string(res.Stdout)
+	if isNotFoundText(text) {
+		return false, nil
+	}
+	errText := strings.TrimSpace(string(res.Stderr))
+	if errText == "" {
+		errText = strings.TrimSpace(string(res.Stdout))
+	}
+	if errText == "" {
+		errText = fmt.Sprintf("exit status %d", res.Code)
+	}
+	return false, fmt.Errorf("%s", errText)
 }
 
 // applicationReleaseName reads the Helm release name of an existing
@@ -167,12 +205,43 @@ func applicationManifestWithRelease(namespace, repo, revision, releaseName strin
 }
 
 // applicationSyncPolicy reads the synchronization policy of the existing
-// Application so a rewrite keeps it as read on the cluster. An absent or
-// unreadable Application yields the zero policy, which keeps manual sync.
-func (r *run) applicationSyncPolicy() argocd.SyncPolicy {
+// Application so a rewrite keeps it as read on the cluster. A NotFound answer
+// yields the zero policy; any other error is returned.
+func (r *run) applicationSyncPolicy() (argocd.SyncPolicy, error) {
 	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-gitlab", "-o", "json"})
-	if err != nil || res.Code != 0 {
-		return argocd.SyncPolicy{}
+	if err != nil {
+		if isNotFoundText(err.Error() + string(res.Stderr) + string(res.Stdout)) {
+			return argocd.SyncPolicy{}, nil
+		}
+		text := strings.TrimSpace(err.Error())
+		if text == "" {
+			text = strings.TrimSpace(string(res.Stderr))
+		}
+		if text == "" {
+			text = strings.TrimSpace(string(res.Stdout))
+		}
+		return argocd.SyncPolicy{}, fmt.Errorf("%s", text)
 	}
-	return argocd.ParseExistingApplication(res.Stdout).SyncPolicy
+	if res.Code != 0 {
+		text := string(res.Stderr) + string(res.Stdout)
+		if isNotFoundText(text) {
+			return argocd.SyncPolicy{}, nil
+		}
+		errText := strings.TrimSpace(string(res.Stderr))
+		if errText == "" {
+			errText = strings.TrimSpace(string(res.Stdout))
+		}
+		if errText == "" {
+			errText = fmt.Sprintf("exit status %d", res.Code)
+		}
+		return argocd.SyncPolicy{}, fmt.Errorf("%s", errText)
+	}
+	return argocd.ParseExistingApplication(res.Stdout).SyncPolicy, nil
+}
+
+// isNotFoundText reports whether kubectl's answer means the Application is
+// absent, reusing the NotFound/not found wording already used by the rest of
+// the code.
+func isNotFoundText(text string) bool {
+	return strings.Contains(text, "NotFound") || strings.Contains(strings.ToLower(text), "not found")
 }

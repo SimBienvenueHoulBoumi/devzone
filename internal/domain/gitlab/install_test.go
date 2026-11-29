@@ -80,6 +80,8 @@ func (f *fixture) programArgoCDApplication() {
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
 		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
 	f.r.On("gh", nil, exec.Result{})
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "get", "application.argoproj.io", "devzone-gitlab"},
+		exec.Result{Stderr: []byte("Error from server (NotFound): applications.argoproj.io \"devzone-gitlab\" not found"), Code: 1})
 	for _, call := range [][]string{
 		{"annotate", "application.argoproj.io", "devzone", "argocd.argoproj.io/refresh=hard", "--overwrite"},
 		{"get", "application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.targetRevision}"},

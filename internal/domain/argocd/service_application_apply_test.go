@@ -37,7 +37,7 @@ func TestServicesDeclarationFirstInstallIsSafe(t *testing.T) {
 		t.Run(svc, func(t *testing.T) {
 			f := declareFixture(t, svc, "devzone-"+svc)
 			f.r.On("kubectl", devzoneKubectl("-n", "devzone-argocd", "get",
-				"application.argoproj.io", "devzone-"+svc, "-o", "json"), fexec.Result{Code: 1})
+				"application.argoproj.io", "devzone-"+svc, "-o", "json"), fexec.Result{Code: 1, Stderr: []byte("NotFound")})
 			allowChartAt(f, "devzone-"+svc, "v2.0.0", true)
 			if code := newFixtureModule(t, f).servicesApplicationApply(svc); code != 0 {
 				t.Fatalf("code=%d out=%q err=%q", code, f.out.String(), f.err.String())
@@ -78,7 +78,7 @@ func TestServicesDeclarationKeepsExistingPolicy(t *testing.T) {
 func TestCatalogApplyFirstInstallIsSafe(t *testing.T) {
 	f := declareFixture(t, "mysql", "devzone-mysql")
 	f.r.On("kubectl", devzoneKubectl("-n", "devzone-argocd", "get",
-		"application.argoproj.io", "devzone-mysql", "-o", "json"), fexec.Result{Code: 1})
+		"application.argoproj.io", "devzone-mysql", "-o", "json"), fexec.Result{Code: 1, Stderr: []byte("NotFound")})
 	allowChartAt(f, "devzone-mysql", "v2.0.0", true)
 	code := f.run("catalog-apply", "mysql", "devzone-mysql", "mysql:8.4", "3306", "1Gi", "5Gi")
 	if code != 0 {

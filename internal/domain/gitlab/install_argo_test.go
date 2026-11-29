@@ -149,7 +149,7 @@ func TestInstallFirstApplicationAutomatedWithoutPruning(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
-		"get", "application.argoproj.io", "devzone-gitlab"}, exec.Result{Code: 1})
+		"get", "application.argoproj.io", "devzone-gitlab"}, exec.Result{Code: 1, Stderr: []byte("Error from server (NotFound): not found")})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}

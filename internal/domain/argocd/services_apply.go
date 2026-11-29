@@ -44,7 +44,11 @@ func (m *module) servicesApplicationApply(svc string) int {
 // through the shared renderer and writes it on the unchanged GitOps path. An
 // existing Application keeps its release name and synchronization policy.
 func (m *module) applyDataServiceApplication(name, namespace, repo, revision, path string, params []string) int {
-	existing, first := m.existingDataServiceApplication(name)
+	existing, first, err := m.existingDataServiceApplication(name)
+	if err != nil {
+		fmt.Fprintf(m.errOut, "devzone : cannot read Application %s: %v\n", name, err)
+		return 1
+	}
 	var b strings.Builder
 	if err := RenderServiceApplication(&b, ServiceApplication{
 		Name:        name,
@@ -63,15 +67,46 @@ func (m *module) applyDataServiceApplication(name, namespace, repo, revision, pa
 	return m.gitopsWriteApplication(name, b.String())
 }
 
-// existingDataServiceApplication reads devzone-<svc> from the cluster. An
-// absent Application is a first installation; an unreadable one keeps the
-// safe manual policy instead of guessing an automated one.
-func (m *module) existingDataServiceApplication(name string) (ExistingApplication, bool) {
+// existingDataServiceApplication reads devzone-<svc> from the cluster. A
+// NotFound answer is a first installation; a successful read keeps the
+// Application's policy; any other error is returned so no policy is guessed.
+func (m *module) existingDataServiceApplication(name string) (ExistingApplication, bool, error) {
 	res, err := m.kubectl("-n", gitopsNS, "get", "application.argoproj.io", name, "-o", "json")
-	if err != nil || res.Code != 0 {
-		return ExistingApplication{}, true
+	if err != nil {
+		if isNotFoundText(err.Error() + string(res.Stderr) + string(res.Stdout)) {
+			return ExistingApplication{}, true, nil
+		}
+		text := strings.TrimSpace(err.Error())
+		if text == "" {
+			text = strings.TrimSpace(string(res.Stderr))
+		}
+		if text == "" {
+			text = strings.TrimSpace(string(res.Stdout))
+		}
+		return ExistingApplication{}, false, fmt.Errorf("%s", text)
 	}
-	return ParseExistingApplication(res.Stdout), false
+	if res.Code != 0 {
+		text := string(res.Stderr) + string(res.Stdout)
+		if isNotFoundText(text) {
+			return ExistingApplication{}, true, nil
+		}
+		errText := strings.TrimSpace(string(res.Stderr))
+		if errText == "" {
+			errText = strings.TrimSpace(string(res.Stdout))
+		}
+		if errText == "" {
+			errText = fmt.Sprintf("exit status %d", res.Code)
+		}
+		return ExistingApplication{}, false, fmt.Errorf("%s", errText)
+	}
+	return ParseExistingApplication(res.Stdout), false, nil
+}
+
+// isNotFoundText reports whether kubectl's answer means the Application is
+// absent, reusing the NotFound/not found wording already used by the rest of
+// the code.
+func isNotFoundText(text string) bool {
+	return strings.Contains(text, "NotFound") || strings.Contains(strings.ToLower(text), "not found")
 }
 
 // servicesChartMySQL returns Helm params for mysql chart.
