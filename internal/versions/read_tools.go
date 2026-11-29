@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// toolVersionVars mirrors the case table of tool_version_var in tools-image.sh.
+// toolVersionVars mirrors the tool variables of cmd/devzone-versions.
 var toolVersionVars = map[string]string{
 	"go":         "GO_VERSION",
 	"k9s":        "K9S_VERSION",

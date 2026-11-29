@@ -9,7 +9,7 @@ import (
 )
 
 // toolFixture writes a small image definition file holding the five pinned tools and
-// their two checksum lines, in the layout read by tools-image.sh.
+// their two checksum lines, in the layout read by cmd/devzone-versions.
 func toolFixture(t *testing.T) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "image-def")
