@@ -32,6 +32,25 @@ func repoRoot() string {
 	}
 }
 
+// warmChartFiles reads every regular file of the chart so the go test cache
+// records them: the cache follows files opened by the test process, not those
+// read by helm. Read errors are ignored because helm reports the real problem.
+func warmChartFiles(chartDir string) {
+	dir := chartDir
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(repoRoot(), dir)
+	}
+	_ = filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if entry.Type().IsRegular() {
+			_, _ = os.ReadFile(path)
+		}
+		return nil
+	})
+}
+
 // renderChart runs helm template for the given chart, release and namespace and
 // returns the raw YAML output of the documents. The test skips when helm is not
 // installed.
@@ -40,6 +59,7 @@ func renderChart(t *testing.T, chartDir, releaseName, namespace string, args ...
 	if _, err := osexec.Command("helm", "version").Output(); err != nil {
 		t.Skip("helm missing")
 	}
+	warmChartFiles(chartDir)
 	cmdArgs := []string{"template", releaseName, chartDir, "--namespace", namespace}
 	cmdArgs = append(cmdArgs, args...)
 	cmd := osexec.Command("helm", cmdArgs...)
