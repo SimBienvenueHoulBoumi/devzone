@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -114,17 +115,18 @@ func TestAgentWorkspacePodPath(t *testing.T) {
 	k := &kcFake{phase: "Running"}
 	var out, errOut strings.Builder
 	// /workspaces/projets/... absent here -> folder of the pod
-	code := AgentWorkspace(context.Background(), k, &out, &errOut, "/workspaces/projets/devzone-wt/dz-4242", s.brief, s.root, "", s.root+"/workspace/.agents/dz-4242.log")
+	podFolder := filepath.Join("/workspaces/projets", "devzone-wt", "dz-4242")
+	code := AgentWorkspace(context.Background(), k, &out, &errOut, podFolder, s.brief, s.root, "", s.root+"/workspace/.agents/dz-4242.log")
 	if code != 0 {
 		t.Fatal("code", code, errOut.String())
 	}
-	if !hasKC(k, "test -d /workspaces/projets/devzone-wt/dz-4242") {
+	if !hasKC(k, "test -d "+podFolder) {
 		t.Fatal("test -d", k.calls)
 	}
 	if !hasKC(k, "cp "+s.brief+" devzone-workspace-0:/tmp/devzone-agent-dz-4242.md") {
 		t.Fatal("cp", k.calls)
 	}
-	if !hasKC(k, "_ /workspaces/projets/devzone-wt/dz-4242 /tmp/devzone-agent-dz-4242.md") {
+	if !hasKC(k, "_ "+podFolder+" /tmp/devzone-agent-dz-4242.md") {
 		t.Fatal("args", k.calls)
 	}
 }

@@ -5,12 +5,13 @@
 package charts
 
 import (
+	"path/filepath"
 	"testing"
 )
 
 func TestEgressProxyChartRender(t *testing.T) {
 	t.Helper()
-	chartDir := "/workspaces/projets/devzone-wt/dz-886cc/charts/devzone-workspace"
+	chartDir := filepath.Join(repoRoot(), "charts", "devzone-workspace")
 
 	t.Run("disabled by default renders no egress objects", func(t *testing.T) {
 		docs := Documents(renderChart(t, chartDir, "ws", "team"))

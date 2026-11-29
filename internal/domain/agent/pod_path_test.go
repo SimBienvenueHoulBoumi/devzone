@@ -41,7 +41,7 @@ func fauxWorktree(t *testing.T, root, depot, nom string) string {
 // simple relative path are accepted.
 func TestAgentPodPathOK(t *testing.T) {
 	root := "/workspaces/projets"
-	if !AgentPodPathOK(root, root+"/devzone-wt/dz-222") {
+	if !AgentPodPathOK(root, filepath.Join(root, "devzone-wt", "dz-222")) {
 		t.Fatal("valid refused")
 	}
 	for _, bad := range []string{
@@ -63,7 +63,7 @@ func TestAgentPodValidateFolder(t *testing.T) {
 	if !ok {
 		t.Fatal("valid refused")
 	}
-	if st.WorktreeSubpath != "devzone-wt/dz-222" || st.WorktreeMountpath != folder {
+	if st.WorktreeSubpath != filepath.Join("devzone-wt", "dz-222") || st.WorktreeMountpath != folder {
 		t.Fatal("subpath", st)
 	}
 	if st.GitSubpath != "devzone/.git" || st.GitMountpath != filepath.Join(root, "devzone", ".git") {

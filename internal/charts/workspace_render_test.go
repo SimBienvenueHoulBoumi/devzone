@@ -5,12 +5,13 @@
 package charts
 
 import (
+	"path/filepath"
 	"testing"
 )
 
 func TestWorkspaceIdentitesRender(t *testing.T) {
 	t.Helper()
-	chartDir := "/workspaces/projets/devzone-wt/dz-886cc/charts/devzone-workspace"
+	chartDir := filepath.Join(repoRoot(), "charts", "devzone-workspace")
 
 	t.Run("helm lint of chart", func(t *testing.T) {
 		renderChart(t, chartDir, "t", "devzone-workspace")

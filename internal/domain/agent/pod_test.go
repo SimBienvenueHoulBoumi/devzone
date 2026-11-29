@@ -52,7 +52,7 @@ func TestBuildManifest(t *testing.T) {
 		"statefulset.kubernetes.io/pod-name", "devzone-workspace-0", "topologyKey: kubernetes.io/hostname",
 		"automountServiceAccountToken: false", "restartPolicy: Never", "activeDeadlineSeconds: 1800",
 		"cpu: 2", "memory: 4Gi", "image: ghcr.io/test/workspace:1.0",
-		"subPath: devzone-wt/dz-222", "mountPath: " + folder, "subPath: devzone/.git", "mountPath: " + filepath.Join(root, "devzone", ".git"),
+		"subPath: " + filepath.Join("devzone-wt", "dz-222"), "mountPath: " + folder, "subPath: devzone/.git", "mountPath: " + filepath.Join(root, "devzone", ".git"),
 		"name: agent-dz-222-test-consigne", "mountPath: /agent-consigne", "readOnly: true",
 		"mountPath: /workspaces/projets/.devzone.modules", "subPath: .devzone.modules",
 		"ulimit -c 0; devzone agent --local " + folder + " /agent-consigne/consigne.md", "exit \\$code",
