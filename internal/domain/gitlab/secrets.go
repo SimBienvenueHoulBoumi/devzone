@@ -1,6 +1,7 @@
 package gitlab
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -16,6 +17,56 @@ func (r *run) writeFileMode(path, content string) {
 	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	_ = os.WriteFile(path, []byte(content), 0o600)
 	_ = os.Chmod(path, 0o600)
+}
+
+// runnerSecretToken reads the runner-token key of the gitlab-runner-secret of
+// the cluster and decodes it; ok=false when the Secret or the key is missing.
+func (r *run) runnerSecretToken() (string, bool) {
+	out, err := r.kubectlDevzoneOutput([]string{"get", "secret", "-n", r.namespace(),
+		"gitlab-runner-secret", "-o", "jsonpath={.data.runner-token}"})
+	if err != nil {
+		return "", false
+	}
+	encoded := strings.TrimSpace(out)
+	if encoded == "" {
+		return "", false
+	}
+	raw, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil || len(raw) == 0 {
+		return "", false
+	}
+	return string(raw), true
+}
+
+// seedRunnerSecret writes the Secret of the chart of the runner only when it
+// is missing from the cluster: a present Secret is never rewritten on a rerun.
+func (r *run) seedRunnerSecret() int {
+	if _, ok := r.runnerSecretToken(); ok {
+		return 0
+	}
+	return r.writeRunnerSecret()
+}
+
+// writeRunnerSecret creates the Secret gitlab-runner-secret from the local copy
+// of the token and applies it through kubectl; the token stays in a file and in
+// the manifest, never in an argument of a command.
+func (r *run) writeRunnerSecret() int {
+	yaml, err := r.kubectlDevzoneOutput([]string{"create", "secret", "generic", "gitlab-runner-secret",
+		"--from-file=runner-token=" + r.secretsDir() + "/runner-token",
+		"--from-literal=runner-registration-token=", "--dry-run=client", "-o", "yaml"})
+	if err != nil {
+		fmt.Fprintln(r.errOut(), "devzone : seed GitLab : secret gitlab-runner-secret not created, seed stopped.")
+		return 1
+	}
+	res, err := r.runner().Run(r.ctx, "kubectl",
+		r.devzoneKubectlArgs([]string{"-n", r.namespace(), "apply", "-f", "-"}),
+		exec.Opts{Stdin: strings.NewReader(yaml)})
+	if err != nil || res.Code != 0 {
+		fmt.Fprintln(r.errOut(), "devzone : seed GitLab : secret gitlab-runner-secret not created, seed stopped.")
+		return 1
+	}
+	_, _ = r.kubectlDevzone([]string{"rollout", "restart", "deployment", "--selector=app=gitlab-gitlab-runner"})
+	return 0
 }
 
 // secretsApply applies the Rails secret again from the source file before a

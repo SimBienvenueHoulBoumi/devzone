@@ -76,6 +76,12 @@ func (m *module) gitopsApplyApplication(name, kind, namespace, repo, revision, p
 		fmt.Fprintln(m.errOut, err)
 		return 1
 	}
+	return m.gitopsWriteApplication(name, manifest)
+}
+
+// gitopsWriteApplication writes an already rendered Application to the GitOps
+// repository, or applies it directly when no repository is declared.
+func (m *module) gitopsWriteApplication(name, manifest string) int {
 	if !m.gitopsEnabled() {
 		res, err := m.runner.Run(m.ctx, "kubectl", m.kubectlArgs("apply", "-f", "-"), fexec.Opts{Stdin: strings.NewReader(manifest)})
 		if err != nil || res.Code != 0 {

@@ -70,8 +70,17 @@ func (r *run) applicationApply(revision string) int {
 	if repo == "" {
 		return 1
 	}
-	manifest := applicationManifestWithRelease(r.namespace(), r.repoURL(), revision, r.applicationReleaseName(),
-		!r.applicationPresent(),
+	existing, first, err := r.readApplication()
+	if err != nil {
+		fmt.Fprintf(r.errOut(), "devzone : cannot read Application devzone-gitlab: %v\n", err)
+		return 1
+	}
+	releaseName := existing.ReleaseName
+	if releaseName == "" {
+		releaseName = "gitlab"
+	}
+	manifest := applicationManifestWithRelease(r.namespace(), r.repoURL(), revision, releaseName,
+		first, existing.SyncPolicy,
 		"gitlab-runner.gitlabUrl=http://gitlab-webservice-default."+r.namespace()+".svc:8181")
 	if err := r.gitopsWriteApp("devzone-gitlab", manifest, "devzone: application devzone-gitlab"); err != nil {
 		fmt.Fprintf(r.errOut(), "devzone : application devzone-gitlab not written to the GitOps repository (%s): %v\n", repo, err)
@@ -110,83 +119,47 @@ func (r *run) applicationRetirer() {
 		"devzone-gitlab", "--ignore-not-found", "--wait=true"})
 }
 
-// applicationPresent reports whether the Application devzone-gitlab exists in
-// the cluster. An existing one keeps its manual synchronization.
-func (r *run) applicationPresent() bool {
-	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-gitlab"})
-	return err == nil && res.Code == 0
-}
-
-// applicationReleaseName reads the Helm release name of an existing
-// Application so an adopted GitLab keeps its object names and its data. An
-// absent or empty release name falls back to "gitlab".
-func (r *run) applicationReleaseName() string {
+// readApplication reads devzone-gitlab once with -o json and takes its
+// release name and synchronization policy from that same answer. A NotFound
+// answer means a first installation; any other read error is returned so no
+// policy is guessed.
+func (r *run) readApplication() (argocd.ExistingApplication, bool, error) {
 	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io",
-		"devzone-gitlab", "-o", "jsonpath={.spec.source.helm.releaseName}"})
-	if err != nil || res.Code != 0 {
-		return "gitlab"
+		config.NamespaceGitLab, "-o", "json"})
+	found, readErr := argocd.ClassifyApplicationRead(res, err)
+	if readErr != nil {
+		return argocd.ExistingApplication{}, false, readErr
 	}
-	name := strings.TrimSpace(string(res.Stdout))
-	if name == "" {
-		return "gitlab"
+	if !found {
+		return argocd.ExistingApplication{}, true, nil
 	}
-	return name
+	return argocd.ParseExistingApplication(res.Stdout), false, nil
 }
 
 // applicationManifest returns the safe Application manifest with the default
 // Helm release name "gitlab".
 func applicationManifest(namespace, repo, revision string, params ...string) string {
-	return applicationManifestWithRelease(namespace, repo, revision, "gitlab", false, params...)
+	return applicationManifestWithRelease(namespace, repo, revision, "gitlab", false, argocd.SyncPolicy{}, params...)
 }
 
 // applicationManifestWithRelease returns the Application manifest of the
-// gitlab service: releaseName is a field of spec.source.helm, no cascade
-// finalizer removes data and synchronization stays manual with PruneLast.
-func applicationManifestWithRelease(namespace, repo, revision, releaseName string, first bool, params ...string) string {
+// gitlab service through the shared data service renderer: releaseName is a
+// field of spec.source.helm, no cascade finalizer removes data and an existing
+// synchronization policy is kept.
+func applicationManifestWithRelease(namespace, repo, revision, releaseName string, first bool, policy argocd.SyncPolicy, params ...string) string {
 	var b strings.Builder
-	b.WriteString(`apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: devzone-gitlab
-  namespace: ` + config.NamespaceArgoCD + `
-  labels:
-    app.kubernetes.io/managed-by: devzone
-    devzone.io/kind: service
-spec:
-  project: default
-  source:
-    repoURL: ` + repo + `
-    targetRevision: ` + revision + `
-    path: charts/devzone-gitlab
-    helm:
-      releaseName: ` + releaseName)
-	if len(params) > 0 {
-		b.WriteString(`
-      parameters:`)
-		for _, p := range params {
-			name, value, _ := strings.Cut(p, "=")
-			b.WriteString(`
-        - name: ` + name + `
-          value: "` + value + `"`)
-		}
+	if err := argocd.RenderServiceApplication(&b, argocd.ServiceApplication{
+		Name:        config.NamespaceGitLab,
+		Namespace:   namespace,
+		Repo:        repo,
+		Revision:    revision,
+		Path:        "charts/devzone-gitlab",
+		ReleaseName: releaseName,
+		Params:      params,
+		First:       first,
+		Existing:    argocd.ExistingApplication{ReleaseName: releaseName, SyncPolicy: policy},
+	}); err != nil {
+		return ""
 	}
-	b.WriteString(`
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: ` + namespace + `
-  syncPolicy:
-`)
-	if first {
-		// A first install must deploy by itself; it never prunes nor self-heals,
-		// so no object of an existing GitLab can be removed by Argo CD.
-		b.WriteString(`    automated:
-      prune: false
-      selfHeal: false
-`)
-	}
-	b.WriteString(`    syncOptions:
-      - CreateNamespace=true
-      - PruneLast=true
-`)
 	return b.String()
 }

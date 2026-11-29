@@ -1,6 +1,7 @@
 package gitlab
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -161,8 +162,33 @@ func TestSeedFailureStopsInstall(t *testing.T) {
 	}
 }
 
-// TestSeedRunnerTokenNeverShown checks that a saved runner token is never
-// shown nor passed as an argument (gitlab.bats "seed: runner token never shown").
+// assertRunnerTokenHidden checks that a runner token appears neither in the
+// output nor in the arguments or the standard input of a recorded command.
+func assertRunnerTokenHidden(t *testing.T, f *fixture, token string) {
+	t.Helper()
+	if strings.Contains(f.outStr()+f.errStr(), token) {
+		t.Error("runner token shown")
+	}
+	for _, call := range f.r.Calls() {
+		line := call.Name + " " + strings.Join(call.Args, " ")
+		if strings.Contains(line, token) {
+			t.Errorf("runner token in the arguments of %q", line)
+		}
+		if call.Opts.Stdin == nil {
+			continue
+		}
+		data, err := io.ReadAll(call.Opts.Stdin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(data), token) {
+			t.Errorf("runner token in the standard input of %q", call.Name)
+		}
+	}
+}
+
+// TestSeedRunnerTokenNeverShown checks that a runner token is never shown nor
+// passed as an argument (gitlab.bats "seed: runner token never shown").
 func TestSeedRunnerTokenNeverShown(t *testing.T) {
 	f := newFixture(t)
 	f.programSeed()
@@ -175,14 +201,7 @@ func TestSeedRunnerTokenNeverShown(t *testing.T) {
 	if code := f.run("seed"); code != 0 {
 		t.Fatalf("seed: code = %d, stderr = %q", code, f.errStr())
 	}
-	for _, call := range f.calls() {
-		if strings.Contains(call, "token-runner-secret") {
-			t.Errorf("runner token in an argument: %q", call)
-		}
-	}
-	if strings.Contains(f.outStr()+f.errStr(), "token-runner-secret") {
-		t.Error("runner token shown")
-	}
+	assertRunnerTokenHidden(t, f, "token-runner-secret")
 }
 
 // programToolbox programs the toolbox pod and a gitlab-rails runner answer.

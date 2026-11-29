@@ -1,10 +1,13 @@
 package gitlab
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -151,5 +154,94 @@ func TestSeedRunnerSecretWritesKubectl(t *testing.T) {
 	}
 	if !f.hasCall(fmt.Sprintf("--from-file=runner-token=%s/runner-token", f.secretsDir())) {
 		t.Fatalf("no runner-token file in calls: %v", f.calls())
+	}
+}
+
+// TestSeedRunnerTwoRunsIdempotent checks that a second enable of a healthy
+// installation creates no runner and writes no Secret, even when the local
+// copy of the token is absent.
+func TestSeedRunnerTwoRunsIdempotent(t *testing.T) {
+	f := newFixture(t)
+	f.programSeed()
+	var mu sync.Mutex
+	creates := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		if strings.HasSuffix(r.URL.Path, "user/runners") {
+			creates++
+		}
+		mu.Unlock()
+		switch {
+		case r.URL.Path == "/api/v4/runners/verify" && string(body) == "token=token-runner-secret":
+			w.WriteHeader(http.StatusOK)
+		case strings.HasSuffix(r.URL.Path, "user/runners"):
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"token":"token-runner-secret"}`))
+		default:
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"id":42}`))
+		}
+	}))
+	t.Cleanup(srv.Close)
+	testBaseURL = srv.URL
+	t.Cleanup(func() { testBaseURL = "" })
+	if code := f.run("seed"); code != 0 {
+		t.Fatalf("first seed: code = %d, stderr = %q", code, f.errStr())
+	}
+	mu.Lock()
+	first := creates
+	mu.Unlock()
+	if first != 1 {
+		t.Fatalf("first run creations = %d, want 1", first)
+	}
+	firstWrites := countRunnerSecretWrites(f)
+	if firstWrites == 0 {
+		t.Fatalf("first run wrote no Secret: %v", f.calls())
+	}
+
+	f.out.Reset()
+	f.err.Reset()
+	f.programClusterRunnerToken("token-runner-secret")
+	if err := os.Remove(filepath.Join(f.root, "workspace", ".gitlab", "runner-token")); err != nil {
+		t.Fatal(err)
+	}
+	if code := f.run("seed"); code != 0 {
+		t.Fatalf("second seed: code = %d, stderr = %q", code, f.errStr())
+	}
+	mu.Lock()
+	second := creates - first
+	mu.Unlock()
+	if second != 0 {
+		t.Errorf("second run creations = %d, want 0", second)
+	}
+	if got := countRunnerSecretWrites(f) - firstWrites; got != 0 {
+		t.Errorf("second run Secret writes = %d, want 0: %v", got, f.calls())
+	}
+	assertRunnerTokenHidden(t, f, "token-runner-secret")
+}
+
+// TestSeedRunnerNetworkErrorStops checks that a failure to reach the verify
+// endpoint stops the seed with the error text and without creating a runner.
+func TestSeedRunnerNetworkErrorStops(t *testing.T) {
+	f := newFixture(t)
+	f.r.On("kubectl", nil, exec.Result{})
+	f.programClusterRunnerToken("token-runner-secret")
+	dead := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	dead.Close()
+	testBaseURL = dead.URL
+	t.Cleanup(func() { testBaseURL = "" })
+	r := newRun(context.Background(), f.opts())
+	if code := r.seedRunnerToken("root-token"); code != 1 {
+		t.Fatalf("code = %d, want 1, stderr = %q", code, f.errStr())
+	}
+	if !strings.Contains(f.errStr(), "check failed:") || !strings.Contains(f.errStr(), dead.URL) {
+		t.Errorf("stderr = %q, want the network error text", f.errStr())
+	}
+	if got := countRunnerSecretWrites(f); got != 0 {
+		t.Errorf("Secret writes = %d, want 0: %v", got, f.calls())
+	}
+	if got := f.readFile("workspace/.gitlab/runner-token"); got != "" {
+		t.Errorf("runner-token = %q, want no local copy", got)
 	}
 }
