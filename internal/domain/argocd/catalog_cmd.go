@@ -72,7 +72,7 @@ func (m *module) catalogApplyCmd(args []string) int {
 		fmt.Fprintln(m.errOut, err)
 		return 1
 	}
-	if code := m.gitopsApplyApplication("devzone-"+app, "service", ns, repoURL, revision, "charts/devzone-"+app, params...); code != 0 {
+	if code := m.applyDataServiceApplication("devzone-"+app, ns, repoURL, revision, "charts/devzone-"+app, params); code != 0 {
 		return code
 	}
 	_, _ = m.kubectl("-n", config.NamespaceArgoCD, "annotate", "application.argoproj.io", "devzone-"+app, "argocd.argoproj.io/refresh=normal", "--overwrite")

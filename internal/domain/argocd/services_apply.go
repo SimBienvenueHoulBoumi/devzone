@@ -37,7 +37,41 @@ func (m *module) servicesApplicationApply(svc string) int {
 		fmt.Fprintln(m.errOut, err)
 		return 1
 	}
-	return m.gitopsApplyApplication("devzone-"+svc, "service", "devzone-"+svc, repoURL, revision, "charts/devzone-"+svc, params...)
+	return m.applyDataServiceApplication("devzone-"+svc, "devzone-"+svc, repoURL, revision, "charts/devzone-"+svc, params)
+}
+
+// applyDataServiceApplication renders the Application of a data service
+// through the shared renderer and writes it on the unchanged GitOps path. An
+// existing Application keeps its release name and synchronization policy.
+func (m *module) applyDataServiceApplication(name, namespace, repo, revision, path string, params []string) int {
+	existing, first := m.existingDataServiceApplication(name)
+	var b strings.Builder
+	if err := RenderServiceApplication(&b, ServiceApplication{
+		Name:        name,
+		Namespace:   namespace,
+		Repo:        repo,
+		Revision:    revision,
+		Path:        path,
+		ReleaseName: existing.ReleaseName,
+		Params:      params,
+		First:       first,
+		Existing:    existing,
+	}); err != nil {
+		fmt.Fprintln(m.errOut, err)
+		return 1
+	}
+	return m.gitopsWriteApplication(name, b.String())
+}
+
+// existingDataServiceApplication reads devzone-<svc> from the cluster. An
+// absent Application is a first installation; an unreadable one keeps the
+// safe manual policy instead of guessing an automated one.
+func (m *module) existingDataServiceApplication(name string) (ExistingApplication, bool) {
+	res, err := m.kubectl("-n", gitopsNS, "get", "application.argoproj.io", name, "-o", "json")
+	if err != nil || res.Code != 0 {
+		return ExistingApplication{}, true
+	}
+	return ParseExistingApplication(res.Stdout), false
 }
 
 // servicesChartMySQL returns Helm params for mysql chart.
