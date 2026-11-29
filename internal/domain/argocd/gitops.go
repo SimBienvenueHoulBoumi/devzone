@@ -38,8 +38,9 @@ func (m *module) confPath() string {
 	return filepath.Join(m.root, ".argocd.conf")
 }
 
-// gitopsRepo returns the configured GitOps repository URL.
-func (m *module) gitopsRepo() string { return m.conf().Get("argocd", "repo") }
+// gitopsRepo returns the configured GitOps repository URL through the shared
+// resolution rule (environment, then .argocd.conf, then empty).
+func (m *module) gitopsRepo() string { return config.GitOpsRepo(m.root) }
 
 // gitopsEnabled reports whether a GitOps repository is designated.
 func (m *module) gitopsEnabled() bool {
@@ -47,8 +48,9 @@ func (m *module) gitopsEnabled() bool {
 	return r != "" && r != "none"
 }
 
-// gitopsIsGitLab reports whether the GitOps repository is hosted on GitLab.
-func (m *module) gitopsIsGitLab() bool { return m.conf().Get("argocd", "provider") == "gitlab" }
+// gitopsIsGitLab reports whether the GitOps repository is hosted on GitLab,
+// using the same shared rule as the repository address.
+func (m *module) gitopsIsGitLab() bool { return config.GitOpsProvider(m.root) == "gitlab" }
 
 // gitopsSlug returns owner/name for a GitHub repository.
 func (m *module) gitopsSlug() string {

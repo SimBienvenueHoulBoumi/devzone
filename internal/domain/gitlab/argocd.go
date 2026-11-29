@@ -81,55 +81,13 @@ func (r *run) applicationApply(revision string) int {
 	return 0
 }
 
-// confValue returns the value of key in the section of .argocd.conf
-// (conf_get of conf.sh: the first line key=value of the section, comments and
-// blanks dropped, "" when absent).
-func (r *run) confValue(section, key string) string {
-	data, err := os.ReadFile(r.root + "/.argocd.conf")
-	if err != nil {
-		return ""
-	}
-	name := ""
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
-			name = strings.TrimSpace(line[1 : len(line)-1])
-			continue
-		}
-		if name != section {
-			continue
-		}
-		i := strings.IndexByte(line, '=')
-		if i < 0 || strings.TrimSpace(line[:i]) != key {
-			continue
-		}
-		value := strings.TrimSpace(line[i+1:])
-		if j := strings.IndexByte(value, '#'); j >= 0 {
-			value = strings.TrimSpace(value[:j])
-		}
-		return value
-	}
-	return ""
-}
-
-// gitopsRepo returns the GitOps repository designated in .argocd.conf
-// ([argocd] repo of gitops.sh gitops_repo), "" when none is designated.
-func (r *run) gitopsRepo() string {
-	repo := r.confValue("argocd", "repo")
-	if repo == "" || repo == "none" {
-		return ""
-	}
-	return repo
-}
+// gitopsRepo returns the GitOps repository designated for this run through
+// the shared resolution rule, "" when none is designated.
+func (r *run) gitopsRepo() string { return config.GitOpsRepo(r.root) }
 
 // gitopsProvider returns the provider of the GitOps repository ("gitlab" or
-// empty like gitops_is_gitlab of gitops.sh).
-func (r *run) gitopsProvider() string {
-	return r.confValue("argocd", "provider")
-}
+// empty like gitops_is_gitlab of gitops.sh) through the same shared rule.
+func (r *run) gitopsProvider() string { return config.GitOpsProvider(r.root) }
 
 // applicationExists reports whether the Application devzone-gitlab is in the
 // devzone-argocd namespace (catalogue_argocd_application_exists).
