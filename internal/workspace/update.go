@@ -3,8 +3,6 @@ package workspace
 import (
 	"fmt"
 	"os/exec"
-	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
@@ -34,27 +32,11 @@ func stableVersion(tag string) bool {
 // LatestVersion returns the highest stable release of tags, without the v, as
 // "git ls-remote --tags --refs | sort -V | tail -1" does in update_latest_version.
 func LatestVersion(tags []string) string {
-	var versions []string
-	for _, tag := range tags {
-		if stableVersion(tag) {
-			versions = append(versions, tag[1:])
-		}
-	}
+	versions := stableVersionsDescending(tags)
 	if len(versions) == 0 {
 		return ""
 	}
-	sort.Slice(versions, func(i, j int) bool {
-		a, b := strings.Split(versions[i], "."), strings.Split(versions[j], ".")
-		for k := range a {
-			x, _ := strconv.Atoi(a[k])
-			y, _ := strconv.Atoi(b[k])
-			if x != y {
-				return x < y
-			}
-		}
-		return false
-	})
-	return versions[len(versions)-1]
+	return versions[0]
 }
 
 // GitTags lists the tags of a repository with git ls-remote, as
