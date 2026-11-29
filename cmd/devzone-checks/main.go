@@ -9,7 +9,7 @@ import (
 
 // usage prints the command syntax and exits with the usage code.
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: devzone-checks english|layout|names|charts")
+	fmt.Fprintln(os.Stderr, "usage: devzone-checks english|layout|names|charts|ci-dns")
 	os.Exit(2)
 }
 
@@ -54,6 +54,8 @@ func main() {
 		code = checks.RunNames(root, os.Stdout, os.Stderr)
 	case "charts":
 		code = checks.RunCharts(root, os.Stdout, os.Stderr)
+	case "ci-dns":
+		code = checks.RunCIDNS(checks.CIDNSOptions{}, os.Stdout, os.Stderr)
 	default:
 		usage()
 	}

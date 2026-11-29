@@ -44,7 +44,7 @@ jobs:
           done
       # Public DNS for the runner Docker: its DNS sometimes fails on archive.ubuntu.com (#468)
       - name: Runner Docker DNS
-        run: bash manage/scripts/ci/ci-dns.sh
+        run: go run ./cmd/devzone-checks ci-dns
       # One retry of the build (#758), as in the publish job below: a corrupt SDKMAN
       # download fails the first attempt now and then, even with a pinned Maven.
       # The retry runs only after a failure, after a pause; its failure fails the job.
