@@ -14,6 +14,9 @@ import (
 // checks the JSON payload on stdin and then imitates one guard outcome.
 const fakeGuardProgram = `#!/usr/bin/env bash
 payload=$(cat)
+case "${FAKE_GUARD_MODE:-allow}" in
+  unreadable) printf '%s\n' '` + UnreadableCallMessage + `' >&2 ; exit 2 ;;
+esac
 if [[ "$payload" != *'"tool":"bash"'* || "$payload" != *'"command":"kubectl get pods"'* ]]; then
   printf '%s\n' 'bad tool call payload' >&2
   exit 3
@@ -110,6 +113,7 @@ func TestOpencodePluginsFailClosed(t *testing.T) {
 		{name: "old program", mode: "models", want: refusal},
 		{name: "empty output", mode: "empty", want: refusal},
 		{name: "code 2 with message", mode: "refused", want: "guard refused the command"},
+		{name: "unreadable input", mode: "unreadable", want: UnreadableCallMessage},
 		{name: "allow with extra text", mode: "extra", want: refusal},
 		{name: "timeout", mode: "slow", want: refusal},
 	}

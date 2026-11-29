@@ -47,6 +47,30 @@ func TestClaudeHookFailsClosedOnUnusablePrograms(t *testing.T) {
 	}
 }
 
+// TestClaudeHookRefusesUnreadableInput checks that the real hook refuses an
+// unreadable tool call when built programs report a protocol refusal.
+func TestClaudeHookRefusesUnreadableInput(t *testing.T) {
+	refusal := "devzone guard unavailable: command refused"
+	programs := []struct {
+		name  string
+		build func(*testing.T) string
+	}{
+		{"pod", buildPodProgram},
+		{"host", buildHostProgram},
+	}
+	for _, source := range programs {
+		t.Run(source.name, func(t *testing.T) {
+			program := source.build(t)
+			for _, input := range []string{"", "plain text", "{"} {
+				code, out, errOut := runHook(t, program, input)
+				if code != 2 || out != "" || !strings.Contains(errOut, refusal) {
+					t.Fatalf("input %q: code %d, stdout %q, stderr %q", input, code, out, errOut)
+				}
+			}
+		})
+	}
+}
+
 // TestClaudeHookWithBuiltPrograms checks the hook end to end against both
 // built programs: only an announced allowed call passes on either side.
 func TestClaudeHookWithBuiltPrograms(t *testing.T) {
