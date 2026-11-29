@@ -14,7 +14,8 @@ func TestAdminPasswordFollowsInstall(t *testing.T) {
 	f.saveState("postgres=off", "cluster=host-cluster")
 	f.contextReady("host-cluster", "host-cluster", "host-cluster")
 	f.noSecret()
-	f.programChart("5Gi")
+	f.installClock()
+	f.programGitOps("host-cluster", "v1.2.3", false, "")
 	f.opts.Runner = &hybridRunner{sequenceRunner: f.r}
 	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
 		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())

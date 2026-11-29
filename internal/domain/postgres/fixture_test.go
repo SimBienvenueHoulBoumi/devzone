@@ -163,15 +163,6 @@ func (f *fixture) contextReady(ctxName, cluster, user string) {
 	f.onRaw([]string{"config", "set-context", "devzone", "--cluster=" + cluster, "--user=" + user}, exec.Result{})
 }
 
-// programChart programs the helm template and upgrade responses for postgres.
-func (f *fixture) programChart(size string) {
-	manifest := "kind: StatefulSet\n  image: postgres:16\n  storage: " + size + "\n"
-	args := []string{"template", "postgres", filepath.Join(filepath.Dir(f.codeRoot), "charts", "devzone-postgres"), "-n", ns, "--set", "size=" + size}
-	f.r.On("helm", args, exec.Result{Stdout: []byte(manifest)})
-	f.r.On("helm", []string{"--kube-context", "devzone", "upgrade", "--install", "postgres",
-		filepath.Join(filepath.Dir(f.codeRoot), "charts", "devzone-postgres"), "-n", ns, "--set", "size=" + size}, exec.Result{})
-}
-
 // assertCall fails when calls does not contain name with the exact arguments.
 func assertCall(t *testing.T, calls []fake.Call, name string, args []string) {
 	t.Helper()
