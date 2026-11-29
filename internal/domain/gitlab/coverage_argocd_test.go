@@ -2,38 +2,11 @@ package gitlab
 
 import (
 	"encoding/base64"
-	"os"
 	"strings"
 	"testing"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
-	"github.com/SimBienvenueHoulBoumi/devzone/internal/platform/kube"
 )
-
-// TestArgoCDNamespaceAbsentByCode checks that a namespace absent by the exit
-// code of kubectl, not only by an error, takes the direct helm path
-// (gitlab-argocd.bats "unknown revision").
-func TestArgoCDNamespaceAbsentByCode(t *testing.T) {
-	f := newFixture(t)
-	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
-	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
-	if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
-		"--context", "devzone-services", "get", "namespace", "devzone-argocd"},
-		exec.Result{Code: 1})
-	if code := f.run("install"); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
-	}
-	if f.hasCall("-n devzone-argocd apply -f -") {
-		t.Errorf("Application applied although the namespace is absent: %v", f.calls())
-	}
-	if !f.hasCall("upgrade --install gitlab") {
-		t.Errorf("no direct helm pass: %v", f.calls())
-	}
-}
 
 // TestApplicationManifestFromConf checks that the Application holds the
 // repository designated in .argocd.conf, not a repository written in the Go
@@ -71,12 +44,8 @@ func TestApplicationManifestFromConf(t *testing.T) {
 func TestGitOpsWriteUsesConfRepo(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
 	f.writeFile(".argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
-	if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
-		t.Fatal(err)
-	}
 	f.r.On("gh", nil, exec.Result{})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())

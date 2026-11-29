@@ -2,9 +2,10 @@ package gitlab
 
 import (
 	"fmt"
-	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"os"
+	"strings"
 
+	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/config"
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 )
 
@@ -51,24 +52,39 @@ func (r *run) kubectlDevzone(args []string) (exec.Result, error) {
 	return r.runner().Run(r.ctx, "kubectl", r.devzoneKubectlArgs(args), exec.Opts{})
 }
 
-// install installs GitLab and its runner in the services cluster, then
-// prepares the access (web/SSH relay, /etc/hosts) and the seed of the test
-// data (installation.sh gitlab_install).
+// commandError writes why the external command of a step failed and returns 1:
+// the command's stderr when available, else the runner error, else its status.
+func (r *run) commandError(step string, res exec.Result, err error) int {
+	reason := strings.TrimSpace(string(res.Stderr))
+	if reason == "" && err != nil {
+		reason = err.Error()
+	}
+	if reason == "" {
+		reason = fmt.Sprintf("exit code %d", res.Code)
+	}
+	fmt.Fprintf(r.errOut(), "devzone : gitlab : %s : %s\n", step, reason)
+	return 1
+}
+
+// install installs GitLab and its runner through an Argo CD Application in the
+// services cluster, then prepares the access (web/SSH relay, /etc/hosts) and
+// the seed of the test data (installation.sh gitlab_install). Argo CD must be
+// running in the cluster: without it nothing is written and the command stops.
 func (r *run) install() int {
 	fmt.Fprintln(r.out(), "▶ Checking the allocatable memory of the services cluster…")
 	if code := r.checkModuleMemory("gitlab", 8, ""); code != 0 {
 		return code
 	}
-	parArgocd := r.argocdActive()
-	revision := ""
-	if parArgocd {
-		var err error
-		revision, err = r.argocdRevision()
-		if err != nil {
-			fmt.Fprintln(r.errOut(), err)
-			fmt.Fprintln(r.errOut(), "nothing was installed: set DEVZONE_ARGOCD_REVISION=<tag or branch> (devzone argocd init), then: devzone enable gitlab")
-			return 1
-		}
+	if !r.argocdActive() {
+		fmt.Fprintln(r.errOut(), "devzone : gitlab : Argo CD is required but not running,")
+		fmt.Fprintln(r.errOut(), "please run: devzone enable argocd")
+		return 1
+	}
+	revision, err := r.argocdRevision()
+	if err != nil {
+		fmt.Fprintln(r.errOut(), err)
+		fmt.Fprintln(r.errOut(), "nothing was installed: set DEVZONE_ARGOCD_REVISION=<tag or branch> (devzone argocd init), then: devzone enable gitlab")
+		return 1
 	}
 	if err := os.MkdirAll(r.secretsDir(), 0o755); err != nil {
 		fmt.Fprintf(r.errOut(), "devzone : gitlab : %v\n", err)
@@ -77,20 +93,9 @@ func (r *run) install() int {
 	r.namespacePrepare()
 
 	r.secretsApply()
-	r.runnerAncienRetirer()
 
-	if parArgocd {
-		if code := r.applicationApply(revision); code != 0 {
-			return code
-		}
-	} else {
-		fmt.Fprintf(r.out(), "▶ Installing the GitLab chart in %s…\n", r.namespace())
-		if code := r.chartDepend(); code != 0 {
-			return code
-		}
-		if code := r.helmPass(0); code != 0 {
-			return code
-		}
+	if code := r.applicationApply(revision); code != 0 {
+		return code
 	}
 
 	if code := r.gitlabRelayStart(); code != 0 {
@@ -107,13 +112,6 @@ func (r *run) install() int {
 	if _, err := os.Stat(r.railsFile()); err != nil {
 		r.secretsCopy()
 	}
-	if !parArgocd {
-		fmt.Fprintln(r.out(), "▶ GitLab Runner executor…")
-		if code := r.helmPass(1); code != 0 {
-			return code
-		}
-	}
-
 	r.secretsWarn()
 
 	fmt.Fprintln(r.out(), "▶ Installation complete.")

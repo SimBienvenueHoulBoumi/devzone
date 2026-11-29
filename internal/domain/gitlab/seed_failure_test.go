@@ -114,21 +114,6 @@ func TestSeedRunnerSecretApplyCodeStops(t *testing.T) {
 	}
 }
 
-// TestInstallChartDependCodeStops checks that a non-zero helm dependency build
-// stops the installation before the chart pass.
-func TestInstallChartDependCodeStops(t *testing.T) {
-	f := newFixture(t)
-	f.programInstallFull()
-	f.r.On("helm", []string{"dependency", "build", f.root + "/charts/devzone-gitlab"},
-		exec.Result{Code: 1})
-	if code := f.run("install"); code == 0 {
-		t.Fatal("code = 0, want failure")
-	}
-	if f.hasCall("upgrade --install gitlab") {
-		t.Errorf("helm pass after a failed dependency build: %v", f.calls())
-	}
-}
-
 // TestInstallWaitReadyTimeoutStops checks that a GitLab that never becomes
 // ready stops the installation with a non-zero code.
 func TestInstallWaitReadyTimeoutStops(t *testing.T) {

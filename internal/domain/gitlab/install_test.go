@@ -3,7 +3,6 @@ package gitlab
 import (
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 
@@ -69,18 +68,23 @@ func (f *fixture) programNamespacePrepare(ns string) {
 	}
 }
 
-// programHelm programs the calls of helmPass: any helm call answers 0.
-func (f *fixture) programHelm() {
-	f.r.On("helm", nil, exec.Result{})
+// programArgoCDApplication programs the namespace lookup and the Application
+// declaration of an install that goes through Argo CD.
+func (f *fixture) programArgoCDApplication() {
+	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
+		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd", "apply", "-f", "-"},
+		exec.Result{})
 }
 
 // programInstallFull programs the fake runner and the server for a full
-// install happy path (as the fakes of the bats tests).
+// install happy path through Argo CD (as the fakes of the bats tests).
 func (f *fixture) programInstallFull() {
 	f.programCurrentContext("devzone-services")
 	f.programMemory("16777216Ki\n")
 	f.programNamespacePrepare("devzone-gitlab")
-	f.programHelm()
+	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
+	f.programArgoCDApplication()
 	f.programSeed()
 	srv := statusServer(f.tb)
 	testBaseURL = srv.URL
@@ -132,32 +136,6 @@ func TestInstallRefusedUnder8GiB(t *testing.T) {
 	}
 }
 
-// TestInstallServicesCluster checks the install in the services cluster:
-// helm with the devzone context, the namespace labelled and isolated, the
-// runner held back at 0 (gitlab-cluster.bats).
-func TestInstallServicesCluster(t *testing.T) {
-	f := newFixture(t)
-	f.programInstallFull()
-	if code := f.run("install"); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
-	}
-	if !f.hasCall("upgrade --install gitlab") || !f.hasCall("--namespace devzone-gitlab") {
-		t.Fatalf("helm calls missing in %v", f.calls())
-	}
-	if !f.hasCall("label namespace devzone-gitlab app.kubernetes.io/managed-by=devzone") {
-		t.Fatalf("no namespace label call in %v", f.calls())
-	}
-	if !f.hasCall("--context devzone apply -f -") {
-		t.Fatalf("no network isolation call in %v", f.calls())
-	}
-	if strings.Contains(f.callsJoined(), "create cluster") {
-		t.Fatalf("a kind cluster was created")
-	}
-	if !strings.Contains(f.outStr(), "▶ Installation complete.") {
-		t.Fatalf("output = %q", f.outStr())
-	}
-}
-
 // callsJoined returns the recorded calls as one string.
 func (f *fixture) callsJoined() string {
 	var parts []string
@@ -165,43 +143,4 @@ func (f *fixture) callsJoined() string {
 		parts = append(parts, c.Name+" "+strings.Join(c.Args, " "))
 	}
 	return strings.Join(parts, "\n")
-}
-
-// TestInstallChartsPinned checks the pins of the wrapper chart in the values
-// (gitlab.bats): the web service on the ClusterIP with the ingress off, the
-// runner pointed to the instance namespace and the HPAs at 1.
-func TestInstallChartsPinned(t *testing.T) {
-	values, err := os.ReadFile("../../../charts/devzone-gitlab/values.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{
-		"type: ClusterIP",
-		"nginx-ingress:",
-		"enabled: false",
-		"GITLAB_PORT: \"8929\"",
-	} {
-		if !strings.Contains(string(values), want) {
-			t.Errorf("values.yaml lacks %q", want)
-		}
-	}
-	if strings.Contains(string(values), "NodePort") || strings.Contains(string(values), "LoadBalancer") || strings.Contains(string(values), "hostPort") {
-		t.Errorf("values.yaml exposes the service")
-	}
-	// The runner is pointed at the instance namespace by --set of the install.
-	f := newFixture(t)
-	f.programCurrentContext("devzone-services")
-	f.programMemory("16777216Ki\n")
-	f.programHelm()
-	f.programSeed()
-	testBaseURL = serverOf(t, map[string]string{
-		"/api/v4/user/runners": `{"token":"token-runner-secret"}`,
-	}).URL
-	t.Cleanup(func() { testBaseURL = "" })
-	if code := f.run("install"); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
-	}
-	if !f.hasCall("--set gitlab-runner.gitlabUrl=http://gitlab-webservice-default.devzone-gitlab.svc:8181") {
-		t.Fatalf("no webservice URL of the runner in %v", f.calls())
-	}
 }
