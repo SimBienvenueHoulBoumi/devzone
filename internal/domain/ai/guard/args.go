@@ -10,8 +10,11 @@ import (
 // disk write or network call.
 func RunArgs(args []string, in io.Reader, out, errOut io.Writer, allowHost bool) int {
 	format := "opencode"
-	if len(args) > 0 && args[0] == "claude" {
-		format = "claude"
+	for _, arg := range args {
+		if arg == "claude" {
+			format = "claude"
+			break
+		}
 	}
 	protocol, announced := protocolFlag(args)
 	if !announced {
