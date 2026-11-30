@@ -1,5 +1,5 @@
 # Pod-workspace tests on kind (#869). Job fonctionnel: builds the workspace
-# image, loads it into kind, installs charts/devzone-workspace and exercises
+# image, loads it into kind, installs core/charts/devzone-workspace and exercises
 # devzone workspace start|status|stop plus a module command. Job cli: keeps the
 # host CLI checks and runs the same kind pod scenario. Job windows: keeps line
 # endings and npm shim checks; pod-on-kind is not runnable on windows-latest
@@ -12,8 +12,8 @@
 # runs on every PR (no paths filter: the summary must always exist); the
 # changements job decides by path: fonctionnel, cli, windows and ia-arm64 (about
 # ten minutes each, 15 for windows) only run when the PR touches the container,
-# the tests, the CLI, .gitattributes or package.json (manage/test/ci-container.sh);
-# a docs-only PR does not wait. Job bats: bats manage/test/ (unit tests) on every
+# the tests, the CLI, .gitattributes or package.json (core/manage/test/ci-container.sh);
+# a docs-only PR does not wait. Job bats: bats core/manage/test/ (unit tests) on every
 # PR, with no path decision (a test can read the docs or a workflow), on ubuntu
 # and on macOS with the system bash 3.2 (host scripts). tests-conteneur passes
 # when bats passed and the four others passed, or did not have to run; a failure
@@ -54,7 +54,7 @@ jobs:
             pull_request)
               git diff --name-only "$BASE...$TETE" >changes.txt
               cat changes.txt
-              tester="$(bash manage/test/ci-container.sh a-tester <changes.txt)"
+              tester="$(bash core/manage/test/ci-container.sh a-tester <changes.txt)"
               ;;
             push) tester=false ;; # develop and main: already tested by the PR, bats only
             *) tester=true ;;     # by hand: everything runs
@@ -73,6 +73,7 @@ jobs:
         with:
           go-version: '1.27'
       - name: Runner Docker DNS
+        working-directory: core
         run: go run ./cmd/devzone-checks ci-dns
       - name: Install kind, kubectl, helm
         shell: bash
@@ -111,7 +112,7 @@ jobs:
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-fonctionnel
-        run: bash manage/test/functional.sh
+        run: bash core/manage/test/functional.sh
 
   cli:
     needs: changements
@@ -124,6 +125,7 @@ jobs:
         with:
           go-version: '1.27'
       - name: Runner Docker DNS
+        working-directory: core
         run: go run ./cmd/devzone-checks ci-dns
       - name: Install kind, kubectl, helm
         shell: bash
@@ -160,11 +162,11 @@ jobs:
           install -m 0755 "$tmp/linux-${arch}/helm" "$bin_dir/helm"
           rm -rf "$tmp"
       - name: CLI terminal checks (no container mode)
-        run: bash manage/test/cli-terminal.sh
+        run: bash core/manage/test/cli-terminal.sh
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-cli
-        run: bash manage/test/functional.sh
+        run: bash core/manage/test/functional.sh
 
   windows:
     needs: changements
@@ -183,11 +185,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
-      # Line endings are checked by manage/test/windows.sh (same rule as the guard of
-      # manage/test/cli.bats: every tracked file starting with #!, Makefile)
-      - name: Windows tests under Git Bash (manage/test/windows.sh)
+      # Line endings are checked by core/manage/test/windows.sh (same rule as the guard of
+      # core/manage/test/cli.bats: every tracked file starting with #!, Makefile)
+      - name: Windows tests under Git Bash (core/manage/test/windows.sh)
         shell: bash
-        run: bash manage/test/windows.sh
+        run: bash core/manage/test/windows.sh
       - name: Pod-on-kind not runnable on Windows runners
         shell: bash
         run: |
@@ -304,15 +306,15 @@ jobs:
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-arm64
-        run: bash manage/test/functional.sh
+        run: bash core/manage/test/functional.sh
 
-  # Unit tests (bats manage/test/) on every PR and every push of develop and
+  # Unit tests (bats core/manage/test/) on every PR and every push of develop and
   # main (#192). ubuntu: the whole suite. macOS: /bin/bash (3.2, the system one)
   # first in PATH, for the scripts that run on the host or in CI (npm command,
   # launch.sh, versions.sh, ci-container.sh);
   # devzone.bats tests the container command (Linux)
   bats:
-    # Whole suite on ubuntu split into four shards (manage/test/shard.sh):
+    # Whole suite on ubuntu split into four shards (core/manage/test/shard.sh):
     # in one job it went past its timeout as the suite grew (#522)
     name: bats (${{ matrix.os }}${{ matrix.shard && format(' {0}/{1}', matrix.shard, matrix.total) || '' }})
     strategy:
@@ -348,7 +350,7 @@ jobs:
       - name: Go binary of the pod for the bats (macOS)
         if: runner.os == 'macOS'
         run: go build -o ".devcontainer/bin/devzone-pod-darwin-$(go env GOARCH)" ./cmd/devzone-pod
-      - name: bats manage/test/ (ubuntu, shard)
+      - name: bats core/manage/test/ (ubuntu, shard)
         if: runner.os == 'Linux'
         env:
           SHARD: ${{ matrix.shard }}
@@ -356,7 +358,7 @@ jobs:
         run: |
           # One file name per line, no spaces: word splitting is wanted here
           # shellcheck disable=SC2046
-          npx --yes bats@1.10.0 $(bash manage/test/shard.sh "$SHARD" "$TOTAL")
+          npx --yes bats@1.10.0 $(bash core/manage/test/shard.sh "$SHARD" "$TOTAL")
       - name: bats of the host scripts under bash 3.2 (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -364,7 +366,7 @@ jobs:
           bash -c '[ "${BASH_VERSINFO[0]}" = 3 ]'
           # Agent tests were ported to Go (#878); their behavior is checked by
           # `go test ./internal/domain/agent/` in the go workflow.
-          npx --yes bats@1.10.0 manage/test/cli.bats manage/test/ci-container.bats
+          npx --yes bats@1.10.0 core/manage/test/cli.bats core/manage/test/ci-container.bats
 
   # Code in English: the Go check scans every tracked code file on every run (#502).
   # The charts convention (#554) is checked here too: devzone-checks charts
@@ -377,15 +379,18 @@ jobs:
         with:
           persist-credentials: false
       - name: english check (Go)
+        working-directory: core
         run: go run ./cmd/devzone-checks english
       - name: names check (files and folders in English, #716)
+        working-directory: core
         run: go run ./cmd/devzone-checks names
       # helm is installed on the runner: lint and render of each chart, wrapper
       # dependency pulled anonymously (OCI)
       - name: charts convention (devzone-checks charts)
+        working-directory: core
         run: go run ./cmd/devzone-checks charts
-      - name: utf8 variables (manage/scripts/ci/check-utf8-vars.sh)
-        run: bash manage/scripts/ci/check-utf8-vars.sh
+      - name: utf8 variables (core/manage/scripts/ci/check-utf8-vars.sh)
+        run: bash core/manage/scripts/ci/check-utf8-vars.sh
 
   # Summary required to merge (requiredChecks): always run, never "skipped"
   # (GitHub would count a skipped job as passed)
@@ -408,7 +413,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-        run: bash manage/test/ci-container.sh diagnostic "$REPO" "$RUN_ID"
+        run: bash core/manage/test/ci-container.sh diagnostic "$REPO" "$RUN_ID"
       - name: Container tests passed, or not needed
         env:
           TESTER: ${{ needs.changements.outputs.tester }}
@@ -418,4 +423,4 @@ jobs:
           WINDOWS: ${{ needs.windows.result }}
           IA_ARM64: ${{ needs.ia-arm64.result }}
           BATS: ${{ needs.bats.result }}
-        run: bash manage/test/ci-container.sh synthese "$TESTER" "$CHANGEMENTS" "$FONCTIONNEL" "$CLI" "$WINDOWS" "$IA_ARM64" "$BATS"
+        run: bash core/manage/test/ci-container.sh synthese "$TESTER" "$CHANGEMENTS" "$FONCTIONNEL" "$CLI" "$WINDOWS" "$IA_ARM64" "$BATS"

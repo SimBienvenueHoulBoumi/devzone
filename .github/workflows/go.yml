@@ -30,8 +30,10 @@ jobs:
         with:
           go-version: '1.27'
       - name: go vet
+        working-directory: core
         run: go vet ./cmd/... ./internal/...
       - name: gofmt (a listed file fails the job)
+        working-directory: core
         run: |
           unformatted="$(gofmt -l cmd internal)"
           if [ -n "$unformatted" ]; then
@@ -39,8 +41,10 @@ jobs:
             exit 1
           fi
       - name: unit tests
+        working-directory: core
         run: go test ./cmd/... ./internal/... -count=1
       - name: cross build of the binary
+        working-directory: core
         run: |
           for goos in linux darwin windows; do
             for goarch in amd64 arm64; do
@@ -48,6 +52,7 @@ jobs:
             done
           done
       - name: line limit of the Go files
+        working-directory: core
         run: go run ./cmd/devzone-checks layout
 
   go-windows:
@@ -62,6 +67,7 @@ jobs:
       # primitives and the workspace commands it drives are tested on the real
       # platform. The fake tools of the shell parity tests are skipped there.
       - name: workspace commands on Windows
+        working-directory: core
         run: go test ./internal/workspace/ ./internal/command/ -count=1 -timeout 90s
 
   package:
@@ -80,8 +86,9 @@ jobs:
         with:
           node-version: lts/*
       - name: build the six binaries (prepack script)
-        run: bash manage/scripts/ci/build-binaries.sh
+        run: bash core/manage/scripts/ci/build-binaries.sh
       - name: package contents and size (npm pack --dry-run)
+        working-directory: core
         run: |
           npm pack --dry-run --json --ignore-scripts > "$RUNNER_TEMP/pack.json"
           node -e '
@@ -97,6 +104,7 @@ jobs:
             if (pack.size > max) { console.error("package too big: " + pack.size + " > " + max); process.exit(1); }
           ' "$RUNNER_TEMP/pack.json"
       - name: the linux-amd64 binary prints the version of package.json
+        working-directory: core
         run: |
           expected="$(node -p 'require("./package.json").version')"
           actual="$(bin/devzone-linux-amd64 --version)"
