@@ -87,7 +87,7 @@ func ApplyOff(ctx context.Context, o Options) int {
 	RemoveOpencodeConfig(o)
 	UnsetProvider(o)
 	RemoveSkill(o, skillModel(o))
-	fmt.Fprintln(o.out(), "devzone : ai disabled (logins and devzone agent state kept in their volumes; workspace/.agents/ logs kept)")
+	fmt.Fprintln(o.out(), "devzone : ai disabled (logins and devzone agent state kept in their volumes; src/.agents/ logs kept)")
 	return 0
 }
 

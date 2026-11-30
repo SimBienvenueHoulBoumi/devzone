@@ -36,7 +36,7 @@ func TestStateJSONFrozenFull(t *testing.T) {
 	r.program(nil, 3, "", "devzone", "cluster", "clean", "--quiet")
 	r.program(nil, 0, `[{"port":8080,"active":true,"application":"application responds","auto":false}]`, "devzone", "port", "list", "--json")
 	r.program(nil, 0, `[{"name":"demo","available":true}]`, "bash", filepath.Join(code, "catalog.sh"), "json")
-	r.program(nil, 0, "worktree <ROOT>/gone\ncommit abc\n", "git", "-C", filepath.Join(root, "workspace", "repo"), "worktree", "list", "--porcelain")
+	r.program(nil, 0, "worktree <ROOT>/gone\ncommit abc\n", "git", "-C", filepath.Join(root, "src", "repo"), "worktree", "list", "--porcelain")
 
 	codeExit, got := renderJSON(t, r, stateFile)
 	if codeExit != 0 {

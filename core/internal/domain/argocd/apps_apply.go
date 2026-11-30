@@ -37,7 +37,7 @@ func (m *module) appsApplyOne(name string) int {
 	token := m.appsTokenOf(tokenFile, repo)
 	if appsIsDevzoneGitLab(repo) {
 		if token == "" {
-			fmt.Fprintf(m.errOut, "✖ [app %s]: token of the devzone GitLab not found (workspace/.gitlab/root-token or token-file)\n", name)
+			fmt.Fprintf(m.errOut, "✖ [app %s]: token of the devzone GitLab not found (.devzone/secrets/gitlab-token or token-file)\n", name)
 			return 1
 		}
 		m.appsGitLabAllowArgoCD()
@@ -180,6 +180,6 @@ func (m *module) appsRemove(args []string) int {
 		return 1
 	}
 	_ = m.conf().Remove("app " + name)
-	_ = os.Remove(filepath.Join(m.root, "workspace", ".argocd", "tokens", name))
+	_ = os.Remove(filepath.Join(m.root, ".devzone", "secrets", "argocd-tokens", name))
 	return m.appsPurge(name)
 }

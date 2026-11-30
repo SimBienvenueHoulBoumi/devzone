@@ -148,7 +148,7 @@ func TestSeedWritesRunnerSecret(t *testing.T) {
 	if !f.hasCall("--from-literal=runner-registration-token=") {
 		t.Errorf("no empty runner-registration-token in calls: %v", f.calls())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "token-runner" {
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "token-runner" {
 		t.Errorf("runner-token = %q", got)
 	}
 }

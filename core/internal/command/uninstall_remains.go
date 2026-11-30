@@ -14,7 +14,7 @@ import (
 func printRemains(out io.Writer, root string, host hostPlan) {
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, "Not touched (remove yourself if you want):")
-	fmt.Fprintln(out, "  workspace/: your projects")
+	fmt.Fprintln(out, "  src/: your projects")
 	for _, c := range host.foreign {
 		fmt.Fprintf(out, "  metrics-server on %s: not installed by devzone (kubectl --context %s -n kube-system delete deployment metrics-server)\n", c, c)
 	}

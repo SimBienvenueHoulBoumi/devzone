@@ -77,7 +77,7 @@ func jsonField(data []byte, name string) string {
 // readToken loads the root token of the instance and explains a missing or
 // empty file without ever showing its content.
 func (s *session) readToken() bool {
-	path := filepath.Join(s.root, "workspace", ".gitlab", "root-token")
+	path := filepath.Join(s.root, ".devzone", "secrets", "gitlab", "root-token")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		s.reason("root token missing (%s): run with the devzone test-gitlab command of the PATH, or set DEVZONE_ROOT to the root of the enabled repository", path)

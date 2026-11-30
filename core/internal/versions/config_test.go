@@ -12,7 +12,7 @@ func TestDiscoverConfigWalksUp(t *testing.T) {
 	root := t.TempDir()
 	devDir := filepath.Join(root, ".devcontainer")
 	ciDir := filepath.Join(root, "manage", "scripts", "ci")
-	start := filepath.Join(root, "workspace", "nested")
+	start := filepath.Join(root, "src", "nested")
 	for _, dir := range []string{devDir, ciDir, start} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)

@@ -114,7 +114,7 @@ func TestAgentWorkspacePodPath(t *testing.T) {
 	k := &kcFake{phase: "Running"}
 	var out, errOut strings.Builder
 	// /workspaces/projets/... absent here -> folder of the pod
-	code := AgentWorkspace(context.Background(), k, &out, &errOut, "/workspaces/projets/devzone-wt/dz-4242", s.brief, s.root, "", s.root+"/workspace/.agents/dz-4242.log")
+	code := AgentWorkspace(context.Background(), k, &out, &errOut, "/workspaces/projets/devzone-wt/dz-4242", s.brief, s.root, "", s.root+"/src/.agents/dz-4242.log")
 	if code != 0 {
 		t.Fatal("code", code, errOut.String())
 	}

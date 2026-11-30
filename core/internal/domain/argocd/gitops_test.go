@@ -69,7 +69,7 @@ func TestGitopsGitHubDeleteAbsent(t *testing.T) {
 // the configuration file nor in the output.
 func TestGitopsGitLabInitKeepsTokenOutOfArguments(t *testing.T) {
 	f := gitopsFixture(t, "")
-	dir := filepath.Join(f.root, "workspace", ".gitlab")
+	dir := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestGitopsGitLabInitKeepsTokenOutOfArguments(t *testing.T) {
 // GitLab API and that an absent file is not deleted.
 func TestGitopsGitLabPutAndDelete(t *testing.T) {
 	f := gitopsFixture(t, "[argocd]\nprovider = gitlab\n")
-	dir := filepath.Join(f.root, "workspace", ".gitlab")
+	dir := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}

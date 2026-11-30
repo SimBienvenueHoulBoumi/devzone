@@ -19,16 +19,15 @@ import (
 )
 
 // PackageItems are the entries of the package copied into a new devzone: the
-// « files » of package.json, without bin/, manage/ and charts/ (manage/scripts is
-// copied apart).
+// root files and folders copied at the installation root; core/ is copied apart.
 var PackageItems = []string{".devcontainer", "Makefile", ".gitattributes", "README.md", "LICENSE"}
 
 // GitignoreLines are always present in the .gitignore of a devzone, added to,
 // never overwritten.
 var GitignoreLines = []string{
 	"# Each workspace project has its own git repository",
-	"workspace/*",
-	"!workspace/.gitkeep",
+	"src/*",
+	"!src/.gitkeep",
 	".DS_Store",
 	".devzone.log",
 	".devzone.state",
@@ -144,7 +143,7 @@ func Create(opts Options) error {
 		gitops = "none"
 	}
 
-	if err := os.MkdirAll(filepath.Join(target, "workspace"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(target, "src"), 0o755); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Join(target, "manage"), 0o755); err != nil {
@@ -153,7 +152,7 @@ func Create(opts Options) error {
 	if err := copyPackage(opts.Package, target); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(target, "workspace", ".gitkeep"), nil, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(target, "src", ".gitkeep"), nil, 0o644); err != nil {
 		return err
 	}
 	gitignore := filepath.Join(target, ".gitignore")

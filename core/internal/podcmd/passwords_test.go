@@ -21,7 +21,7 @@ func TestHandlesPasswords(t *testing.T) {
 func passwordFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	path := filepath.Join(root, "workspace", ".gitlab")
+	path := filepath.Join(root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(path, 0o755); err != nil {
 		t.Fatal(err)
 	}

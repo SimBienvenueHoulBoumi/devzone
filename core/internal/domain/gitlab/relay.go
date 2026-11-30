@@ -10,9 +10,9 @@ import (
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec"
 )
 
-// relayDir returns the directory of the relay of a module (workspace/.<name>).
+// relayDir returns the directory of the relay of a module (src/.<name>).
 func (r *run) relayDir(name string) string {
-	return r.root + "/workspace/." + name
+	return r.root + "/src/." + name
 }
 
 // readPid returns the PID written by relayStart in the folder of the relay.

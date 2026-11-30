@@ -42,7 +42,7 @@ func normalizeChartsOptions(opts ChartsOptions) ChartsOptions {
 	}
 	if opts.ChartsDir == "" {
 		if opts.Root != "" {
-			opts.ChartsDir = filepath.Join(opts.Root, "charts")
+			opts.ChartsDir = filepath.Join(opts.Root, "core", "charts")
 		} else {
 			opts.ChartsDir = "charts"
 		}
@@ -63,7 +63,7 @@ func normalizeChartsOptions(opts ChartsOptions) ChartsOptions {
 	if len(dirs) == 0 && opts.Root != "" {
 		dirs = []string{
 			filepath.Join(opts.Root, ".devcontainer"),
-			filepath.Join(opts.Root, "manage", "scripts"),
+			filepath.Join(opts.Root, "core", "manage", "scripts"),
 		}
 	}
 	opts.CodeDirs = dirs

@@ -26,7 +26,7 @@ func livePID(t *testing.T) int {
 // writePID writes a relay PID file in the isolated workspace.
 func (f *fixture) writePID(t *testing.T, pid int) {
 	t.Helper()
-	dir := filepath.Join(f.root, "workspace", ".postgres")
+	dir := filepath.Join(f.root, ".devzone", "secrets", "postgres")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestPSQL(t *testing.T) {
 func TestDelete(t *testing.T) {
 	f := newFixture(t)
 	f.activeOn("host-cluster")
-	path := filepath.Join(f.root, "workspace", ".postgres", "taskmanager.env")
+	path := filepath.Join(f.root, ".devzone", "secrets", "postgres", "taskmanager.env")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
 	}

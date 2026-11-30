@@ -22,7 +22,7 @@ func TestPathAllowed(t *testing.T) {
 		"/etc/x":                       false,
 		"a/../../dehors/secret":        false,
 		".devcontainer/../../dehors/x": false,
-		"workspace/x":                  false,
+		"src/x":                        false,
 		"manage//x":                    false,
 		"manage/./x":                   false,
 		"manage/x\ny":                  false,
@@ -40,7 +40,7 @@ func TestPathAllowed(t *testing.T) {
 // TestIsProtected checks that the user's own files are never touched, even when a
 // manifest lists them.
 func TestIsProtected(t *testing.T) {
-	for _, rel := range []string{"workspace", "workspace/app/x", ".devzone.version", ".devzone.modules",
+	for _, rel := range []string{"src", "src/app/x", ".devzone.version", ".devzone.modules",
 		".devzone.modules-kind", ".devzone.packages", ".password", ".app", ".devzone.log", ".git", ".git/config"} {
 		if !IsProtected(rel) {
 			t.Errorf("IsProtected(%q) = false", rel)
@@ -100,16 +100,17 @@ func TestOldTreeNeedsMarkerFiles(t *testing.T) {
 // known: the user's own files in an old tree are not.
 func TestKnownOldFile(t *testing.T) {
 	root := t.TempDir()
-	writeFile(t, root, "manage/scripts/launch.sh", "")
+	writeFile(t, root, "core/manage/scripts/launch.sh", "")
+	writeFile(t, root, "core/devzone", "")
+	writeFile(t, root, "core/charts/x/Chart.yaml", "name: x\n")
 	cases := map[string]bool{
-		"core/devzone":           true,
-		"core/test/x.bats":       true,
-		"core/docs/x.md":         true,
-		"core/scripts/launch.sh": true,
-		"scripts/launch.sh":      true,
-		"scripts/mine.sh":        false,
-		"core/mine/x":            false,
-		"other/launch.sh":        false,
+		"core/devzone":                  true,
+		"core/charts/x/Chart.yaml":      true,
+		"core/manage/scripts/launch.sh": true,
+		"manage/scripts/launch.sh":      true,
+		"scripts/launch.sh":             true,
+		"core/mine/x":                   false,
+		"other/launch.sh":               false,
 	}
 	for rel, want := range cases {
 		if got := KnownOldFile(root, rel); got != want {

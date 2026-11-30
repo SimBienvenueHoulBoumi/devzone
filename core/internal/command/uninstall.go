@@ -24,7 +24,7 @@ var errMissingResourceType = errors.New("resource type not installed in the clus
 // containers, images and volumes of this folder, the kind clusters and labeled
 // containers of the instance, the metrics-server devzone installed. In the
 // cluster: the objects labeled managed-by=devzone that belong to the instance.
-// workspace/ and the other instances are kept. Nothing is removed before the
+// src/ and the other instances are kept. Nothing is removed before the
 // plan is printed and confirmed (--yes or CONFIRM=yes).
 func uninstallCommand(ctx *cli.Context) int {
 	root, err := uninstallRoot()

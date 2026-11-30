@@ -25,7 +25,7 @@ func TestOldScriptsRemovesOnlyDevzoneFiles(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
 	oldScriptsTree(t, f.folder)
 	if code := Run(f.options(true, true, false)); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
+		t.Fatalf("code = %d, stderr = %q stdout=%q", code, f.errOut.String(), f.out.String())
 	}
 	if exists(filepath.Join(f.folder, "scripts/uninstall.sh")) {
 		t.Error("the old uninstall.sh was kept")
@@ -41,53 +41,36 @@ func TestOldScriptsRemovesOnlyDevzoneFiles(t *testing.T) {
 	}
 }
 
-// TestOldCoreTreeRemovedWhenEmpty checks that a recognized old core/ has its known
-// files backed up and removed, and the folders that became empty with them.
-func TestOldCoreTreeRemovedWhenEmpty(t *testing.T) {
+// TestOldCoreTreeIgnoredInNewLayout checks that a core/ carrying the new layout
+// is not treated as an old core tree to prune.
+func TestOldCoreTreeIgnoredInNewLayout(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
 	write(t, f.folder, "core/devzone", "vieux devzone\n")
-	write(t, f.folder, "core/scripts/uninstall.sh", "vieux desinstaller\n")
-	write(t, f.folder, "core/test/ancien.bats", "vieux test\n")
-	write(t, f.folder, "core/docs/ancien.md", "vieille doc\n")
 	if code := Run(f.options(true, true, false)); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
+		t.Fatalf("code = %d, stderr = %q stdout=%q", code, f.errOut.String(), f.out.String())
 	}
-	if exists(filepath.Join(f.folder, "core")) {
-		t.Error("core/ was kept")
-	}
-	for rel, want := range map[string]string{"core/devzone": "vieux devzone\n", "core/scripts/uninstall.sh": "vieux desinstaller\n",
-		"core/test/ancien.bats": "vieux test\n", "core/docs/ancien.md": "vieille doc\n"} {
-		if got := f.read(f.backupDir(), rel); got != want {
-			t.Errorf("backup %s = %q, want %q", rel, got, want)
-		}
+	if !exists(filepath.Join(f.folder, "core/manage")) {
+		t.Error("core/manage removed")
 	}
 }
 
-// TestOldCoreWithoutManifestKeepsUnknownFile checks that without a manifest the
-// known files of old core/ are backed up and removed, while a file the package
-// never delivered is kept, and so is the core/ folder holding it.
-func TestOldCoreWithoutManifestKeepsUnknownFile(t *testing.T) {
+// TestNoManifestKeepsUnknownCoreFile checks that without a manifest, unknown
+// files inside core/ are kept while package files are installed.
+func TestNoManifestKeepsUnknownCoreFile(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
 	if err := os.Remove(filepath.Join(f.folder, manifest.FileName)); err != nil {
 		t.Fatal(err)
 	}
-	write(t, f.folder, "core/scripts/uninstall.sh", "vieux desinstaller\n")
 	write(t, f.folder, "core/autre/my-file", "file of mine\n")
-	write(t, f.folder, "workspace/projet/file", "projet\n")
+	write(t, f.folder, "src/projet/file", "projet\n")
 	if code := Run(f.options(true, true, false)); code != 0 {
-		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
+		t.Fatalf("code = %d, stderr = %q stdout=%q", code, f.errOut.String(), f.out.String())
 	}
-	if !strings.Contains(f.out.String(), "inconnue") {
-		t.Errorf("out = %q, want the unknown version", f.out.String())
+	if f.read(f.folder, "core/autre/my-file") != "file of mine\n" {
+		t.Error("unknown core file was removed")
 	}
-	if exists(filepath.Join(f.folder, "core/scripts")) || f.read(f.folder, "core/autre/my-file") != "file of mine\n" {
-		t.Error("core/ content not handled as expected")
-	}
-	if f.read(f.backupDir(), "core/scripts/uninstall.sh") != "vieux desinstaller\n" || exists(filepath.Join(f.backupDir(), "core/autre/my-file")) {
-		t.Error("backup holds the wrong files")
-	}
-	if f.read(f.folder, "workspace/projet/file") != "projet\n" || f.version() != "0.0.2" {
-		t.Error("workspace touched or manifest not rewritten")
+	if f.read(f.folder, "src/projet/file") != "projet\n" || f.version() != "0.0.2" {
+		t.Error("src touched or manifest not rewritten")
 	}
 }
 
@@ -143,7 +126,7 @@ func TestGitignoreCompletedKeepsCustomLines(t *testing.T) {
 		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
 	}
 	got := f.read(f.folder, ".gitignore")
-	for _, want := range []string{"mon-regle-a-moi", ".devzone.backup/", "workspace/*"} {
+	for _, want := range []string{"mon-regle-a-moi", ".devzone.backup/", "src/*"} {
 		if !strings.Contains("\n"+got, "\n"+want+"\n") {
 			t.Errorf(".gitignore lacks %q", want)
 		}

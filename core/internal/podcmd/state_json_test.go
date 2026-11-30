@@ -52,7 +52,7 @@ func jsonFixture(t *testing.T) (root, code, stateFile string) {
 	stateFile = filepath.Join(root, ".devzone.modules")
 	writeJSONFile(t, filepath.Join(code, "devzone"), "")
 	writeJSONFile(t, filepath.Join(root, "manage", "scripts", "ci", "versions.sh"), "")
-	writeJSONFile(t, filepath.Join(root, "workspace", "repo", ".git", "keep"), "")
+	writeJSONFile(t, filepath.Join(root, "src", "repo", ".git", "keep"), "")
 	home := filepath.Join(root, "home")
 	cache := filepath.Join(home, ".cache", "devzone", "version-publiee")
 	writeJSONFile(t, cache, time.Now().Format("2006-01-02")+"\n3.2.2\n")

@@ -49,7 +49,7 @@ func TestUninstallYesDeletesRailsSecret(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("install: code = %d", code)
 	}
-	f.writeFile("workspace/.gitlab/rails-secret.yaml", "{\"kind\":\"Secret\"}\n")
+	f.writeFile(".devzone/secrets/gitlab/rails-secret.yaml", "{\"kind\":\"Secret\"}\n")
 	if code := f.run("uninstall", "--yes"); code != 0 {
 		t.Fatalf("uninstall --yes: code = %d", code)
 	}
@@ -69,14 +69,14 @@ func TestUninstallKeepsRailsSecretWithoutYes(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("install: code = %d", code)
 	}
-	f.writeFile("workspace/.gitlab/rails-secret.yaml", "{\"kind\":\"Secret\"}\n")
+	f.writeFile(".devzone/secrets/gitlab/rails-secret.yaml", "{\"kind\":\"Secret\"}\n")
 	if code := f.run("uninstall"); code != 0 {
 		t.Fatalf("uninstall: code = %d", code)
 	}
 	if _, err := os.Stat(f.secretsDir() + "/rails-secret.yaml"); err != nil {
 		t.Errorf("rails-secret.yaml missing")
 	}
-	if !strings.Contains(f.outStr(), "Rails secret kept in workspace/.gitlab/rails-secret.yaml") {
+	if !strings.Contains(f.outStr(), "Rails secret kept in .devzone/secrets/gitlab/rails-secret.yaml") {
 		t.Errorf("output = %q", f.outStr())
 	}
 }

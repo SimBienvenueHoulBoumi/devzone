@@ -25,11 +25,11 @@ func writeFixture(t *testing.T, root, name, content string) {
 func newFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	writeFixture(t, root, "workspace/.gitlab/root-password", "mdp-test-root")
-	writeFixture(t, root, "workspace/.gitlab/dev-password", "mdp-test-dev")
-	writeFixture(t, root, "workspace/.postgres/admin-password", "mdp-test-admin")
-	writeFixture(t, root, "workspace/.postgres/alpha.env", "DB_NAME=alpha\nDB_USER=alpha_user\nDB_PASSWORD=mdp-test-alpha\n")
-	writeFixture(t, root, "workspace/.postgres/zeta.env", "DB_NAME=zeta\nDB_USER=zeta_user\nDB_PASSWORD=mdp-test-zeta\n")
+	writeFixture(t, root, ".devzone/secrets/gitlab/root-password", "mdp-test-root")
+	writeFixture(t, root, ".devzone/secrets/gitlab/dev-password", "mdp-test-dev")
+	writeFixture(t, root, ".devzone/secrets/postgres/admin-password", "mdp-test-admin")
+	writeFixture(t, root, ".devzone/secrets/postgres/alpha.env", "DB_NAME=alpha\nDB_USER=alpha_user\nDB_PASSWORD=mdp-test-alpha\n")
+	writeFixture(t, root, ".devzone/secrets/postgres/zeta.env", "DB_NAME=zeta\nDB_USER=zeta_user\nDB_PASSWORD=mdp-test-zeta\n")
 	return root
 }
 
@@ -87,7 +87,7 @@ func TestRegenerateDropsRemovedAccount(t *testing.T) {
 	if err := Regenerate(root); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Remove(filepath.Join(root, "workspace/.gitlab/dev-password")); err != nil {
+	if err := os.Remove(filepath.Join(root, ".devzone/secrets/gitlab/dev-password")); err != nil {
 		t.Fatal(err)
 	}
 	if err := Regenerate(root); err != nil {
@@ -111,7 +111,7 @@ func TestRegenerateRemovesFileWithoutAccount(t *testing.T) {
 	if err := Regenerate(root); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.RemoveAll(filepath.Join(root, "workspace")); err != nil {
+	if err := os.RemoveAll(filepath.Join(root, "src")); err != nil {
 		t.Fatal(err)
 	}
 	if err := Regenerate(root); err != nil {
@@ -125,8 +125,8 @@ func TestRegenerateRemovesFileWithoutAccount(t *testing.T) {
 // TestRegenerateMysqlCatalogApps checks the MYSQL_* keys of a catalogue app.
 func TestRegenerateMysqlCatalogApps(t *testing.T) {
 	root := newFixture(t)
-	writeFixture(t, root, "workspace/.mysql/datayer.env", "MYSQL_HOST=127.0.0.1\nMYSQL_PORT=3306\nMYSQL_USER=datayer\nMYSQL_PASSWORD=mdp-datayer\n")
-	writeFixture(t, root, "workspace/.mysql/root.env", "MYSQL_HOST=127.0.0.1\nMYSQL_PORT=3306\nMYSQL_USER=root\nMYSQL_PASSWORD=mdproot\n")
+	writeFixture(t, root, ".devzone/secrets/mysql/datayer.env", "MYSQL_HOST=127.0.0.1\nMYSQL_PORT=3306\nMYSQL_USER=datayer\nMYSQL_PASSWORD=mdp-datayer\n")
+	writeFixture(t, root, ".devzone/secrets/mysql/root.env", "MYSQL_HOST=127.0.0.1\nMYSQL_PORT=3306\nMYSQL_USER=root\nMYSQL_PASSWORD=mdproot\n")
 	if err := Regenerate(root); err != nil {
 		t.Fatal(err)
 	}

@@ -51,7 +51,7 @@ func ticketPaths(env ticketEnv, repo, n string) (clone, wt string, err error) {
 			return "", "", ticketRefusal(fmt.Sprintf("repo %s only in the Kubernetes workspace pod", repo))
 		}
 		clone = env.tools
-		wt = filepath.Join(env.tools, "workspace", "wt", prefix+"-"+n)
+		wt = filepath.Join(env.tools, "src", "wt", prefix+"-"+n)
 	}
 	if _, statErr := os.Stat(filepath.Join(clone, ".git")); statErr != nil {
 		return "", "", ticketRefusal(fmt.Sprintf("no clone in %s (from the workstation: devzone workspace clone <url>)", clone))

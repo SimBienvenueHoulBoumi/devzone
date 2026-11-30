@@ -78,7 +78,7 @@ func TestUninstallSkipsKubernetesWithoutServicesCluster(t *testing.T) {
 	if !strings.Contains(out.String(), "no devzone services cluster identified") {
 		t.Fatalf("plan does not say the Kubernetes part was skipped:\n%s", out.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, "workspace")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
 		t.Fatalf("workspace: %v", err)
 	}
 }

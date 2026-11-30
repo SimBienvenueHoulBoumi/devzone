@@ -140,7 +140,7 @@ func (e *env) appState(app string) string {
 }
 
 // relayDir is the workspace folder holding the pid and log of an app relay.
-func (e *env) relayDir(app string) string { return filepath.Join(e.root, "workspace", "."+app) }
+func (e *env) relayDir(app string) string { return filepath.Join(e.root, ".devzone", "secrets", app) }
 
 // relayStopped reports whether the relay of an installed application is down.
 func (e *env) relayStopped(app string) bool {

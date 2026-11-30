@@ -55,7 +55,7 @@ func printGitlabSecretLine(ctx *cli.Context, d jsonDeps) {
 	if d.st.Get("gitlab") != "on" {
 		return
 	}
-	secret := filepath.Join(d.root, "workspace", ".gitlab", "rails-secret.yaml")
+	secret := filepath.Join(d.root, ".devzone", "secrets", "gitlab", "rails-secret.yaml")
 	if _, err := os.Stat(secret); err != nil {
 		fmt.Fprintln(ctx.Out, "  ⚠ gitlab          GitLab reinstalled: if the browser shows 422, delete the site data of gitlab.localhost")
 	}

@@ -99,7 +99,7 @@ func TestConnectGlabModuleNeedsToken(t *testing.T) {
 // never printed, and the connection check.
 func TestConnectGlabModuleLogsIn(t *testing.T) {
 	f := newPlatformFixture(t)
-	tokenDir := filepath.Join(f.root, "workspace", ".gitlab")
+	tokenDir := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(tokenDir, 0o755); err != nil {
 		t.Fatal(err)
 	}

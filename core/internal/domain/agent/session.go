@@ -11,10 +11,10 @@ import (
 	"time"
 )
 
-// JournalOf returns journal path of a folder in workspace/.agents/ (#328):
-// $RACINE/workspace/.agents/<basename>.log, outside the repo.
+// JournalOf returns journal path of a folder in src/.agents/ (#328):
+// $RACINE/src/.agents/<basename>.log, outside the repo.
 func JournalOf(racine, folder string) string {
-	return filepath.Join(racine, "workspace", ".agents", filepath.Base(folder)+".log")
+	return filepath.Join(racine, "src", ".agents", filepath.Base(folder)+".log")
 }
 
 // MTime returns last write time (epoch seconds).

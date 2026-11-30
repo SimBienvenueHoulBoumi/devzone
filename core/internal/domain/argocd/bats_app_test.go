@@ -40,7 +40,7 @@ func TestBatsArgocdAppAddGitLab(t *testing.T) {
 	f.markInstalled(t)
 	allowKubectl(f)
 	t.Setenv("DEVZONE_INSTANCE", "")
-	gitlab := filepath.Join(f.root, "workspace", ".gitlab")
+	gitlab := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(gitlab, 0o700); err != nil {
 		t.Fatal(err)
 	}

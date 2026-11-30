@@ -54,7 +54,7 @@ func TestTicketStartToolsContainer(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("ticket 7 status = %d, want 0", code)
 	}
-	wt := filepath.Join(f.tools, "workspace", "wt", "dz-7")
+	wt := filepath.Join(f.tools, "src", "wt", "dz-7")
 	if fi, err := os.Stat(wt); err != nil || !fi.IsDir() {
 		t.Errorf("worktree %s is missing: %v", wt, err)
 	}

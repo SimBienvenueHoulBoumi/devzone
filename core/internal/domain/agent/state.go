@@ -96,7 +96,7 @@ func isAgentSubcommand(arg string) bool {
 func AgentState(racine, stateDir string, now time.Time, psArgs string, rightsAlerts string) string {
 	var b strings.Builder
 	b.WriteString("devzone agent: state\n")
-	journals := globDir(filepath.Join(racine, "workspace", ".agents"), "*.log")
+	journals := globDir(filepath.Join(racine, "src", ".agents"), "*.log")
 	sort.Strings(journals)
 	seen := false
 	for _, f := range journals {

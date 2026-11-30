@@ -14,7 +14,7 @@ func AgentStateJSON(ctx context.Context, r Runner, racine, stateDir, psArgs stri
 	_ = ctx
 	_ = r
 	sessions := JArr()
-	journals := globDir(filepath.Join(racine, "workspace", ".agents"), "*.log")
+	journals := globDir(filepath.Join(racine, "src", ".agents"), "*.log")
 	for _, f := range journals {
 		journal := filepath.Base(f)
 		model, start := SessionModelStart(f)

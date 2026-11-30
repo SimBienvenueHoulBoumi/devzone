@@ -23,9 +23,10 @@
 set -euo pipefail
 
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$ICI/../../.." && pwd)"
-OUT="$ROOT/bin"
-IMAGE_FILE="$ROOT/.devcontainer/Dockerfile"
+CORE_ROOT="$(cd "$ICI/../../.." && pwd)"
+REPO_ROOT="$(cd "$CORE_ROOT/.." && pwd)"
+OUT="$CORE_ROOT/bin"
+IMAGE_FILE="$REPO_ROOT/.devcontainer/Dockerfile"
 TARGETS="linux-amd64 linux-arm64 darwin-amd64 darwin-arm64 windows-amd64 windows-arm64"
 
 die() {
@@ -58,6 +59,14 @@ sha256_of() {
 }
 
 # Selects the Go toolchain of the image through GOTOOLCHAIN
+# Copies package root files into core/ so npm pack (run from core/) includes them.
+copy_root_files() {
+    for f in .devcontainer Makefile .gitattributes README.md LICENSE; do
+        rm -rf "$CORE_ROOT/$f"
+        cp -a "$REPO_ROOT/$f" "$CORE_ROOT/$f"
+    done
+}
+
 select_toolchain() {
     local want local_version major minor
     [ -f "$IMAGE_FILE" ] || die "$IMAGE_FILE not found (the Go version is read there)"
@@ -90,7 +99,7 @@ build_all() {
         name="devzone-$target"
         [ "$goos" != windows ] || name="$name.exe"
         echo "build-binaries: $name" >&2
-        (cd "$ROOT" && CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
+        (cd "$CORE_ROOT" && CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
             go build -trimpath -ldflags "-s -w" -o "$OUT/$name" ./cmd/devzone) \
             || die "build of $name failed"
     done
@@ -111,6 +120,7 @@ write_sums() {
 }
 
 select_toolchain
+copy_root_files
 build_all
 write_sums
 echo "build-binaries: 6 binaries and SHA256SUMS in $OUT" >&2

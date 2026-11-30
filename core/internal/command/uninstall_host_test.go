@@ -74,7 +74,7 @@ func TestHostRemovesFolderResourcesInOrder(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); !os.IsNotExist(err) {
 		t.Fatalf("state file kept after a full removal: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(root, "workspace")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
 		t.Fatalf("workspace removed: %v", err)
 	}
 }

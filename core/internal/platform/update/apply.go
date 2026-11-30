@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/platform/manifest"
@@ -60,11 +61,11 @@ func backup(o Options, p plan) error {
 // finds the files still to do.
 func apply(o Options, p plan, pkgFiles []string, pkgVersion string) error {
 	if err := manifest.CompleteGitignore(o.Folder); err != nil {
-		return err
+		return fmt.Errorf("gitignore: %w", err)
 	}
 	for _, rel := range pkgFiles {
 		if err := copyFromPackage(o, rel); err != nil {
-			return err
+			return fmt.Errorf("copyFromPackage %s: %w", rel, err)
 		}
 	}
 	for _, rel := range p.toRemove {
@@ -76,16 +77,20 @@ func apply(o Options, p plan, pkgFiles []string, pkgVersion string) error {
 			refuse(o, rel)
 			continue
 		}
-		// os.Remove deletes a link itself, never the file it points to
 		if err := os.Remove(src); err != nil {
-			return err
+			return fmt.Errorf("remove %s: %w", src, err)
 		}
 	}
 	for _, tree := range p.oldTrees {
 		pruneEmptyDirs(filepath.Join(o.Folder, tree))
 	}
+	for _, rel := range pkgFiles {
+		if _, err := os.Stat(filepath.Join(o.Folder, filepath.FromSlash(rel))); err != nil {
+			return fmt.Errorf("missing before manifest %s: %w", rel, err)
+		}
+	}
 	if err := manifest.Write(o.Folder, pkgVersion, pkgFiles); err != nil {
-		return err
+		return fmt.Errorf("manifest: %w", err)
 	}
 	return nil
 }
@@ -112,9 +117,25 @@ func copyFromPackage(o Options, rel string) error {
 	src := filepath.Join(o.Package, filepath.FromSlash(rel))
 	info, err := os.Stat(src)
 	if err != nil {
-		return err
+		// core/ layout packages may store files under core/ while rel is install-relative
+		alt := filepath.Join(o.Package, filepath.FromSlash(strings.TrimPrefix(rel, "core/")))
+		info, err = os.Stat(alt)
+		if err != nil {
+			alt = filepath.Join(filepath.Dir(o.Package), filepath.FromSlash(rel))
+			info, err = os.Stat(alt)
+			if err != nil {
+				return err
+			}
+		}
+		src = alt
 	}
-	return copyFile(src, dst, info.Mode().Perm())
+	if err := copyFile(src, dst, info.Mode().Perm()); err != nil {
+		return fmt.Errorf("copy %s -> %s: %w", src, dst, err)
+	}
+	if _, err := os.Stat(dst); err != nil {
+		return fmt.Errorf("postcopy missing %s: %w", dst, err)
+	}
+	return nil
 }
 
 // pruneEmptyDirs removes the folders under dir that are empty, deepest first, and

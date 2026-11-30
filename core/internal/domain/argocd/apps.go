@@ -109,7 +109,7 @@ func (m *module) appsTokenOf(tokenFile, repo string) string {
 	if !appsIsDevzoneGitLab(repo) {
 		return ""
 	}
-	data, err := os.ReadFile(filepath.Join(m.root, "workspace", ".gitlab", "root-token"))
+	data, err := os.ReadFile(filepath.Join(m.root, ".devzone", "secrets", "gitlab-token"))
 	if err == nil {
 		return strings.TrimSpace(string(data))
 	}
@@ -174,7 +174,7 @@ func (m *module) appsAdd(args []string) int {
 		return 2
 	}
 	if appsIsDevzoneGitLab(repo) && token == "" && m.appsTokenOf("", repo) == "" {
-		fmt.Fprintf(m.errOut, "✖ %s add: token of the devzone GitLab not found (workspace/.gitlab/root-token): --token T\n", cmd)
+		fmt.Fprintf(m.errOut, "✖ %s add: token of the devzone GitLab not found (.devzone/secrets/gitlab-token): --token T\n", cmd)
 		return 2
 	}
 	if path == "" {
@@ -191,10 +191,10 @@ func (m *module) appsAdd(args []string) int {
 		pairs = append(pairs, "username="+username)
 	}
 	if token != "" {
-		tokenFile := "workspace/.argocd/tokens/" + name
-		dir := filepath.Join(m.root, "workspace", ".argocd", "tokens")
+		tokenFile := ".devzone/secrets/argocd-tokens/" + name
+		dir := filepath.Join(m.root, ".devzone", "secrets", "argocd-tokens")
 		_ = os.MkdirAll(dir, 0o700)
-		_ = os.Chmod(filepath.Join(m.root, "workspace", ".argocd"), 0o700)
+		_ = os.Chmod(filepath.Join(m.root, ".devzone", "secrets"), 0o700)
 		_ = os.Chmod(dir, 0o700)
 		if err := writeFile0600(filepath.Join(m.root, tokenFile), []byte(token)); err != nil {
 			fmt.Fprintln(m.errOut, err)

@@ -1,7 +1,7 @@
 // Package manifest reads and writes the .devzone.version manifest of a devzone
 // folder: the version of the package the folder was made from, then the SHA-256
 // of each file copied from the package. It is the Go port of
-// manage/scripts/devzone-manifest.sh (#884, script removed). The update compares the files of a
+// core/manage/scripts/devzone-manifest.sh (#884, script removed). The update compares the files of a
 // folder with this manifest before it replaces any of them, so the list of
 // package files lives here once for both.
 package manifest
@@ -24,10 +24,11 @@ const FileName = ".devzone.version"
 // The value is the one the shell scripts printed, so the output does not change.
 const UnknownVersion = "inconnue"
 
-// packageItems are the entries of the package copied into a devzone, relative to
-// the package root. A folder is copied with all its files; manage/scripts is
-// always added on top (see PackageFiles).
-var packageItems = []string{".devcontainer", "Makefile", ".gitattributes", "README.md", "LICENSE"}
+// packageRootItems are entries copied at the installation root.
+var packageRootItems = []string{".devcontainer", "Makefile", ".gitattributes", "README.md", "LICENSE"}
+
+// packageCoreItems are entries copied under core/ in the installation.
+var packageCoreItems = []string{"charts", "manage", "package.json"}
 
 // Checksum returns the SHA-256 of the file at path, in lowercase hexadecimal.
 // The content is read through a symbolic link: the manifest records what the
@@ -42,14 +43,22 @@ func Checksum(path string) (string, error) {
 }
 
 // PackageFiles lists the files that a devzone copies from the package at root,
-// relative to root with slashes, sorted bytewise. The manifest and the update both
-// use this one list, so they can never disagree about which files belong to a
-// devzone.
+// relative to the installation root with slashes, sorted bytewise. The manifest
+// and the update both use this one list, so they can never disagree about which
+// files belong to a devzone.
 func PackageFiles(root string) ([]string, error) {
-	items := append(append([]string{}, packageItems...), "manage/scripts")
 	var out []string
-	for _, item := range items {
-		files, err := regularFiles(root, item)
+	for _, item := range packageRootItems {
+		files, err := regularFiles(packageItemRoot(root, item), item)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, files...)
+	}
+	for _, item := range packageCoreItems {
+		srcRoot, relPrefix := packageCoreItem(root, item)
+		base := filepath.Join(srcRoot, filepath.FromSlash(item))
+		files, err := regularFilesBase(base, relPrefix)
 		if err != nil {
 			return nil, err
 		}
@@ -59,19 +68,47 @@ func PackageFiles(root string) ([]string, error) {
 	return out, nil
 }
 
+// packageItemRoot returns the directory containing a root package item.
+func packageItemRoot(root, item string) string {
+	if _, err := os.Stat(filepath.Join(root, item)); err == nil {
+		return root
+	}
+	parent := filepath.Dir(root)
+	if _, err := os.Stat(filepath.Join(parent, item)); err == nil {
+		return parent
+	}
+	return root
+}
+
+// packageCoreItem returns the source root and install-relative prefix for a core item.
+func packageCoreItem(root, item string) (string, string) {
+	corePath := filepath.Join(root, "core", item)
+	if _, err := os.Stat(corePath); err == nil {
+		return filepath.Join(root, "core"), filepath.Join("core", item)
+	}
+	if _, err := os.Stat(filepath.Join(root, item)); err == nil {
+		return root, filepath.Join("core", item)
+	}
+	return filepath.Join(root, "core"), filepath.Join("core", item)
+}
+
 // regularFiles lists the regular files under root/item. A folder is walked
 // without following its links (find -type f did the same); a file is listed as
 // itself, and a missing item gives nothing: a partial package is checked by the
 // update, not refused here.
 func regularFiles(root, item string) ([]string, error) {
-	base := filepath.Join(root, filepath.FromSlash(item))
+	return regularFilesBase(filepath.Join(root, filepath.FromSlash(item)), item)
+}
+
+// regularFilesBase lists regular files under base and returns paths prefixed by rel.
+func regularFilesBase(base, rel string) ([]string, error) {
 	info, err := os.Stat(base)
 	if err != nil {
 		return nil, nil
 	}
 	if !info.IsDir() {
 		if info.Mode().IsRegular() {
-			return []string{item}, nil
+			return []string{filepath.ToSlash(rel)}, nil
 		}
 		return nil, nil
 	}
@@ -81,11 +118,11 @@ func regularFiles(root, item string) ([]string, error) {
 			return walkErr
 		}
 		if d.Type().IsRegular() {
-			rel, relErr := filepath.Rel(root, path)
+			r, relErr := filepath.Rel(base, path)
 			if relErr != nil {
 				return relErr
 			}
-			out = append(out, filepath.ToSlash(rel))
+			out = append(out, filepath.ToSlash(filepath.Join(rel, r)))
 		}
 		return nil
 	})

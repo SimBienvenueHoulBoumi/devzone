@@ -44,7 +44,7 @@ func (r *run) uninstall(args []string) int {
 			_ = os.RemoveAll(r.secretsDir() + "/" + entry.Name())
 		}
 		if _, err := os.Stat(r.railsFile()); err == nil {
-			fmt.Fprintln(r.out(), "Rails secret kept in workspace/.gitlab/rails-secret.yaml (browser sessions valid at reinstallation)")
+			fmt.Fprintln(r.out(), "Rails secret kept in .devzone/secrets/gitlab/rails-secret.yaml (browser sessions valid at reinstallation)")
 		}
 	}
 	r.hostRemove()

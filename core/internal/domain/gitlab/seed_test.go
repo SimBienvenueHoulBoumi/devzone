@@ -44,7 +44,7 @@ func TestSeedRunnerTokenKept200(t *testing.T) {
 	if code := f.run("seed"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "" {
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "" {
 		t.Errorf("runner-token = %q, want no local copy", got)
 	}
 	if got := countRunnerSecretWrites(f); got != 0 {
@@ -81,7 +81,7 @@ func TestSeedRunnerTokenRefused403(t *testing.T) {
 	if code := f.run("seed"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "token-runner-secret" {
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "token-runner-secret" {
 		t.Errorf("runner-token = %q", got)
 	}
 	if !strings.Contains(f.outStr(), "refused: recreated") {
@@ -97,7 +97,7 @@ func TestSeedRunnerTokenCheckImpossible(t *testing.T) {
 
 	f.programSeedBase()
 	f.r.On("kubectl", nil, exec.Result{})
-	f.writeFile("workspace/.gitlab/runner-token", "token-runner-secret")
+	f.writeFile(".devzone/secrets/gitlab/runner-token", "token-runner-secret")
 	dead := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	dead.Close()
 	testBaseURL = dead.URL

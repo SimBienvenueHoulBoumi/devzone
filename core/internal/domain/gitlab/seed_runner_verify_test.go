@@ -87,7 +87,7 @@ func TestSeedRunnerTokenVerifyUsesPost(t *testing.T) {
 			if tc.wantErr != "" && !strings.Contains(f.errStr(), tc.wantErr) {
 				t.Errorf("stderr = %q, want %q", f.errStr(), tc.wantErr)
 			}
-			if got := f.readFile("workspace/.gitlab/runner-token"); got != tc.wantFile {
+			if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != tc.wantFile {
 				t.Errorf("runner-token = %q, want %q", got, tc.wantFile)
 			}
 		})
@@ -143,7 +143,7 @@ func TestSeedRunnerClusterTokenKeptWithoutLocalFile(t *testing.T) {
 	if got := countRunnerSecretWrites(f); got != 0 {
 		t.Errorf("Secret writes = %d, want 0: %v", got, f.calls())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "" {
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "" {
 		t.Errorf("local runner-token written = %q, want empty", got)
 	}
 	assertRunnerTokenHidden(t, f, "token-runner-secret")

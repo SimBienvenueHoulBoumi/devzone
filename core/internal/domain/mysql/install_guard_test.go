@@ -106,7 +106,7 @@ func TestInstallExistingSecret(t *testing.T) {
 	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
 		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
 	}
-	data, err := os.ReadFile(filepath.Join(f.root, "workspace", ".mysql", "admin-password"))
+	data, err := os.ReadFile(filepath.Join(f.root, ".devzone", "secrets", "mysql", "admin-password"))
 	if err != nil || string(data) != "mdproot" {
 		t.Fatalf("admin-password = %q, err %v", data, err)
 	}

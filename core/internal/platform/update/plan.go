@@ -65,6 +65,7 @@ func buildPlan(o Options, pkgFiles, oldFiles []string) plan {
 		}
 	}
 	p.addOldTrees(o)
+	p.addRootManageMigration(o)
 	p.toSave = uniqueSorted(p.toSave)
 	p.modified = uniqueSorted(p.modified)
 	return p
@@ -169,4 +170,36 @@ func sortedCopy(list []string) []string {
 func isDir(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.IsDir()
+}
+
+func (p *plan) addRootManageMigration(o Options) {
+	if !isDir(filepath.Join(o.Folder, "manage")) {
+		return
+	}
+	// Only migrate when package ships core/manage.
+	hasCoreManage := false
+	for _, rel := range regularFilesUnder(o.Folder, "manage") {
+		_ = rel
+	}
+	if _, err := os.Stat(filepath.Join(o.Package, "core", "manage")); err == nil {
+		hasCoreManage = true
+	} else if _, err := os.Stat(filepath.Join(o.Package, "manage")); err == nil {
+		hasCoreManage = true
+	}
+	if !hasCoreManage {
+		return
+	}
+	for _, rel := range regularFilesUnder(o.Folder, "manage") {
+		if !manifest.PathAllowed(rel) || manifest.IsProtected(rel) {
+			continue
+		}
+		// only migrate files that are part of old managed layout
+		if !manifest.KnownOldFile(o.Package, rel) {
+			continue
+		}
+		p.toRemove = append(p.toRemove, rel)
+		p.toSave = append(p.toSave, rel)
+		p.modified = append(p.modified, rel)
+	}
+	p.oldTrees = append(p.oldTrees, "manage")
 }

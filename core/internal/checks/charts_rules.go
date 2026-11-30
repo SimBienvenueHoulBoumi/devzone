@@ -169,9 +169,9 @@ func chartsCheckValues(dir, name string, report *ChartsReport) {
 	}
 }
 
-// chartsCheckReferences checks that each charts/devzone-<x> named by the code is a folder.
+// chartsCheckReferences checks that each chart folder named by the code exists.
 func chartsCheckReferences(codeDirs []string, chartsDir string, report *ChartsReport) {
-	re := regexp.MustCompile(`charts/devzone-[a-z0-9-]+`)
+	re := regexp.MustCompile(`(?:core/)?charts/devzone-[a-z0-9-]+`)
 	for _, dir := range codeDirs {
 		info, err := os.Stat(dir)
 		if err != nil || !info.IsDir() {
@@ -186,7 +186,8 @@ func chartsCheckReferences(codeDirs []string, chartsDir string, report *ChartsRe
 				return nil
 			}
 			for _, match := range re.FindAllString(string(data), -1) {
-				name := strings.TrimPrefix(match, "charts/")
+				name := strings.TrimPrefix(match, "core/charts/")
+				name = strings.TrimPrefix(name, "charts/")
 				if _, err := os.Stat(filepath.Join(chartsDir, name)); err != nil {
 					report.addFault(fmt.Sprintf("✖ charts/%s : named in %s but the folder is absent", name, path))
 				}

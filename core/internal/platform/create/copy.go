@@ -7,15 +7,31 @@ import (
 	"path/filepath"
 )
 
-// copyPackage copies the package items and manage/scripts of pkg into target,
+// copyPackage copies the package items and core/manage/scripts of pkg into target,
 // recursively, as `cp -R` does; a missing source item is an error.
 func copyPackage(pkg, target string) error {
 	for _, base := range PackageItems {
-		if err := copyTree(filepath.Join(pkg, base), filepath.Join(target, base)); err != nil {
+		src := filepath.Join(pkg, base)
+		if _, err := os.Stat(src); err != nil {
+			src = filepath.Join(filepath.Dir(pkg), base)
+		}
+		if err := copyTree(src, filepath.Join(target, base)); err != nil {
 			return err
 		}
 	}
-	return copyTree(filepath.Join(pkg, "manage", "scripts"), filepath.Join(target, "manage", "scripts"))
+	if err := os.MkdirAll(filepath.Join(target, "core"), 0o755); err != nil {
+		return err
+	}
+	for _, base := range []string{"charts", "manage", "package.json"} {
+		src := filepath.Join(pkg, "core", base)
+		if _, err := os.Stat(src); err != nil {
+			src = filepath.Join(pkg, base)
+		}
+		if err := copyTree(src, filepath.Join(target, "core", base)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // copyTree copies a file or a directory recursively, preserving permissions

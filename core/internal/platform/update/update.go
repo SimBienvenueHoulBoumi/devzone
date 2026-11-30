@@ -48,17 +48,19 @@ type Options struct {
 // or manifest.UnknownVersion when it cannot be read. Why: the update writes this
 // version in the manifest, and the "up to date" check compares it with the folder.
 func PackageVersion(root string) string {
-	data, err := os.ReadFile(filepath.Join(root, "package.json"))
-	if err != nil {
-		return manifest.UnknownVersion
+	for _, name := range []string{"package.json", filepath.Join("core", "package.json")} {
+		data, err := os.ReadFile(filepath.Join(root, name))
+		if err != nil {
+			continue
+		}
+		var pkg struct {
+			Version string `json:"version"`
+		}
+		if err := json.Unmarshal(data, &pkg); err == nil && pkg.Version != "" {
+			return pkg.Version
+		}
 	}
-	var pkg struct {
-		Version string `json:"version"`
-	}
-	if err := json.Unmarshal(data, &pkg); err != nil || pkg.Version == "" {
-		return manifest.UnknownVersion
-	}
-	return pkg.Version
+	return manifest.UnknownVersion
 }
 
 // Run updates the devzone folder and returns the exit status of the command.
@@ -67,7 +69,11 @@ func PackageVersion(root string) string {
 func Run(o Options) int {
 	pkgFiles, err := manifest.PackageFiles(o.Package)
 	if err != nil {
-		fmt.Fprintf(o.Err, "devzone: %v\n", err)
+		fmt.Fprintf(o.Err, "devzone: %#v\n", err)
+		return 1
+	}
+	if err := migrateWorkspaceLayout(o.Folder); err != nil {
+		fmt.Fprintf(o.Err, "devzone: %#v\n", err)
 		return 1
 	}
 	installed := manifest.FolderVersion(o.Folder)
@@ -90,7 +96,7 @@ func Run(o Options) int {
 		return 1
 	}
 	if err := apply(o, p, pkgFiles, pkgVersion); err != nil {
-		fmt.Fprintf(o.Err, "devzone: %v\n", err)
+		fmt.Fprintf(o.Err, "devzone: %+v\n", err)
 		return 1
 	}
 	fmt.Fprintf(o.Out, "✔ devzone %s: updated.\n", pkgVersion)

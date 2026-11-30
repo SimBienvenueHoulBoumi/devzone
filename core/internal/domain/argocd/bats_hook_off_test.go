@@ -93,7 +93,7 @@ func TestBatsServicesSecretPostgres(t *testing.T) {
 	if f.out.String() != "" || f.err.String() != "" {
 		t.Fatalf("secret printed: %q %q", f.out.String(), f.err.String())
 	}
-	file := filepath.Join(f.root, "workspace", ".postgres", "admin-password")
+	file := filepath.Join(f.root, ".devzone", "secrets", "postgres", "admin-password")
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

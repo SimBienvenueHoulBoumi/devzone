@@ -18,7 +18,7 @@ func PathAllowed(rel string) bool {
 	if strings.Contains(padded, "/../") || strings.Contains(padded, "/./") {
 		return false
 	}
-	for _, prefix := range []string{".devcontainer/", "manage/", "core/", "scripts/"} {
+	for _, prefix := range []string{".devcontainer/", "core/", "manage/", "scripts/"} {
 		if strings.HasPrefix(rel, prefix) {
 			return true
 		}
@@ -62,11 +62,11 @@ func realPath(p string) (string, error) {
 // nothing else.
 func IsProtected(rel string) bool {
 	switch rel {
-	case "workspace", ".devzone.version", ".devzone.modules", ".devzone.packages",
+	case "src", ".devzone.version", ".devzone.modules", ".devzone.packages",
 		".password", ".app", ".devzone.log", ".git":
 		return true
 	}
-	for _, prefix := range []string{"workspace/", ".devzone.modules-", ".git/"} {
+	for _, prefix := range []string{"src/", ".devzone.modules-", ".git/"} {
 		if strings.HasPrefix(rel, prefix) {
 			return true
 		}
@@ -81,6 +81,9 @@ func IsProtected(rel string) bool {
 func OldTree(folder, tree string) bool {
 	switch tree {
 	case "core":
+		if isFile(folder, "core/go.mod") || isFile(folder, "core/package.json") || isDirPath(folder, "core/manage") {
+			return false
+		}
 		return isFile(folder, "core/devzone") || isFile(folder, "core/scripts/uninstall.sh")
 	case "scripts":
 		return isFile(folder, "scripts/uninstall.sh") && isFile(folder, "scripts/launch.sh")
@@ -93,18 +96,23 @@ func OldTree(folder, tree string) bool {
 // scripts/, core/devzone, and all of core/test/ and core/docs/. Why: any other
 // file in an old tree belongs to the user and is kept. root is the package.
 func KnownOldFile(root, rel string) bool {
-	var name string
 	switch {
 	case rel == "core/devzone", strings.HasPrefix(rel, "core/test/"), strings.HasPrefix(rel, "core/docs/"):
 		return true
 	case strings.HasPrefix(rel, "core/scripts/"):
-		name = strings.TrimPrefix(rel, "core/scripts/")
-	case strings.HasPrefix(rel, "scripts/"):
-		name = strings.TrimPrefix(rel, "scripts/")
+		name := strings.TrimPrefix(rel, "core/scripts/")
+		return isFile(root, "core/manage/scripts/"+name) || isFile(root, "manage/scripts/"+name) || isFile(root, "scripts/"+name)
+	case strings.HasPrefix(rel, "core/"):
+		return isFile(root, rel) || isFile(root, "core/"+rel)
+	case strings.HasPrefix(rel, "manage/"), strings.HasPrefix(rel, "scripts/"):
+		name := rel
+		if strings.HasPrefix(rel, "scripts/") {
+			name = "manage/" + rel
+		}
+		return isFile(root, "core/"+name) || isFile(root, name) || isFile(root, "core/manage/scripts/"+strings.TrimPrefix(rel, "scripts/"))
 	default:
 		return false
 	}
-	return isFile(root, "manage/scripts/"+name)
 }
 
 // isFile reports whether folder/rel is a regular file, following links as the
@@ -112,4 +120,9 @@ func KnownOldFile(root, rel string) bool {
 func isFile(folder, rel string) bool {
 	info, err := os.Stat(filepath.Join(folder, filepath.FromSlash(rel)))
 	return err == nil && info.Mode().IsRegular()
+}
+
+func isDirPath(folder, rel string) bool {
+	info, err := os.Stat(filepath.Join(folder, filepath.FromSlash(rel)))
+	return err == nil && info.IsDir()
 }

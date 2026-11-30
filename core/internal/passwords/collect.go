@@ -75,7 +75,7 @@ func firstNonEmpty(values ...string) string {
 // collect reads every module and catalogue folder and returns the unsorted
 // credentials entries in the same order as the former shell library.
 func collect(root string) []string {
-	workspace := filepath.Join(root, "workspace")
+	workspace := filepath.Join(root, "src")
 	gl := filepath.Join(workspace, ".gitlab")
 	pg := filepath.Join(workspace, ".postgres")
 	ar := filepath.Join(workspace, ".argocd")

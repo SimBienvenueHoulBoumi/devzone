@@ -20,7 +20,7 @@ const helpTemplate = `devzone {version}: development workspace in a Kubernetes c
                            in a devzone folder: removes what this devzone instance created on
                            the host (containers, images, volumes, kind clusters, metrics-server)
                            and in the cluster (namespaces, Argo CD Applications, temporary
-                           accounts); workspace/ is kept; asks for confirmation
+                           accounts); src/ is kept; asks for confirmation
   devzone ai [check|rapport|guard]         host models, update report or tool-call guard
   devzone workspace start|stop|status|shell|update|deploy
   devzone workspace vscode|copy-to|copy-from|clone

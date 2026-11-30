@@ -53,7 +53,7 @@ func TestSeedRunnerTokenAndSecretNeverLeak(t *testing.T) {
 			if code := r.seedRunnerSecret(); code != 0 {
 				t.Fatalf("seedRunnerSecret: code = %d, stderr = %q", code, f.errStr())
 			}
-			if got := f.readFile("workspace/.gitlab/runner-token"); got != tc.wantFile {
+			if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != tc.wantFile {
 				t.Errorf("runner-token = %q, want %q", got, tc.wantFile)
 			}
 			if len(f.r.Calls()) == 0 {

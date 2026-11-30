@@ -39,13 +39,13 @@ func TestApplyInstalls(t *testing.T) {
 	calls := f.r.Calls()
 	assertCall(t, calls, f.script, "passwords", "regenerate")
 	assertCall(t, calls, "kubectl", append([]string{"--context", "devzone", "-n", "devzone-mysql"},
-		"create", "secret", "generic", "mysql-admin", "--from-file=password="+filepath.Join(f.root, "workspace", ".mysql", "admin-password"))...)
+		"create", "secret", "generic", "mysql-admin", "--from-file=password="+filepath.Join(f.root, ".devzone", "secrets", "mysql", "admin-password"))...)
 	assertCall(t, calls, "helm", append([]string{"template", "mysql", f.chart, "-n", "devzone-mysql"},
 		joinedFlags("image=mysql:8.4", "port=3306", "memory=1Gi", "size=5Gi", "claim=donnees")...)...)
 	if len(f.launches) != 1 || f.launches[0].target != "svc/mysql" || len(f.launches[0].ports) != 1 || f.launches[0].ports[0] != "3306:3306" {
 		t.Fatalf("relay launches = %+v", f.launches)
 	}
-	password := filepath.Join(f.root, "workspace", ".mysql", "admin-password")
+	password := filepath.Join(f.root, ".devzone", "secrets", "mysql", "admin-password")
 	info, err := os.Stat(password)
 	if err != nil {
 		t.Fatal(err)

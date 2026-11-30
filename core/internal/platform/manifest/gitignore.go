@@ -11,8 +11,8 @@ import (
 // GitignoreLines are the lines always present in the .gitignore of a devzone.
 var GitignoreLines = []string{
 	"# Each workspace project has its own git repository",
-	"workspace/*",
-	"!workspace/.gitkeep",
+	"src/*",
+	"!src/.gitkeep",
 	".DS_Store",
 	".devzone.log",
 	".devzone.state",

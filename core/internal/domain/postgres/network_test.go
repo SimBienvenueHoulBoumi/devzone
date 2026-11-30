@@ -33,7 +33,7 @@ func TestRelayStartStop(t *testing.T) {
 		f.launches[0].target != want.target || strings.Join(f.launches[0].ports, ",") != "5432:5432" {
 		t.Fatalf("relay = %+v, want %+v", f.launches[0], want)
 	}
-	pidPath := filepath.Join(f.root, "workspace", ".postgres", "relais.pid")
+	pidPath := filepath.Join(f.root, ".devzone", "secrets", "postgres", "relais.pid")
 	if _, err := os.Stat(pidPath); err != nil {
 		t.Fatalf("PID file: %v", err)
 	}

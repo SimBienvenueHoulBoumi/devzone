@@ -169,7 +169,7 @@ func newModule(ctx context.Context, opts Options, out, errOut io.Writer) (*modul
 	return &module{
 		ctx: ctx, runner: runner, launcher: opts.Launcher, out: out, errOut: errOut,
 		root: root, codeRoot: codeRoot, state: statePath, host: host, config: config,
-		secrets: filepath.Join(root, "workspace", ".argocd"),
+		secrets: filepath.Join(root, ".devzone", "secrets", "argocd"),
 		ns:      defaultNS, version: version, port: port, wait: wait,
 	}, nil
 }

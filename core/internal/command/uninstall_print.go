@@ -45,7 +45,7 @@ func printUninstallPlan(out io.Writer, root, instance string, kube uninstallPlan
 		fmt.Fprintln(out, "Kept (KEEP=logins):")
 		printList(out, host.kept)
 	}
-	fmt.Fprintf(out, "Kept:\n  workspace/: %s\n", kube.workspaceKept)
+	fmt.Fprintf(out, "Kept:\n  src/: %s\n", kube.workspaceKept)
 	for _, o := range kube.keptObjects {
 		fmt.Fprintf(out, "  %s: not attributable to this instance\n", o)
 	}

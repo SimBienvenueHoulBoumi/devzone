@@ -16,7 +16,7 @@ const stateFileName = ".devzone.state"
 // (.devzone.version) and the backups (.devzone.backup/) are kept.
 var devzoneStateFiles = []string{".devzone.log", stateFileName, ".devzone.modules"}
 
-// listDevzoneFiles returns the state files of the folder that exist. workspace/
+// listDevzoneFiles returns the state files of the folder that exist. src/
 // is never in the list.
 func listDevzoneFiles(root string) []string {
 	var out []string

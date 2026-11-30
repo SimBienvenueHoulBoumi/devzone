@@ -67,7 +67,7 @@ func TestStatusGitlabSecret(t *testing.T) {
 	writeJSONFile(t, stateFile, "gitlab=on\n")
 	r.program(nil, 0, "", filepath.Join(root, ".devcontainer", "devzone"), "gitlab", "status")
 	contains(t, runStatusText(t, r), "  ⚠ gitlab          GitLab reinstalled")
-	writeJSONFile(t, filepath.Join(root, "workspace", ".gitlab", "rails-secret.yaml"), "secret\n")
+	writeJSONFile(t, filepath.Join(root, ".devzone", "secrets", "gitlab", "rails-secret.yaml"), "secret\n")
 	if out := runStatusText(t, r); strings.Contains(out, "GitLab reinstalled") {
 		t.Fatal("warning must disappear when Rails secret exists")
 	}

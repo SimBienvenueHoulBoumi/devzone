@@ -1,5 +1,5 @@
 // Package relay keeps the detached kubectl port-forward of a devzone service
-// alive, with the PID and the journal in workspace/.<service>.
+// alive, with the PID and the journal in src/.<service>.
 package relay
 
 import (

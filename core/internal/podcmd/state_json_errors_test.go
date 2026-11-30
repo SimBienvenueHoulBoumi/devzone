@@ -28,7 +28,7 @@ func TestStateJSONFrozenErrors(t *testing.T) {
 	r.program(nil, 0, "", "devzone", "cluster", "clean", "--quiet")
 	r.program(nil, 0, "not-json\n", "devzone", "port", "list", "--json")
 	r.program(nil, 0, "{bad}\n", "bash", filepath.Join(root, ".devcontainer", "catalog.sh"), "json")
-	r.program(nil, 0, "", "git", "-C", filepath.Join(root, "workspace", "repo"), "worktree", "list", "--porcelain")
+	r.program(nil, 0, "", "git", "-C", filepath.Join(root, "src", "repo"), "worktree", "list", "--porcelain")
 
 	code, got := renderJSON(t, r, stateFile)
 	if code != 0 {

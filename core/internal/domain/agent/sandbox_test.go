@@ -29,8 +29,8 @@ func newSandbox(t *testing.T) *sandbox {
 		bin:   filepath.Join(base, "bin"),
 		dc:    filepath.Join(base, "dc"),
 	}
-	s.proj = filepath.Join(s.root, "workspace", "projet")
-	for _, d := range []string{s.root, s.home, s.bin, s.dc, s.proj, filepath.Join(s.root, "workspace")} {
+	s.proj = filepath.Join(s.root, "src", "projet")
+	for _, d := range []string{s.root, s.home, s.bin, s.dc, s.proj, filepath.Join(s.root, "src")} {
 		os.MkdirAll(d, 0o755)
 	}
 	// real agent.json
@@ -74,7 +74,7 @@ exit 0
 	writeFileT(t, filepath.Join(s.bin, "ps"), "#!/usr/bin/env bash\nexit 0\n")
 	os.Chmod(filepath.Join(s.bin, "ps"), 0o755)
 	// brief
-	s.brief = filepath.Join(s.root, "workspace", "consigne.txt")
+	s.brief = filepath.Join(s.root, "src", "consigne.txt")
 	writeFileT(t, s.brief, "construis la feature\n")
 	// env
 	t.Setenv("PATH", s.bin+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -110,7 +110,7 @@ func (s *sandbox) opts() Options {
 }
 
 func (s *sandbox) journal() string {
-	return filepath.Join(s.root, "workspace", ".agents", "projet.log")
+	return filepath.Join(s.root, "src", ".agents", "projet.log")
 }
 
 func opLog() string { return readFileString(os.Getenv("FAKE_OP_LOG")) }

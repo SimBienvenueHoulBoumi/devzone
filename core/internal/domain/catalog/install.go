@@ -178,7 +178,7 @@ func (e *env) regenerate() {
 // appSecret generates the admin password once and mirrors it in the workspace,
 // keeping a password already present in the cluster or in root.env.
 func (e *env) appSecret(app, ns string) error {
-	dir := filepath.Join(e.root, "workspace", "."+app)
+	dir := filepath.Join(e.root, ".devzone", "secrets", app)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}

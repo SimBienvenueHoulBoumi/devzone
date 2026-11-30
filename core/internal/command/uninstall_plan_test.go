@@ -51,7 +51,7 @@ func TestUninstallKeepsFilesWhenClusterDeleteFails(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
 		t.Fatalf("files removed although a cluster deletion failed: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(root, "workspace")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
 		t.Fatalf("workspace: %v", err)
 	}
 }
@@ -90,7 +90,7 @@ func TestUninstallRefusesWithoutConfirmation(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
 		t.Fatalf("state file removed without confirmation: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(root, "workspace")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
 		t.Fatalf("workspace removed: %v", err)
 	}
 	for _, c := range runner.Calls() {
@@ -107,7 +107,7 @@ func TestUninstallRefusesWithoutConfirmation(t *testing.T) {
 
 func TestUninstallKeepsWorkspace(t *testing.T) {
 	root := devzoneDir(t, "cluster=kind-devzone-ci")
-	if err := os.WriteFile(filepath.Join(root, "workspace", "keep.txt"), []byte("keep"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "src", "keep.txt"), []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	runner := fake.New()
@@ -119,7 +119,7 @@ func TestUninstallKeepsWorkspace(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("code = %d, err=%s", code, errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, "workspace", "keep.txt")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "src", "keep.txt")); err != nil {
 		t.Fatalf("workspace file removed: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); !os.IsNotExist(err) {

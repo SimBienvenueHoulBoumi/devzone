@@ -22,7 +22,7 @@ func TestBatsHookPostgresOnHeld(t *testing.T) {
 	}
 	calls := f.r.Calls()
 	namespace := callIndex(calls, "kubectl", devzoneKubectl("apply", "-f", "-")...)
-	secret := callIndex(calls, "kubectl", devzoneKubectl("-n", "devzone-postgres", "create", "secret", "generic", "postgres-admin", "--from-file=password="+filepath.Join(f.root, "workspace", ".postgres", "admin-password"))...)
+	secret := callIndex(calls, "kubectl", devzoneKubectl("-n", "devzone-postgres", "create", "secret", "generic", "postgres-admin", "--from-file=password="+filepath.Join(f.root, ".devzone", "secrets", "postgres", "admin-password"))...)
 	app := findStdinCall(t, calls, "kubectl", "kind: Application", devzoneKubectl("apply", "-f", "-")...)
 	pods := callIndex(calls, "kubectl", devzoneKubectl("-n", "devzone-postgres", "get", "pods", "-o", "name")...)
 	wait := callIndex(calls, "kubectl", devzoneKubectl("-n", "devzone-postgres", "wait", "--for=condition=Ready", "pod", "--all", "--timeout=300s")...)

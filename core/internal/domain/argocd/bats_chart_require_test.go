@@ -78,7 +78,7 @@ func TestBatsServicesReconcileCorrectCharts(t *testing.T) {
 	}
 	calls := f.r.Calls()
 	namespace := callIndex(calls, "kubectl", devzoneKubectl("apply", "-f", "-")...)
-	secret := callIndex(calls, "kubectl", devzoneKubectl("-n", "devzone-postgres", "create", "secret", "generic", "postgres-admin", "--from-file=password="+filepath.Join(f.root, "workspace", ".postgres", "admin-password"))...)
+	secret := callIndex(calls, "kubectl", devzoneKubectl("-n", "devzone-postgres", "create", "secret", "generic", "postgres-admin", "--from-file=password="+filepath.Join(f.root, ".devzone", "secrets", "postgres", "admin-password"))...)
 	app := findStdinCall(t, calls, "kubectl", "kind: Application", devzoneKubectl("apply", "-f", "-")...)
 	if namespace < 0 || secret < 0 || app < 0 || !(namespace < secret && secret < app) {
 		t.Fatalf("unexpected reconcile order: %v", calls)

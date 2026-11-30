@@ -8,7 +8,7 @@ import (
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/platform/relay"
 )
 
-// DeleteData deletes the namespace and its volumes, keeping workspace/.mysql.
+// DeleteData deletes the namespace and its volumes, keeping .devzone/secrets/mysql.
 // It needs --yes or a terminal confirmation.
 func DeleteData(ctx context.Context, opts Options, args []string) int {
 	e := newEnv(ctx, opts)
@@ -54,7 +54,7 @@ func DeleteData(ctx context.Context, opts Options, args []string) int {
 		e.fail("%v", err)
 		return 1
 	}
-	e.line("✔ namespace %s and volume deleted; workspace/.mysql/root.env kept", ns)
+	e.line("✔ namespace %s and volume deleted; .devzone/secrets/mysql/root.env kept", ns)
 	e.regenerate()
 	return 0
 }

@@ -109,7 +109,7 @@ func cleanRailsSecret(secret string) string {
 }
 
 // secretsCopy reads the Rails secret of the cluster and writes a real Secret
-// manifest in JSON in workspace/.gitlab/rails-secret.yaml (600, ignored by
+// manifest in JSON in .devzone/secrets/gitlab/rails-secret.yaml (600, ignored by
 // git) on first installation; nothing is written when the read fails or the
 // secret is missing (secrets.sh gitlab_secrets_copy).
 func (r *run) secretsCopy() {

@@ -51,10 +51,10 @@ func TestSameVersionMissingFileRestored(t *testing.T) {
 func TestUpgradeReplacesRemovesAndBacksUp(t *testing.T) {
 	v1 := newPackage(t, "0.0.1", "ancien")
 	v2 := newPackage(t, "0.0.2", "nouveau")
-	write(t, v1, "manage/scripts/ancien.sh", "echo ancien\n")
+	write(t, v1, "core/manage/scripts/ancien.sh", "echo ancien\n")
 	write(t, v2, ".devcontainer/nouveau.txt", "nouveau\n")
 	f := newFixture(t, v1, v2)
-	write(t, f.folder, "workspace/projet/file", "projet\n")
+	write(t, f.folder, "src/projet/file", "projet\n")
 	write(t, f.folder, ".devzone.modules", "ai=on\n")
 	write(t, f.folder, ".password", "secret\n")
 	write(t, f.folder, ".app", "app\n")
@@ -65,16 +65,16 @@ func TestUpgradeReplacesRemovesAndBacksUp(t *testing.T) {
 	if f.read(f.folder, "Makefile") != "# makefile nouveau\n" || f.read(f.folder, ".devcontainer/nouveau.txt") != "nouveau\n" {
 		t.Error("package files not replaced")
 	}
-	if exists(filepath.Join(f.folder, "manage/scripts/ancien.sh")) {
+	if exists(filepath.Join(f.folder, "core/manage/scripts/ancien.sh")) {
 		t.Error("old package file kept")
 	}
 	if f.version() != "0.0.2" {
 		t.Errorf("version = %s", f.version())
 	}
-	if f.read(f.backupDir(), "Makefile") != "# makefile ancien\n" || f.read(f.backupDir(), "manage/scripts/ancien.sh") != "echo ancien\n" {
+	if f.read(f.backupDir(), "Makefile") != "# makefile ancien\n" || f.read(f.backupDir(), "core/manage/scripts/ancien.sh") != "echo ancien\n" {
 		t.Error("replaced or removed files not backed up")
 	}
-	for rel, want := range map[string]string{"workspace/projet/file": "projet\n", ".devzone.modules": "ai=on\n",
+	for rel, want := range map[string]string{"src/projet/file": "projet\n", ".devzone.modules": "ai=on\n",
 		".password": "secret\n", ".app": "app\n", ".devzone.log": "journal\n"} {
 		if got := f.read(f.folder, rel); got != want {
 			t.Errorf("%s = %q, want %q", rel, got, want)

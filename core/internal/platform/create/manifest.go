@@ -48,13 +48,25 @@ func relativePackageFiles(pkg string) []string {
 }
 
 // packageFiles lists the absolute paths of the package files copied into a
-// devzone: every file under PackageItems plus manage/scripts.
+// devzone: every file under PackageItems plus core/manage/scripts.
 func packageFiles(pkg string) []string {
 	var files []string
 	for _, base := range PackageItems {
-		files = append(files, filesUnder(filepath.Join(pkg, base))...)
+		root := pkg
+		if _, err := os.Stat(filepath.Join(root, base)); err != nil {
+			if _, err2 := os.Stat(filepath.Join(filepath.Dir(pkg), base)); err2 == nil {
+				root = filepath.Dir(pkg)
+			}
+		}
+		files = append(files, filesUnder(filepath.Join(root, base))...)
 	}
-	files = append(files, filesUnder(filepath.Join(pkg, "manage", "scripts"))...)
+	for _, base := range []string{"charts", "manage", "package.json"} {
+		src := filepath.Join(pkg, "core", base)
+		if _, err := os.Stat(src); err != nil {
+			src = filepath.Join(pkg, base)
+		}
+		files = append(files, filesUnder(src)...)
+	}
 	return files
 }
 

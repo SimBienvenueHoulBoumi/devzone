@@ -18,7 +18,7 @@ func TestUninstallRemovesNamespace(t *testing.T) {
 	f.r.On("kind", []string{"get", "clusters"}, exec.Result{Stdout: []byte("devzone\n")})
 	f.onAdmin("kind-devzone", []string{"get", "namespaces", "-l",
 		"app.kubernetes.io/managed-by=devzone", "-o", "name"}, exec.Result{})
-	secrets := filepath.Join(f.root, "workspace", ".postgres")
+	secrets := filepath.Join(f.root, ".devzone", "secrets", "postgres")
 	if err := os.MkdirAll(secrets, 0o700); err != nil {
 		t.Fatal(err)
 	}

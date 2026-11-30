@@ -14,8 +14,8 @@ import (
 func TestAgentStateText(t *testing.T) {
 	racine := t.TempDir()
 	state := t.TempDir()
-	os.MkdirAll(filepath.Join(racine, "workspace", ".agents"), 0o755)
-	j := filepath.Join(racine, "workspace", ".agents", "projet.log")
+	os.MkdirAll(filepath.Join(racine, "src", ".agents"), 0o755)
+	j := filepath.Join(racine, "src", ".agents", "projet.log")
 	os.WriteFile(j, []byte("=== model opencode/big-pickle start 2026-11-06T00:00:00Z\n"), 0o644)
 	now := time.Unix(1700000000, 0)
 	// exclusion
@@ -84,8 +84,8 @@ func TestModelExcluded(t *testing.T) {
 func TestAgentStateJSONOtherAgentsInvisible(t *testing.T) {
 	racine := t.TempDir()
 	state := t.TempDir()
-	os.MkdirAll(filepath.Join(racine, "workspace", ".agents"), 0o755)
-	os.WriteFile(filepath.Join(racine, "workspace", ".agents", "dz-878.log"),
+	os.MkdirAll(filepath.Join(racine, "src", ".agents"), 0o755)
+	os.WriteFile(filepath.Join(racine, "src", ".agents", "dz-878.log"),
 		[]byte("=== model opencode/big-pickle start 2026-11-06T00:00:00Z\n"), 0o644)
 	other := "/usr/local/share/devzone/.devcontainer/bin/devzone-pod-linux-amd64 agent --model big-pickle --local /workspaces/projets/dz-879 /consigne.md\n"
 	ours := "/usr/local/share/devzone/.devcontainer/bin/devzone-pod-linux-arm64 agent /workspaces/projets/dz-878 /consigne.md\n"
@@ -103,8 +103,8 @@ func TestAgentStateJSONOtherAgentsInvisible(t *testing.T) {
 func TestAgentStateJSON(t *testing.T) {
 	racine := t.TempDir()
 	state := t.TempDir()
-	os.MkdirAll(filepath.Join(racine, "workspace", ".agents"), 0o755)
-	os.WriteFile(filepath.Join(racine, "workspace", ".agents", "dz-328.log"), []byte(
+	os.MkdirAll(filepath.Join(racine, "src", ".agents"), 0o755)
+	os.WriteFile(filepath.Join(racine, "src", ".agents", "dz-328.log"), []byte(
 		"model text: opencode/agent.json is read\n=== model opencode/beam-free start 2026-11-06T00:00:00Z\nmore text\n=== --model : none\n"), 0o644)
 	os.WriteFile(filepath.Join(state, "ecart-big-pickle"), []byte(strconv.FormatInt(time.Now().Unix(), 10)+" pays 604800\n"), 0o644)
 	os.WriteFile(filepath.Join(state, "droits-dz-361.alerte"), nil, 0o644)

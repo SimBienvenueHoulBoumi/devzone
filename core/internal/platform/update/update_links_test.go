@@ -53,19 +53,19 @@ func TestPoisonedManifestPathsRefused(t *testing.T) {
 }
 
 // TestPoisonedManifestOutsideManagedFoldersRefused checks that a path inside the
-// folder but outside the folders the package manages (workspace/) is refused and
+// folder but outside the folders the package manages (src/) is refused and
 // the user's file there is kept.
 func TestPoisonedManifestOutsideManagedFoldersRefused(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	write(t, f.folder, "workspace/x", "a moi\n")
-	appendFile(t, filepath.Join(f.folder, manifest.FileName), fmt.Sprintf("%064d  workspace/x\n", 0))
+	write(t, f.folder, "src/x", "a moi\n")
+	appendFile(t, filepath.Join(f.folder, manifest.FileName), fmt.Sprintf("%064d  src/x\n", 0))
 	if code := Run(f.options(true, true, false)); code != 0 {
 		t.Fatalf("code = %d", code)
 	}
-	if f.read(f.folder, "workspace/x") != "a moi\n" {
+	if f.read(f.folder, "src/x") != "a moi\n" {
 		t.Error("the user's workspace file was changed")
 	}
-	if !strings.Contains(f.errOut.String(), "devzone: manifest: refused path: workspace/x") {
+	if !strings.Contains(f.errOut.String(), "devzone: manifest: refused path: src/x") {
 		t.Errorf("no refusal in %q", f.errOut.String())
 	}
 }

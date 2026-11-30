@@ -121,7 +121,7 @@ func TestSeedRunnerTokenMissingCreates(t *testing.T) {
 	if code := f.run("seed"); code != 0 {
 		t.Fatalf("seed: code = %d, stderr = %q", code, f.errStr())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "token-runner-secret" {
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "token-runner-secret" {
 		t.Errorf("runner-token = %q", got)
 	}
 }
@@ -137,7 +137,7 @@ func TestSeedRunnerSecretWritesKubectl(t *testing.T) {
 	f.r.On("kubectl", []string{"--context", "devzone", "get", "pod", "-n", "devzone-gitlab",
 		"-l", "app=toolbox", "-o", "jsonpath={.items[0].metadata.name}"},
 		exec.Result{Stdout: []byte("gitlab-toolbox-1")})
-	f.writeFile("workspace/.gitlab/runner-token", "token-runner-secret")
+	f.writeFile(".devzone/secrets/gitlab/runner-token", "token-runner-secret")
 	testBaseURL = serverOf(t, map[string]string{
 		"/api/v4/runners/verify": "200",
 		"/api/v4/user/runners":   `{"token":"token-runner-secret"}`,
@@ -203,7 +203,7 @@ func TestSeedRunnerTwoRunsIdempotent(t *testing.T) {
 	f.out.Reset()
 	f.err.Reset()
 	f.programClusterRunnerToken("token-runner-secret")
-	if err := os.Remove(filepath.Join(f.root, "workspace", ".gitlab", "runner-token")); err != nil {
+	if err := os.Remove(filepath.Join(f.root, ".devzone", "secrets", "gitlab", "runner-token")); err != nil {
 		t.Fatal(err)
 	}
 	if code := f.run("seed"); code != 0 {
@@ -241,7 +241,7 @@ func TestSeedRunnerNetworkErrorStops(t *testing.T) {
 	if got := countRunnerSecretWrites(f); got != 0 {
 		t.Errorf("Secret writes = %d, want 0: %v", got, f.calls())
 	}
-	if got := f.readFile("workspace/.gitlab/runner-token"); got != "" {
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "" {
 		t.Errorf("runner-token = %q, want no local copy", got)
 	}
 }

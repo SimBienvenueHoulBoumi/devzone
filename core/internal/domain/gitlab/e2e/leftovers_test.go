@@ -46,7 +46,7 @@ func TestE2EFullLeftovers(t *testing.T) {
 			f.r.On("kubectl", []string{"--context", "devzone", "get", "pods", "--all-namespaces",
 				"-l", "devzone.instance=devzone", "-o", "name"}, execResultOut("pod/devzone-web-1\n"))
 		}},
-		{"secret", "/workspace/.gitlab;", func(f *fixture) {}},
+		{"secret", "/.devzone/secrets/gitlab;", func(f *fixture) {}},
 		{"hosts", "/etc/hosts line", func(f *fixture) {}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -86,14 +86,14 @@ func TestE2EFullOnlyPods(t *testing.T) {
 // cleanDisable simulates a complete disable: the secrets folder disappears,
 // then the fake devzone enable recreates it with the root token.
 func cleanDisable(f *fixture) {
-	if err := os.RemoveAll(filepath.Join(f.root, "workspace", ".gitlab")); err != nil {
+	if err := os.RemoveAll(filepath.Join(f.root, ".devzone", "secrets", "gitlab")); err != nil {
 		f.t.Fatal(err)
 	}
 	f.r.On(scriptName(), []string{"is-enabled", "gitlab"}, execResultCode(1))
 	f.write(f.hosts, "127.0.0.1 localhost\n")
 	f.hook = func(name string, args []string) {
 		if name == scriptName() && strings.Join(args, " ") == "enable gitlab" {
-			dir := filepath.Join(f.root, "workspace", ".gitlab")
+			dir := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				f.t.Error(err)
 			}

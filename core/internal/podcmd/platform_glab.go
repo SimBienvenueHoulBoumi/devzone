@@ -100,7 +100,7 @@ func moveFile(src, dst string) error {
 func (p *platformCmd) connectGlab(host, url string) int {
 	errOut := p.m.ctx.Err
 	if url == gitlabURLModule() {
-		tokenPath := filepath.Join(p.m.root, "workspace", ".gitlab", "root-token")
+		tokenPath := filepath.Join(p.m.root, ".devzone", "secrets", "gitlab", "root-token")
 		if !fileExists(tokenPath) {
 			fmt.Fprintf(errOut, "devzone : root token of the gitlab module not found (%s): devzone enable gitlab, or by hand: glab auth login --hostname %s\n", tokenPath, host)
 			return 1

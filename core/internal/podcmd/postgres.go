@@ -23,7 +23,7 @@ func runPostgres(ctx *cli.Context) int {
 	return postgres.Run(context.Background(), opts, ctx.Args)
 }
 
-// devzoneRoot returns the devzone folder (state file, workspace/ secrets) as the
+// devzoneRoot returns the devzone folder (state file, src/ secrets) as the
 // shell did: DEVZONE_ROOT, else the parent of the shell entry point folder,
 // never the current directory.
 func devzoneRoot() string {

@@ -37,11 +37,11 @@ func TestNewPasswordRoot(t *testing.T) {
 	if code := f.run("new-password", "root"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	data := f.readFile("workspace/.gitlab/root-password")
+	data := f.readFile(".devzone/secrets/gitlab/root-password")
 	if data == "" {
 		t.Fatal("root-password missing")
 	}
-	if mode := f.modeOf("workspace/.gitlab/root-password"); mode != "600" {
+	if mode := f.modeOf(".devzone/secrets/gitlab/root-password"); mode != "600" {
 		t.Errorf("mode = %s, want 600", mode)
 	}
 	if !strings.Contains(f.outStr(), f.root+"/.password") {
@@ -51,7 +51,7 @@ func TestNewPasswordRoot(t *testing.T) {
 		t.Errorf(".password = %q", f.readFile(".password"))
 	}
 	// The password must not appear in the kubectl arguments
-	pass := f.readFile("workspace/.gitlab/root-password")
+	pass := f.readFile(".devzone/secrets/gitlab/root-password")
 	for _, c := range f.calls() {
 		if strings.Contains(c, pass) {
 			t.Errorf("password should not appear in kubectl arguments: %s", c)
@@ -63,7 +63,7 @@ func TestNewPasswordRoot(t *testing.T) {
 // (gitlab-secrets.bats "new-password without OK → file unchanged, non-zero").
 func TestNewPasswordWithoutOK(t *testing.T) {
 	f := newFixture(t)
-	f.writeFile("workspace/.gitlab/root-password", "old-password\n")
+	f.writeFile(".devzone/secrets/gitlab/root-password", "old-password\n")
 	f.r.On("kubectl", nil, exec.Result{})
 	f.r.On("kubectl", []string{"--context", "devzone", "get", "pod", "-n", "devzone-gitlab",
 		"-l", "app=toolbox", "-o", "jsonpath={.items[0].metadata.name}"},
@@ -73,7 +73,7 @@ func TestNewPasswordWithoutOK(t *testing.T) {
 	if code := f.run("new-password", "root"); code != 1 {
 		t.Fatalf("code = %d, want 1", code)
 	}
-	if f.readFile("workspace/.gitlab/root-password") != "old-password\n" {
+	if f.readFile(".devzone/secrets/gitlab/root-password") != "old-password\n" {
 		t.Errorf("root-password changed")
 	}
 }
@@ -104,9 +104,9 @@ func TestNewPasswordToolboxMissing(t *testing.T) {
 }
 
 // TestRailsSecretCopied600 checks that the Rails secret of the cluster is
-// copied to workspace/.gitlab/rails-secret.yaml, 600, without the fields of
+// copied to .devzone/secrets/gitlab/rails-secret.yaml, 600, without the fields of
 // the cluster (gitlab-secrets.bats "Rails secret copied to
-// workspace/.gitlab (600), never shown").
+// .devzone/secrets/gitlab (600), never shown").
 func TestRailsSecretCopied600(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
@@ -116,11 +116,11 @@ func TestRailsSecretCopied600(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("install: code = %d, stderr = %q", code, f.errStr())
 	}
-	data := f.readFile("workspace/.gitlab/rails-secret.yaml")
+	data := f.readFile(".devzone/secrets/gitlab/rails-secret.yaml")
 	if !strings.Contains(data, "Secret") {
 		t.Errorf("rails-secret.yaml = %q", data)
 	}
-	if mode := f.modeOf("workspace/.gitlab/rails-secret.yaml"); mode != "600" {
+	if mode := f.modeOf(".devzone/secrets/gitlab/rails-secret.yaml"); mode != "600" {
 		t.Errorf("mode = %s, want 600", mode)
 	}
 	for _, gone := range []string{"resourceVersion", "uid"} {
@@ -143,7 +143,7 @@ func TestRailsSecretMissing(t *testing.T) {
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("install: code = %d, stderr = %q", code, f.errStr())
 	}
-	if _, err := os.Stat(f.root + "/workspace/.gitlab/rails-secret.yaml"); !os.IsNotExist(err) {
+	if _, err := os.Stat(f.root + "/.devzone/secrets/gitlab/rails-secret.yaml"); !os.IsNotExist(err) {
 		t.Errorf("rails-secret.yaml present: %v", err)
 	}
 }

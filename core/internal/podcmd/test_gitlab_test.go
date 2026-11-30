@@ -34,7 +34,7 @@ func TestTestGitlabUsesDevzoneRoot(t *testing.T) {
 	if code := runTestGitlab(ctx); code == 0 {
 		t.Fatal("code = 0 without a root token")
 	}
-	token := filepath.Join(root, "workspace", ".gitlab", "root-token")
+	token := filepath.Join(root, ".devzone", "secrets", "gitlab", "root-token")
 	if !strings.Contains(out.String(), token) {
 		t.Errorf("output = %q, want the token path under %s", out.String(), root)
 	}

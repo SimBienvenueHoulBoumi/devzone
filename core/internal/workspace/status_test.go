@@ -194,7 +194,7 @@ func coreStatusRunner() *fakeRunner {
 // the limit in a worktree, with injected sizes and no real large file.
 func TestStatusWarnsOnLargeCoreDump(t *testing.T) {
 	root := t.TempDir()
-	work := filepath.Join(root, "workspace", "wt", "dz-961")
+	work := filepath.Join(root, "src", "wt", "dz-961")
 	if err := os.MkdirAll(work, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -223,11 +223,11 @@ func TestStatusWarnsOnLargeCoreDump(t *testing.T) {
 // file over the limit and never flags a folder named core.
 func TestStatusIgnoresSmallCoreDumpsAndCoreFolder(t *testing.T) {
 	root := t.TempDir()
-	folder := filepath.Join(root, "workspace", "wt", "dz-961", "core")
+	folder := filepath.Join(root, "src", "wt", "dz-961", "core")
 	if err := os.MkdirAll(folder, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	project := filepath.Join(root, "workspace", "projet")
+	project := filepath.Join(root, "src", "projet")
 	if err := os.MkdirAll(project, 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -135,11 +135,11 @@ func TestAgentLaunchOldMuetCounted(t *testing.T) {
 func TestAgentLaunchRelativePaths(t *testing.T) {
 	s := newSandbox(t)
 	// relative folder + brief resolved from calling folder
-	os.MkdirAll(s.root+"/workspace/projet", 0o755)
+	os.MkdirAll(s.root+"/src/projet", 0o755)
 	old, _ := os.Getwd()
 	os.Chdir(s.root)
 	defer os.Chdir(old)
-	code := AgentLaunch(context.Background(), s.opts(), "workspace/projet", "workspace/consigne.txt")
+	code := AgentLaunch(context.Background(), s.opts(), "src/projet", "src/consigne.txt")
 	if code != 0 {
 		t.Fatal("code", code)
 	}

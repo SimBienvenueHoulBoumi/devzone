@@ -70,7 +70,7 @@ func (e *env) rootPassword() (string, error) {
 		}
 	}
 	if password == "" {
-		return "", errors.New("MySQL root password not found (workspace/.mysql/root.env)")
+		return "", errors.New("MySQL root password not found (.devzone/secrets/mysql/root.env)")
 	}
 	return password, nil
 }

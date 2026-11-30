@@ -12,13 +12,13 @@ import (
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/exec/fake"
 )
 
-// devzoneDir creates a devzone folder with .devcontainer/, workspace/ and a
+// devzoneDir creates a devzone folder with .devcontainer/, src/ and a
 // state file holding the given lines, and clears the instance environment so
 // an ambient value cannot change the instance name of the test.
 func devzoneDir(t *testing.T, stateLines ...string) string {
 	t.Helper()
 	root := t.TempDir()
-	for _, dir := range []string{".devcontainer", "workspace"} {
+	for _, dir := range []string{".devcontainer", "src"} {
 		if err := os.Mkdir(filepath.Join(root, dir), 0o755); err != nil {
 			t.Fatal(err)
 		}

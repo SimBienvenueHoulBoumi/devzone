@@ -58,6 +58,9 @@ func hasPackageJSON(dir string) bool {
 func PackageVersion(root string) string {
 	data, err := os.ReadFile(filepath.Join(root, "package.json"))
 	if err != nil {
+		data, err = os.ReadFile(filepath.Join(root, "core", "package.json"))
+	}
+	if err != nil {
 		return UnknownVersion
 	}
 	var fields map[string]json.RawMessage

@@ -57,12 +57,12 @@ func newFixture(t *testing.T) *fixture {
 	f.clones, f.platform, f.repow = filepath.Join(f.tmp, "clones"),
 		filepath.Join(f.tmp, "plateforme"), filepath.Join(f.tmp, "repowarden")
 	for _, dir := range []string{f.home, f.tmp, f.clones, f.platform,
-		filepath.Join(f.repow, "repowarden", "test", "gitlab"), filepath.Join(f.root, "workspace", ".gitlab")} {
+		filepath.Join(f.repow, "repowarden", "test", "gitlab"), filepath.Join(f.root, ".devzone", "secrets", "gitlab")} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	secrets := filepath.Join(f.root, "workspace", ".gitlab")
+	secrets := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 	f.write(filepath.Join(secrets, "root-token"), "token-root-secret\n")
 	f.hosts = filepath.Join(f.root, "hosts")
 	f.write(f.hosts, "127.0.0.1 localhost\n127.0.0.1\tgitlab.localhost # devzone:gitlab\n")

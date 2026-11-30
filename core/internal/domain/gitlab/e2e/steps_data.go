@@ -46,7 +46,7 @@ func stepClones(s *session) (int, string) {
 		return 1, fmt.Sprintf("SSH clone (%s) impossible", sshURL)
 	}
 	helper := "!f() { echo username=oauth2; printf 'password='; cat \"" +
-		filepath.Join(s.root, "workspace", ".gitlab", "root-token") + "\"; echo; }; f"
+		filepath.Join(s.root, ".devzone", "secrets", "gitlab", "root-token") + "\"; echo; }; f"
 	res, err = s.run("git", []string{"-c", "credential.helper=", "-c", "credential.helper=" + helper,
 		"clone", "-q", s.api.base + "/devzone/demo.git", filepath.Join(dir, "http-demo")})
 	if err != nil || res.Code != 0 {
@@ -151,7 +151,7 @@ func stepFull(s *session) (int, string) {
 	if err == nil && strings.TrimSpace(string(res.Stdout)) != "" {
 		leftovers += " labelled container(s) devzone.instance=" + instance + ";"
 	}
-	secrets := filepath.Join(s.root, "workspace", ".gitlab")
+	secrets := filepath.Join(s.root, ".devzone", "secrets", "gitlab")
 	if exists(secrets) {
 		leftovers += " " + secrets + ";"
 	}

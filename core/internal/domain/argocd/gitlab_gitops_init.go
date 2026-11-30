@@ -16,7 +16,7 @@ import (
 func (m *module) gitlabGitopsInit() int {
 	token := m.gitlabGitopsRootToken()
 	if token == "" {
-		fmt.Fprintf(m.errOut, "✖ GitLab root token missing (%s/workspace/.gitlab/root-token): devzone enable gitlab\n", m.root)
+		fmt.Fprintf(m.errOut, "✖ GitLab root token missing (%s/.devzone/secrets/gitlab-token): devzone enable gitlab\n", m.root)
 		return 1
 	}
 	group := os.Getenv("GITLAB_GITOPS_GROUP")

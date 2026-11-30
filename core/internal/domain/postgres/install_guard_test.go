@@ -98,7 +98,7 @@ func TestInstallExistingSecret(t *testing.T) {
 	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
 		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
 	}
-	path := filepath.Join(f.root, "workspace", ".postgres", "admin-password")
+	path := filepath.Join(f.root, ".devzone", "secrets", "postgres", "admin-password")
 	data, err := os.ReadFile(path)
 	if err != nil || string(data) != "admin-existant" {
 		t.Fatalf("admin-password = %q, err %v", data, err)

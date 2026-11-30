@@ -32,19 +32,21 @@ func fakeLookPath(name string) (string, error) {
 func fakePackage(t *testing.T) string {
 	t.Helper()
 	pkg := t.TempDir()
-	for _, dir := range []string{".devcontainer", "manage/scripts"} {
+	for _, dir := range []string{".devcontainer", "core/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, dir), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	files := map[string]string{
-		".devcontainer/devzone":       "#!/usr/bin/env bash\n",
-		"manage/scripts/uninstall.sh": "#!/usr/bin/env bash\n",
-		"Makefile":                    "all:\n",
-		".gitattributes":              "*.sh text eol=lf\n",
-		"README.md":                   "# readme\n",
-		"LICENSE":                     "licence\n",
-		"package.json":                `{"name":"devzone","version":"9.9.9"}` + "\n",
+		".devcontainer/devzone":                    "#!/usr/bin/env bash\n",
+		"core/manage/scripts/uninstall.sh":         "#!/usr/bin/env bash\n",
+		"core/package.json":                        `{"name":"devzone","version":"9.9.9"}` + "\n",
+		"core/charts/devzone-workspace/Chart.yaml": "name: devzone-workspace\n",
+		"Makefile":       "all:\n",
+		".gitattributes": "*.sh text eol=lf\n",
+		"README.md":      "# readme\n",
+		"LICENSE":        "licence\n",
+		"package.json":   `{"name":"devzone","version":"9.9.9"}` + "\n",
 	}
 	for name, body := range files {
 		if err := os.WriteFile(filepath.Join(pkg, filepath.FromSlash(name)), []byte(body), 0o755); err != nil {

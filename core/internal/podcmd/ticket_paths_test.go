@@ -57,8 +57,8 @@ func TestTicketPathsTools(t *testing.T) {
 	if clone != tools {
 		t.Errorf("clone = %q, want %q", clone, tools)
 	}
-	if wt != filepath.Join(tools, "workspace", "wt", "dz-7") {
-		t.Errorf("wt = %q, want %q", wt, filepath.Join(tools, "workspace", "wt", "dz-7"))
+	if wt != filepath.Join(tools, "src", "wt", "dz-7") {
+		t.Errorf("wt = %q, want %q", wt, filepath.Join(tools, "src", "wt", "dz-7"))
 	}
 }
 

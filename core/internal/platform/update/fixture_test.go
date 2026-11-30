@@ -42,14 +42,16 @@ func write(t *testing.T, root, rel, content string) {
 func newPackage(t *testing.T, version, mark string) string {
 	t.Helper()
 	root := t.TempDir()
-	write(t, root, "package.json", `{"name":"devzone","version":"`+version+`"}`+"\n")
+	write(t, root, "core/package.json", `{"name":"devzone","version":"`+version+`"}`+"\n")
 	write(t, root, ".devcontainer/devcontainer.json", `{"marque":"`+mark+`"}`+"\n")
 	write(t, root, ".devcontainer/devzone", "#!/usr/bin/env bash\necho "+mark+"\n")
 	write(t, root, "Makefile", "# makefile "+mark+"\n")
 	write(t, root, ".gitattributes", "*.sh text eol=lf\n")
 	write(t, root, "README.md", "# devzone "+mark+"\n")
 	write(t, root, "LICENSE", "licence "+mark+"\n")
-	write(t, root, "manage/scripts/uninstall.sh", "#!/usr/bin/env bash\necho desinstaller-"+mark+"\n")
+	write(t, root, "core/manage/scripts/uninstall.sh", "#!/usr/bin/env bash\necho desinstaller-"+mark+"\n")
+	write(t, root, "core/package.json", `{"name":"devzone","version":"`+version+`"}`+"\n")
+	write(t, root, "core/charts/devzone-workspace/Chart.yaml", "name: devzone-workspace\n")
 	return root
 }
 

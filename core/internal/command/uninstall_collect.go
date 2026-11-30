@@ -12,12 +12,12 @@ import (
 func collectUninstallPlan(ctx context.Context, runner exec.Runner, root, instance string) (uninstallPlan, error) {
 	kubeCtx, err := servicesContext(ctx, runner, root)
 	if errors.Is(err, errNoServicesCluster) {
-		return uninstallPlan{workspaceKept: filepath.Join(root, "workspace"), noCluster: true, devzoneFiles: listDevzoneFiles(root)}, nil
+		return uninstallPlan{workspaceKept: filepath.Join(root, "src"), noCluster: true, devzoneFiles: listDevzoneFiles(root)}, nil
 	}
 	if err != nil {
 		return uninstallPlan{}, err
 	}
-	plan := uninstallPlan{workspaceKept: filepath.Join(root, "workspace"), kubeContext: kubeCtx}
+	plan := uninstallPlan{workspaceKept: filepath.Join(root, "src"), kubeContext: kubeCtx}
 	namespaces, err := kubectlLines(ctx, runner, kubeCtx, "get", "namespaces", "-l", managedByLabel, "-o", "jsonpath={range .items[*]}{.metadata.name}{\"\\n\"}{end}")
 	if err != nil {
 		return uninstallPlan{}, err

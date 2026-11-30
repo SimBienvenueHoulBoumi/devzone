@@ -74,7 +74,7 @@ func servicesArgocdToggle(ctx *cli.Context, service, action string, args []strin
 			flag := contextFlag(r)
 			_, _ = r.Kubectl(append(flag, "delete", "namespace", "devzone-"+service, "--wait=true", "--ignore-not-found"), nil, io.Discard, io.Discard)
 			if service == "postgres" {
-				_ = os.RemoveAll(filepath.Join(root, "workspace", ".postgres"))
+				_ = os.RemoveAll(filepath.Join(root, ".devzone", "secrets", "postgres"))
 			}
 			fmt.Fprintf(ctx.Out, "✔ %s removed: Application, namespace devzone-%s and data ([services] %s = off)\n", service, service, service)
 			return 0

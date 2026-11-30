@@ -12,7 +12,7 @@ import (
 // putPid writes a live relay pid of the fixture (the fake ProcessAlive knows
 // only this pid), so a test never signals a real process.
 func (f *fixture) putPid(name, pid string) {
-	dir := filepath.Join(f.root, "workspace", "."+name)
+	dir := filepath.Join(f.root, "src", "."+name)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		f.tb.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestRelayStop(t *testing.T) {
 		t.Errorf("children not listed: %v", f.calls())
 	}
 	for _, name := range []string{"gitlab-web", "gitlab-ssh"} {
-		if _, err := os.Stat(filepath.Join(f.root, "workspace", "."+name, "relais.pid")); !os.IsNotExist(err) {
+		if _, err := os.Stat(filepath.Join(f.root, "src", "."+name, "relais.pid")); !os.IsNotExist(err) {
 			t.Errorf("relais.pid of %s still there", name)
 		}
 	}

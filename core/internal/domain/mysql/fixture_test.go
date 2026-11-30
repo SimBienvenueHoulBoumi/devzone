@@ -202,7 +202,7 @@ func (f *fixture) rootReady(password string) {
 	f.on([]string{"get", "secret", "mysql-admin"}, exec.Result{})
 	f.on([]string{"get", "secret", "mysql-admin", "-o", "jsonpath={.data.password}"},
 		exec.Result{Stdout: []byte(encoded)})
-	dir := filepath.Join(f.root, "workspace", ".mysql")
+	dir := filepath.Join(f.root, ".devzone", "secrets", "mysql")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		f.t.Fatal(err)
 	}

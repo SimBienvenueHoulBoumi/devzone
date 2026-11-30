@@ -114,7 +114,7 @@ func TestStatusJSON(t *testing.T) {
 	r.program(nil, 0, "", "devzone", "cluster", "clean", "--quiet")
 	r.program(nil, 0, "[]\n", "devzone", "port", "list", "--json")
 	r.program(nil, 0, "[]\n", "bash", filepath.Join(code, "catalog.sh"), "json")
-	r.program(nil, 0, "", "git", "-C", filepath.Join(root, "workspace", "repo"), "worktree", "list", "--porcelain")
+	r.program(nil, 0, "", "git", "-C", filepath.Join(root, "src", "repo"), "worktree", "list", "--porcelain")
 	out := runStatusWithRunner(t, r, "--json")
 	contains(t, out, "{\n  \"schema\": 3,", "\"git_identity\": {")
 }

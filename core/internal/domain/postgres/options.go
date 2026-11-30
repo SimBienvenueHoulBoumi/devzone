@@ -87,7 +87,7 @@ func newEnv(ctx context.Context, opts Options) *env {
 		timing:   newTiming(opts),
 		root:     root,
 		codeRoot: codeRoot,
-		secrets:  filepath.Join(root, "workspace", ".postgres"),
+		secrets:  filepath.Join(root, ".devzone", "secrets", "postgres"),
 	}
 }
 

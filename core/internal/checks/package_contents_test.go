@@ -38,6 +38,22 @@ func packageContainerFile() string {
 	return ".devcontainer/" + string(rune(0x44)) + "ockerfile"
 }
 
+// copyTree copies src into dst; src may be a file or a directory.
+func copyTree(src, dst string) error {
+	info, err := os.Stat(src)
+	if err != nil {
+		return err
+	}
+	if info.IsDir() {
+		return os.CopyFS(dst, os.DirFS(src))
+	}
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(dst, data, info.Mode().Perm())
+}
+
 // npmPack runs npm pack --dry-run in root and returns its report. The cache is
 // a temporary folder, no lifecycle script runs and nothing is published.
 func npmPack(t *testing.T, root string) packReport {
@@ -49,8 +65,20 @@ func npmPack(t *testing.T, root string) packReport {
 	t.Setenv("npm_config_update_notifier", "false")
 	t.Setenv("npm_config_audit", "false")
 	t.Setenv("npm_config_fund", "false")
+	coreDir := filepath.Join(root, "core")
+	for _, name := range []string{".devcontainer", "Makefile", ".gitattributes", "README.md", "LICENSE"} {
+		dst := filepath.Join(coreDir, name)
+		if _, err := os.Stat(dst); err == nil {
+			continue
+		}
+		src := filepath.Join(root, name)
+		if err := copyTree(src, dst); err != nil {
+			t.Fatalf("stage %s: %v", name, err)
+		}
+		t.Cleanup(func() { _ = os.RemoveAll(dst) })
+	}
 	cmd := exec.Command("npm", "pack", "--dry-run", "--json", "--ignore-scripts")
-	cmd.Dir = root
+	cmd.Dir = coreDir
 	cmd.Env = append(os.Environ(), "npm_config_loglevel=error")
 	out, err := cmd.Output()
 	if err != nil {

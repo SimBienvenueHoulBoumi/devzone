@@ -1,6 +1,7 @@
 package update
 
 import (
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -32,12 +33,12 @@ func copyEntry(src, dst string) error {
 func copyFile(src, dst string, mode fs.FileMode) error {
 	in, err := os.Open(src)
 	if err != nil {
-		return err
+		return fmt.Errorf("open src %s: %w", src, err)
 	}
 	defer in.Close()
 	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
-		return err
+		return fmt.Errorf("open dst %s: %w", dst, err)
 	}
 	if _, err := io.Copy(out, in); err != nil {
 		_ = out.Close()

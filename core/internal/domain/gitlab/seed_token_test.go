@@ -48,7 +48,7 @@ func TestSeedRootTokenScriptNeedsPuts(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("seed: code = %d, stderr = %q", code, f.errStr())
 	}
-	if got := f.readFile("workspace/.gitlab/root-token"); got != "token-root-secret" {
+	if got := f.readFile("src/.gitlab/root-token"); got != "token-root-secret" {
 		t.Errorf("root-token = %q", got)
 	}
 }
@@ -59,7 +59,7 @@ func TestSeedRootTokenScriptNeedsPuts(t *testing.T) {
 func TestSeedRootTokenEmptyOutputFails(t *testing.T) {
 	f := newFixture(t)
 	f.programSeed()
-	f.writeFile("workspace/.gitlab/root-token", "old-root-token")
+	f.writeFile("src/.gitlab/root-token", "old-root-token")
 	testBaseURL = serverOf(t, nil).URL
 	t.Cleanup(func() { testBaseURL = "" })
 	code := f.runWithScriptedRails(func(string) exec.Result { return exec.Result{} }, "seed")
@@ -69,7 +69,7 @@ func TestSeedRootTokenEmptyOutputFails(t *testing.T) {
 	if !strings.Contains(f.errStr(), "creation of the root token") {
 		t.Errorf("stderr = %q", f.errStr())
 	}
-	if got := f.readFile("workspace/.gitlab/root-token"); got != "old-root-token" {
+	if got := f.readFile("src/.gitlab/root-token"); got != "old-root-token" {
 		t.Errorf("root-token = %q, want old-root-token", got)
 	}
 }
@@ -106,7 +106,7 @@ func TestSeedDevPasswordFormKeepsBase64(t *testing.T) {
 	if code := f.run("seed"); code != 0 {
 		t.Fatalf("seed: code = %d, stderr = %q", code, f.errStr())
 	}
-	dev := f.readFile("workspace/.gitlab/dev-password")
+	dev := f.readFile(".devzone/secrets/gitlab/dev-password")
 	if !strings.ContainsAny(dev, "+/") {
 		t.Fatalf("generated password %q has no + nor /", dev)
 	}

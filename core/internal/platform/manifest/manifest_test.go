@@ -31,7 +31,7 @@ func fakePackage(t *testing.T) string {
 	writeFile(t, root, "README.md", "d")
 	writeFile(t, root, "LICENSE", "e")
 	writeFile(t, root, ".gitattributes", "f")
-	writeFile(t, root, "manage/scripts/devzone-create.sh", "g")
+	writeFile(t, root, "core/manage/scripts/devzone-create.sh", "g")
 	writeFile(t, root, "bin/devzone-linux-amd64", "not copied")
 	writeFile(t, root, "manage/test/update.bats", "not copied")
 	return root
@@ -69,7 +69,7 @@ func TestPackageFilesListsOnlyCopiedFiles(t *testing.T) {
 		"LICENSE",
 		"Makefile",
 		"README.md",
-		"manage/scripts/devzone-create.sh",
+		"core/manage/scripts/devzone-create.sh",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("PackageFiles = %q, want %q", got, want)
@@ -81,8 +81,8 @@ func TestPackageFilesListsOnlyCopiedFiles(t *testing.T) {
 func TestWriteThenRead(t *testing.T) {
 	folder := t.TempDir()
 	writeFile(t, folder, "Makefile", "make")
-	writeFile(t, folder, "manage/scripts/x.sh", "x")
-	if err := Write(folder, "1.2.3", []string{"Makefile", "manage/scripts/x.sh"}); err != nil {
+	writeFile(t, folder, "core/manage/scripts/x.sh", "x")
+	if err := Write(folder, "1.2.3", []string{"Makefile", "core/manage/scripts/x.sh"}); err != nil {
 		t.Fatal(err)
 	}
 	if v := FolderVersion(folder); v != "1.2.3" {
@@ -96,7 +96,7 @@ func TestWriteThenRead(t *testing.T) {
 	if _, ok := ManifestChecksum(folder, "LICENSE"); ok {
 		t.Fatal("a file absent from the manifest was found")
 	}
-	if got := ManifestFiles(folder); !reflect.DeepEqual(got, []string{"Makefile", "manage/scripts/x.sh"}) {
+	if got := ManifestFiles(folder); !reflect.DeepEqual(got, []string{"Makefile", "core/manage/scripts/x.sh"}) {
 		t.Fatalf("ManifestFiles = %q", got)
 	}
 	if v := FolderVersion(t.TempDir()); v != UnknownVersion {

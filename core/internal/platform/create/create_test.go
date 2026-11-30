@@ -33,7 +33,7 @@ func TestCreateKubernetesRecordedNoStart(t *testing.T) {
 		t.Fatalf(".argocd.conf:\n%s", conf)
 	}
 	for _, f := range []string{"Makefile", ".gitignore", ".devzone.version",
-		"manage/scripts/uninstall.sh", "workspace/.gitkeep"} {
+		"core/manage/scripts/uninstall.sh", "src/.gitkeep"} {
 		if !fileExists(filepath.Join(target, filepath.FromSlash(f))) {
 			t.Fatalf("%s missing in %s", f, target)
 		}

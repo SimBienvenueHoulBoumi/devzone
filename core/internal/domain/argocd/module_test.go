@@ -40,7 +40,7 @@ func newModFixture(t *testing.T) *modFixture {
 	t.Setenv("DEVZONE_WORKSPACE", "")
 	t.Setenv("DEVZONE_CONTEXT", "")
 	t.Setenv("HOME", t.TempDir())
-	if err := os.MkdirAll(filepath.Join(root, "workspace"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "src"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte("argocd=off\ncluster=docker-desktop\n"), 0o644); err != nil {
@@ -51,7 +51,7 @@ func newModFixture(t *testing.T) *modFixture {
 		t.Fatal(err)
 	}
 	r := fake.New()
-	f := &modFixture{r: r, root: root, state: filepath.Join(root, ".devzone.modules"), secrets: filepath.Join(root, "workspace", ".argocd")}
+	f := &modFixture{r: r, root: root, state: filepath.Join(root, ".devzone.modules"), secrets: filepath.Join(root, ".devzone", "secrets", "argocd")}
 	// common kubectl responses
 	r.On("kubectl", []string{"config", "get-contexts", "-o", "name"},
 		fexec.Result{Stdout: []byte(mgmtContext(f) + "\n" + fexec.ContextName() + "\n")})

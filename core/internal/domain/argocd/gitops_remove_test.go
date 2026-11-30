@@ -102,7 +102,7 @@ func TestRemoveApplicationFileWithoutRepositoryDoesNothing(t *testing.T) {
 // header as the other GitOps calls, and not through gh.
 func TestRemoveApplicationFileGitLabDeletesFile(t *testing.T) {
 	f := gitopsFixture(t, "[argocd]\nprovider = gitlab\nrepo = https://gitlab.localhost/devzone/devzone-argocd.git\n")
-	dir := filepath.Join(f.root, "workspace", ".gitlab")
+	dir := filepath.Join(f.root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}

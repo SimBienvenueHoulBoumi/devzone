@@ -14,7 +14,7 @@ import (
 
 // gitlabGitopsRootToken returns the GitLab root token for Argo CD access.
 func (m *module) gitlabGitopsRootToken() string {
-	file := filepath.Join(m.root, "workspace", ".gitlab", "root-token")
+	file := filepath.Join(m.root, ".devzone", "secrets", "gitlab-token")
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return ""
@@ -123,7 +123,7 @@ func urlPathEscape(s string) string {
 func (m *module) gitlabGitopsPut(path, file, message string) int {
 	token := m.gitlabGitopsRootToken()
 	if token == "" {
-		fmt.Fprintf(m.errOut, "✖ GitLab root token missing (%s/workspace/.gitlab/root-token): devzone enable gitlab\n", m.root)
+		fmt.Fprintf(m.errOut, "✖ GitLab root token missing (%s/.devzone/secrets/gitlab-token): devzone enable gitlab\n", m.root)
 		return 1
 	}
 	id := m.gitlabGitopsProjectID()

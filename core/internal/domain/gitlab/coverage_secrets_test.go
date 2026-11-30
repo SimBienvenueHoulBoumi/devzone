@@ -13,7 +13,7 @@ import (
 
 // TestSecrets600NeverShownNorInArguments checks the four secrets of the
 // instance and the Rails secret: all 600, never displayed, never an argument
-// of a command (gitlab.bats "secrets in workspace/.gitlab").
+// of a command (gitlab.bats "secrets in .devzone/secrets/gitlab").
 func TestSecrets600NeverShownNorInArguments(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
@@ -21,11 +21,11 @@ func TestSecrets600NeverShownNorInArguments(t *testing.T) {
 		t.Fatalf("install: code = %d, stderr = %q", code, f.errStr())
 	}
 	for _, name := range []string{"root-password", "root-token", "runner-token", "dev-password", "rails-secret.yaml"} {
-		if mode := f.modeOf("workspace/.gitlab/" + name); mode != "600" {
+		if mode := f.modeOf(".devzone/secrets/gitlab/" + name); mode != "600" {
 			t.Errorf("%s mode = %q, want 600", name, mode)
 		}
 	}
-	if got := f.readFile("workspace/.gitlab/root-password"); got != "password123" {
+	if got := f.readFile(".devzone/secrets/gitlab/root-password"); got != "password123" {
 		t.Errorf("root-password = %q", got)
 	}
 	for _, secret := range []string{"password123", "token-root-secret", "token-runner-secret"} {
@@ -47,14 +47,14 @@ func TestSecretsApplyBeforeApplicationOnReinstall(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.r.On("kubectl", nil, exec.Result{})
-	f.writeFile("workspace/.gitlab/rails-secret.yaml", `{"kind":"Secret"}`+"\n")
+	f.writeFile(".devzone/secrets/gitlab/rails-secret.yaml", `{"kind":"Secret"}`+"\n")
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("install: code = %d, stderr = %q", code, f.errStr())
 	}
 	apply, application := -1, -1
 	for i, call := range f.r.Calls() {
 		line := call.Name + " " + strings.Join(call.Args, " ")
-		if strings.Contains(line, "apply -f "+f.root+"/workspace/.gitlab/rails-secret.yaml") {
+		if strings.Contains(line, "apply -f "+f.root+"/.devzone/secrets/gitlab/rails-secret.yaml") {
 			apply = i
 		}
 		if strings.Contains(line, "contents/apps%2Fdevzone-gitlab.yaml") && application < 0 {
@@ -75,13 +75,13 @@ func TestNewPasswordDevNeverInArguments(t *testing.T) {
 	if code := f.run("new-password", "dev"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
-	if mode := f.modeOf("workspace/.gitlab/dev-password"); mode != "600" {
+	if mode := f.modeOf(".devzone/secrets/gitlab/dev-password"); mode != "600" {
 		t.Errorf("dev-password mode = %q, want 600", mode)
 	}
 	if f.outStr() != f.root+"/.password\n" {
 		t.Errorf("output = %q", f.outStr())
 	}
-	pass := f.readFile("workspace/.gitlab/dev-password")
+	pass := f.readFile(".devzone/secrets/gitlab/dev-password")
 	if !strings.Contains(f.readFile(".password"), "\tdev\t"+pass) {
 		t.Errorf(".password = %q", f.readFile(".password"))
 	}
@@ -193,7 +193,7 @@ func TestSeedRunnerTokenNeverShown(t *testing.T) {
 	f := newFixture(t)
 	f.programSeed()
 	f.r.On("kubectl", nil, exec.Result{})
-	f.writeFile("workspace/.gitlab/runner-token", "token-runner-secret")
+	f.writeFile(".devzone/secrets/gitlab/runner-token", "token-runner-secret")
 	testBaseURL = serverOf(t, map[string]string{
 		"/api/v4/user/runners": `{"token":"token-runner-secret"}`,
 	}).URL

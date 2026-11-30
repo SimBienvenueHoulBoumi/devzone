@@ -123,7 +123,7 @@ func (f *fixture) reset() {
 }
 
 // secretsDir returns the secret folder of the root.
-func (f *fixture) secretsDir() string { return filepath.Join(f.root, "workspace", ".gitlab") }
+func (f *fixture) secretsDir() string { return filepath.Join(f.root, ".devzone", "secrets", "gitlab") }
 
 // writeFile writes a file of the root (0o600 for secrets).
 func (f *fixture) writeFile(rel, content string) {

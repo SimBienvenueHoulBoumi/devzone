@@ -22,7 +22,7 @@ func statusFixture(t *testing.T) (root, script, stateFile string, r stubRunner) 
 	r.program(nil, 0, "", "git", "config", "--get", "user.email")
 	r.program(nil, 1, "not logged in\n", "gh", "auth", "status")
 	r.program(nil, 0, "", "bash", filepath.Join(root, "manage", "scripts", "ci", "versions.sh"), "--installees")
-	r.program(nil, 0, "", "git", "-C", filepath.Join(root, "workspace", "repo"), "worktree", "list", "--porcelain")
+	r.program(nil, 0, "", "git", "-C", filepath.Join(root, "src", "repo"), "worktree", "list", "--porcelain")
 	r.program(nil, 0, "", script, "kube", "saved")
 	r.program(nil, 0, "", script, "cluster", "clean", "--quiet")
 	r.program(nil, 0, "", "kind", "get", "clusters")
@@ -123,7 +123,7 @@ func TestStatusToolsAndWorktrees(t *testing.T) {
 	t.Run("missing worktree", func(t *testing.T) {
 		root, _, _, r := statusFixture(t)
 		absent := filepath.Join(root, "wt-absent")
-		r.program(nil, 0, "worktree "+absent+"\n", "git", "-C", filepath.Join(root, "workspace", "repo"), "worktree", "list", "--porcelain")
+		r.program(nil, 0, "worktree "+absent+"\n", "git", "-C", filepath.Join(root, "src", "repo"), "worktree", "list", "--porcelain")
 		contains(t, runStatusText(t, r), "  ⚠ worktree        "+absent+" absent here", "never git worktree prune")
 	})
 	t.Run("present worktree", func(t *testing.T) {
@@ -132,7 +132,7 @@ func TestStatusToolsAndWorktrees(t *testing.T) {
 		if err := os.MkdirAll(present, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		r.program(nil, 0, "worktree "+present+"\n", "git", "-C", filepath.Join(root, "workspace", "repo"), "worktree", "list", "--porcelain")
+		r.program(nil, 0, "worktree "+present+"\n", "git", "-C", filepath.Join(root, "src", "repo"), "worktree", "list", "--porcelain")
 		if strings.Contains(runStatusText(t, r), "  ⚠ worktree") {
 			t.Fatal("a present worktree must not be reported")
 		}

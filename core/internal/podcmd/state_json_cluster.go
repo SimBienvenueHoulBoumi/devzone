@@ -149,7 +149,7 @@ func worktreeRepos(root string) []string {
 	if _, err := os.Stat(filepath.Join(root, ".git")); err == nil {
 		repos = append(repos, root)
 	}
-	workspace := filepath.Join(root, "workspace")
+	workspace := filepath.Join(root, "src")
 	var found []string
 	_ = filepath.WalkDir(workspace, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {

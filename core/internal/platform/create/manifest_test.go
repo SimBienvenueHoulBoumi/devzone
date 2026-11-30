@@ -53,7 +53,7 @@ func TestWriteManifest(t *testing.T) {
 		t.Fatalf("not sorted: %v", rels)
 	}
 	for _, want := range []string{"Makefile", "README.md", "LICENSE", ".gitattributes",
-		".devcontainer/devzone", "manage/scripts/uninstall.sh"} {
+		".devcontainer/devzone", "core/manage/scripts/uninstall.sh"} {
 		if !strings.Contains(string(data), "  "+want+"\n") {
 			t.Fatalf("%s not listed:\n%s", want, data)
 		}
@@ -87,7 +87,7 @@ func TestCopyPackage(t *testing.T) {
 	if err := copyPackage(pkg, target); err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join(target, "manage", "scripts", "uninstall.sh"))
+	data, err := os.ReadFile(filepath.Join(target, "core", "manage", "scripts", "uninstall.sh"))
 	if err != nil || string(data) != "#!/usr/bin/env bash\n" {
 		t.Fatalf("uninstall.sh %q %v", data, err)
 	}

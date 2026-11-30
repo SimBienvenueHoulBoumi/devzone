@@ -10,7 +10,7 @@ import (
 
 // secretsDir returns the folder of the secrets of the module (600 files).
 func (r *run) secretsDir() string {
-	return r.root + "/workspace/.gitlab"
+	return r.root + "/.devzone/secrets/gitlab"
 }
 
 // railsFile returns the path of the kept Rails secret manifest.

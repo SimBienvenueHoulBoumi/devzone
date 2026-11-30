@@ -15,7 +15,7 @@ func TestDeleteData(t *testing.T) {
 	f := newFixture(t)
 	f.activeOn("host-cluster")
 	f.onAdmin("host-cluster", []string{"delete", "namespace", ns, "--wait=true"}, exec.Result{})
-	secrets := filepath.Join(f.root, "workspace", ".mysql")
+	secrets := filepath.Join(f.root, ".devzone", "secrets", "mysql")
 	if err := os.MkdirAll(secrets, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestDeleteData(t *testing.T) {
 	if _, err := os.Stat(marker); !os.IsNotExist(err) {
 		t.Fatalf("failure marker kept: %v", err)
 	}
-	if !strings.Contains(f.out.String(), "✔ namespace devzone-mysql and volume deleted; workspace/.mysql/root.env kept") {
+	if !strings.Contains(f.out.String(), "✔ namespace devzone-mysql and volume deleted; .devzone/secrets/mysql/root.env kept") {
 		t.Fatalf("output = %q", f.out.String())
 	}
 }

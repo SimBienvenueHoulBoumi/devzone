@@ -19,7 +19,7 @@ func shellApp(t *testing.T) (appDir, actions, state string) {
 	bin := filepath.Join(tmp, "bin")
 	root := filepath.Join(tmp, "racine")
 	state = filepath.Join(tmp, "modules")
-	for _, dir := range []string{app, bin, root, filepath.Join(app, "bin"), filepath.Join(app, "catalog"), filepath.Join(app, "ai"), filepath.Join(root, "workspace")} {
+	for _, dir := range []string{app, bin, root, filepath.Join(app, "bin"), filepath.Join(app, "catalog"), filepath.Join(app, "ai"), filepath.Join(root, "src")} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}

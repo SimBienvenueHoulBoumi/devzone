@@ -75,7 +75,7 @@ func TestCreate(t *testing.T) {
 			t.Errorf("SQL %q misses %q", sql, want)
 		}
 	}
-	path := filepath.Join(f.root, "workspace", ".mysql", "datayer.env")
+	path := filepath.Join(f.root, ".devzone", "secrets", "mysql", "datayer.env")
 	data, _ := os.ReadFile(path)
 	for _, line := range []string{"MYSQL_HOST=127.0.0.1", "MYSQL_PORT=3306", "MYSQL_USER=datayer",
 		"MYSQL_PASSWORD=mdpmysql1", "MYSQL_URL=jdbc:mysql://127.0.0.1:3306/datayer"} {
@@ -104,7 +104,7 @@ func TestCreateKeepsPassword(t *testing.T) {
 	f := newFixture(t)
 	f.activeOn("host-cluster")
 	f.rootReady("mdproot")
-	path := filepath.Join(f.root, "workspace", ".mysql", "datayer.env")
+	path := filepath.Join(f.root, ".devzone", "secrets", "mysql", "datayer.env")
 	for i := 0; i < 2; i++ {
 		if code := Run(nil, f.opts, []string{"create", "datayer"}); code != 0 {
 			t.Fatalf("create: code %d", code)

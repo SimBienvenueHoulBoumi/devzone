@@ -9,7 +9,13 @@
   },
   "homepage": "https://github.com/SimBienvenueHoulBoumi/devzone#readme",
   "bugs": "https://github.com/SimBienvenueHoulBoumi/devzone/issues",
-  "keywords": ["devcontainer", "docker", "kubernetes", "repowarden", "environnement"],
+  "keywords": [
+    "devcontainer",
+    "docker",
+    "kubernetes",
+    "repowarden",
+    "environnement"
+  ],
   "bin": {
     "devzone": "manage/devzone"
   },

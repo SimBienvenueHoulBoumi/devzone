@@ -62,7 +62,7 @@ func TestCreate(t *testing.T) {
 			t.Errorf("SQL %q misses %q", sql, want)
 		}
 	}
-	path := filepath.Join(f.root, "workspace", ".postgres", "taskmanager.env")
+	path := filepath.Join(f.root, ".devzone", "secrets", "postgres", "taskmanager.env")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -90,7 +90,7 @@ func TestCreate(t *testing.T) {
 func TestCreateKeepsPassword(t *testing.T) {
 	f := newFixture(t)
 	f.activeOn("host-cluster")
-	path := filepath.Join(f.root, "workspace", ".postgres", "taskmanager.env")
+	path := filepath.Join(f.root, ".devzone", "secrets", "postgres", "taskmanager.env")
 	for _, code := range []int{Run(nil, f.opts, []string{"create", "taskmanager"}),
 		Run(nil, f.opts, []string{"create", "taskmanager"})} {
 		if code != 0 {
