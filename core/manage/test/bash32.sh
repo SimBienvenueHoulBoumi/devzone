@@ -15,7 +15,6 @@ else
     dir="."
 fi
 SCRIPT_DIR="$(cd "$dir" && pwd)"
-RACINE="$(cd "$SCRIPT_DIR/../.." && pwd)"
 RACINE_GIT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 WORKFLOW="$RACINE_GIT/.github/workflows/fonctionnel.yml"
 
