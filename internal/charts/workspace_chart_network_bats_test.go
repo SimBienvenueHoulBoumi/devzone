@@ -10,7 +10,7 @@ import (
 )
 
 // TestWorkspaceNetworkBats ports the network and role cases of the former
-// workspace-without-docker suite.
+// workspace chart suite without an engine sidecar.
 func TestWorkspaceNetworkBats(t *testing.T) {
 	t.Run("network: no declared port (no containerPort, no hostPort) and no exposed engine API port", func(t *testing.T) {
 		rendered := wsRender(t)

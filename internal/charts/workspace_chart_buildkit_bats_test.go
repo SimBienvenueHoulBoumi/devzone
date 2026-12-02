@@ -10,7 +10,7 @@ import (
 )
 
 // TestWorkspaceBuildkitBats ports the BuildKit sidecar cases of the former
-// workspace-without-docker suite.
+// workspace chart suite without an engine sidecar.
 func TestWorkspaceBuildkitBats(t *testing.T) {
 	buildkit := func(t *testing.T, args ...string) string {
 		t.Helper()
