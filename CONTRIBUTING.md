@@ -3,7 +3,7 @@
 ## Languages
 
 - The **code** is in English: identifiers, file names, comments, tests, messages and CLI commands.
-- The **documentation** is in English too: README, `manage/docs/` and this file.
+- The **documentation** is in English too: README, `core/lib/manage/docs/` and this file.
 
 ## Progressive switch by batch (#502)
 
@@ -11,7 +11,7 @@ All tracked code files are written in English. The Go checks `go run ./cmd/devzo
 
 ## devzone charts
 
-Each devzone service has a chart `charts/devzone-<service>`: folder name, `Chart.yaml`, common values and labels are fixed by the convention in [manage/docs/reference.md](manage/docs/reference.md#devzone-chart-convention).
+Each devzone service has a chart `charts/devzone-<service>`: folder name, `Chart.yaml`, common values and labels are fixed by the convention in [core/lib/manage/docs/reference.md](core/lib/manage/docs/reference.md#devzone-chart-convention).
 The check `devzone-checks charts` verifies it.
 
 ## Shell script variables
