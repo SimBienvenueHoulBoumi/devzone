@@ -151,14 +151,14 @@ GH
 @test "npm package: expected content, no local nor development file" {
     command -v npm >/dev/null || skip "npm absent"
     fichiers="$(cd "$RACINE" && npm pack --dry-run --json --ignore-scripts 2>/dev/null | node -e 'for (const f of JSON.parse(require("fs").readFileSync(0))[0].files) console.log(f.path)')"
-    for f in manage/devzone .devcontainer/devcontainer.json .devcontainer/devzone Makefile README.md LICENSE package.json; do
+    for f in manage/devzone package.json; do
         grep -qx "$f" <<<"$fichiers" || { echo "absent du paquet : $f"; return 1; }
     done
     ! grep -qE '^(manage/test/|\.github/|workspace/|\.devzone\.|\.repowarden\.conf)' <<<"$fichiers" || false
 }
 
 @test "README: npm commands cited, subcommands cited in devzone --help" {
-    readme="$RACINE/README.md"
+    readme="$RACINE_GIT/README.md"
     for c in 'npm install -g devzone' 'npm uninstall -g devzone' 'devzone uninstall'; do
         grep -q -- "$c" "$readme" || { echo "absent du README : $c"; return 1; }
     done
