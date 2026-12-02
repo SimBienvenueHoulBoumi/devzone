@@ -7,8 +7,8 @@
 # Deploying the workspace goes through Argo CD, which only serves published charts; it is covered by the Go tests, not by this scenario.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ROOT_GIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+ROOT_GIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 CLUSTER="${DEVZONE_KIND_CLUSTER:-devzone-ci}"
 IMAGE="${DEVZONE_WORKSPACE_IMAGE:-devzone-workspace:ci}"
 TMP="$(mktemp -d)"
@@ -60,13 +60,13 @@ mkdir -p "$DEVZONE_DIR/workspace"
 cp "$ROOT/.gitignore" "$DEVZONE_DIR/.gitignore" 2>/dev/null || true
 cp -R "$ROOT_GIT/.devcontainer" "$DEVZONE_DIR/.devcontainer"
 cp -R "$ROOT/charts" "$DEVZONE_DIR/charts"
-cp -R "$ROOT/manage" "$DEVZONE_DIR/manage"
+cp -R "$ROOT/lib/manage" "$DEVZONE_DIR/manage"
 cp "$ROOT/package.json" "$DEVZONE_DIR/package.json"
 cp "$ROOT/Makefile" "$DEVZONE_DIR/Makefile" 2>/dev/null || true
 ok "devzone folder prepared"
 
 echo "▶ Go program of the workspace commands"
-(cd "$ROOT" && go build -o "$TMP/devzone-go" ./cmd/devzone) || exit 1
+(cd "$ROOT" && go build -o "$TMP/devzone-go" ./lib/cmd/devzone) || exit 1
 ok "Go program built"
 
 echo
