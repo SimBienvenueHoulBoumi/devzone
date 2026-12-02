@@ -135,22 +135,21 @@ func TestFunctionalWorkflowIaArm64Job(t *testing.T) {
 }
 
 // TestFunctionalWorkflowBatsJob checks the bats job block of the functional
-// workflow.
+// workflow. Bats tests were ported to Go (#1084); the job is now a no-op.
 func TestFunctionalWorkflowBatsJob(t *testing.T) {
 	block := jobBlock(workflowContent(t), "bats")
 	for _, want := range []string{
-		"os: ubuntu-latest, shard: 1, total: 4",
-		"os: ubuntu-latest, shard: 4, total: 4",
-		"os: macos-latest",
-		"runs-on: ${{ matrix.os }}",
-		"bats@",
-		`manage/test/shard.sh "$SHARD" "$TOTAL"`,
-		`BASH_VERSINFO[0]}" = 3`,
-		"manage/test/cli.bats",
-		"manage/test/ci-container.bats",
+		"name: bats",
+		"runs-on: ubuntu-latest",
+		"Bats migrated to Go",
 	} {
 		if !strings.Contains(block, want) {
 			t.Fatalf("the bats job block lacks %q", want)
+		}
+	}
+	for _, unwanted := range []string{"npx --yes bats", "manage/test/shard.sh"} {
+		if strings.Contains(block, unwanted) {
+			t.Fatalf("the bats job block still contains %q", unwanted)
 		}
 	}
 }
