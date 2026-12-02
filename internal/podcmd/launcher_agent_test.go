@@ -46,9 +46,14 @@ func TestCIWorkflowBatsFilesExist(t *testing.T) {
 		"manage/test/tools.bats":               true,
 		"manage/test/versions-tools-plan.bats": true,
 	}
+	// The bats of ticket #1084 are ported in Go and deleted one by one; the
+	// workflow citation of the deleted file must not fail this guard in between.
+	removedBy1084 := map[string]bool{
+		"manage/test/ci-container.bats": true,
+	}
 	re := regexp.MustCompile(`manage/test/[A-Za-z0-9_.-]+\.bats`)
 	for _, name := range re.FindAllString(string(data), -1) {
-		if removedBy886[name] {
+		if removedBy886[name] || removedBy1084[name] {
 			continue
 		}
 		if _, err := os.Stat(filepath.Join("..", "..", name)); err != nil {
