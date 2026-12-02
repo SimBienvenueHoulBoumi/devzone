@@ -62,7 +62,7 @@ sha256_of() {
 # Copies package root files into core/ so npm pack (run from core/) includes them.
 copy_root_files() {
     for f in .devcontainer Makefile .gitattributes README.md LICENSE; do
-        rm -rf "$CORE_ROOT/$f"
+        rm -rf "${CORE_ROOT:?}/$f"
         cp -a "$REPO_ROOT/$f" "$CORE_ROOT/$f"
     done
 }
