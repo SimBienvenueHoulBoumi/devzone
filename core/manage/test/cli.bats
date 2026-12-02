@@ -17,13 +17,13 @@ setup() {
     run bash "$CLI" mon-devzone --kubernetes
     [ "$status" -eq 0 ]
     [[ "$output" == *"created in"* ]] || false
-    for f in .devcontainer/devcontainer.json .devcontainer/devzone Makefile .gitattributes README.md LICENSE workspace/.gitkeep .gitignore .devzone.version; do
+    for f in .devcontainer/devcontainer.json .devcontainer/devzone Makefile .gitattributes README.md LICENSE src/.gitkeep .gitignore .devzone.version; do
         [ -e "mon-devzone/$f" ] || { echo "manquant : $f"; return 1; }
     done
     # Neither the npm command nor the tests in a devzone
     [ ! -e mon-devzone/manage/devzone ]
     [ ! -e mon-devzone/manage/test ]
-    grep -q '^workspace/\*$' mon-devzone/.gitignore
+    grep -q '^src/\*$' mon-devzone/.gitignore
     grep -qx '.devzone.backup/' mon-devzone/.gitignore
 }
 

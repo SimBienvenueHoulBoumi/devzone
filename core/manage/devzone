@@ -18,6 +18,7 @@ case "$SCRIPT" in
     [A-Za-z]:[\\/]*) SCRIPT="$(cygpath -u "$SCRIPT" 2>/dev/null || echo "${SCRIPT//\\//}")" ;;
 esac
 PAQUET="$(cd "$(dirname "$(readlink -f "$SCRIPT" 2>/dev/null || echo "$SCRIPT")")/.." && pwd)"
+PAQUET_GIT="$(cd "$(dirname "$(readlink -f "$SCRIPT" 2>/dev/null || echo "$SCRIPT")")/../.." && pwd)"
 # Version of the package (package.json next to manage/)
 version() {
     # Path passed as an argument to node, never written in the JavaScript code of -p:
@@ -232,6 +233,6 @@ case "${1:-}" in
             exit 2
         fi
         # Creation lives in Go (#884): the shell only names the folder and the package
-        DEVZONE_PAQUET="$PAQUET" "${DEVZONE_HOST_BIN:?devzone: Go program not found (DEVZONE_HOST_BIN), run it through manage/devzone}" create-workstation "$1" "${@:2}"
+        DEVZONE_PAQUET="$PAQUET_GIT" "${DEVZONE_HOST_BIN:?devzone: Go program not found (DEVZONE_HOST_BIN), run it through manage/devzone}" create-workstation "$1" "${@:2}"
         ;;
 esac
