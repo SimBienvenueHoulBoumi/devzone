@@ -53,7 +53,6 @@ type fixture struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	root := t.TempDir()
-	_ = config.EnsureDirs(root)
 	f := &fixture{t: t, r: fake.New(), clock: &fakeClock{t: time.Unix(0, 0)}, root: root,
 		home: filepath.Join(root, "home"), tmp: filepath.Join(root, "tmp")}
 	f.clones, f.platform, f.repow = filepath.Join(f.tmp, "clones"),
@@ -68,7 +67,6 @@ func newFixture(t *testing.T) *fixture {
 	f.write(filepath.Join(secrets, "root-token"), "token-root-secret\n")
 	f.hosts = filepath.Join(f.root, "hosts")
 	f.write(f.hosts, "127.0.0.1 localhost\n127.0.0.1\tgitlab.localhost # devzone:gitlab\n")
-	f.write(config.Modules(f.root), "")
 	f.write(filepath.Join(f.clones, "id_ed25519.pub"), "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI test@devzone\n")
 	for key, value := range map[string]string{
 		"DEVZONE_ROOT": root, "DEVZONE_STATE": config.Modules(root),
@@ -84,7 +82,6 @@ func newFixture(t *testing.T) *fixture {
 
 // write creates a file of the fixture with restricted rights.
 func (f *fixture) write(path, content string) {
-	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		f.t.Fatal(err)
 	}

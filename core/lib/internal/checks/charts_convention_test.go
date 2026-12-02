@@ -64,11 +64,8 @@ spec:
   ports:
     - port: {{ .Values.port }}
 `
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "Chart.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "Chart.yaml"), []byte(chart), 0o644)
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "values.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "values.yaml"), []byte(values), 0o644)
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "templates", "service.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "templates", "service.yaml"), []byte(template), 0o644)
 }
 
@@ -89,11 +86,8 @@ dependencies:
     version: 10.14.0
     repository: oci://ghcr.io/argoproj/argo-helm
 `
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "Chart.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "Chart.yaml"), []byte(chart), 0o644)
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "Chart.lock")), 0o755)
 	os.WriteFile(filepath.Join(d, "Chart.lock"), []byte("dependencies: []\n"), 0o644)
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "values.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "values.yaml"), []byte("argo-cd:\n  dex:\n    enabled: false\n"), 0o644)
 }
 
@@ -126,7 +120,6 @@ func TestChartsNameDifferentFromFolder(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "Chart.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "name: devzone-demo", "name: demo", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, `✖ charts/devzone-demo : Chart.yaml name must be "devzone-demo"`) {
@@ -150,7 +143,6 @@ func TestChartsTypeOtherThanApplication(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "Chart.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "type: application", "type: library", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "Chart.yaml type must be application") {
@@ -164,7 +156,6 @@ func TestChartsVersionNotSemver(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "Chart.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "version: 0.1.0", "version: one", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "Chart.yaml version must be semver") {
@@ -179,7 +170,6 @@ func TestChartsEmptyAppVersionOrDescription(t *testing.T) {
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), `appVersion: "1.0"`, `appVersion: ""`, 1))
 	data = []byte(strings.Replace(string(data), "description: Demo service of the convention tests (#554)\n", "", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "appVersion must not be empty") || !strings.Contains(out, "description must not be empty") {
@@ -193,7 +183,6 @@ func TestChartsLabelMissing(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "templates", "service.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "    app.kubernetes.io/part-of: devzone\n", "", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "templates/service.yaml: label app.kubernetes.io/part-of: devzone missing") {
@@ -207,7 +196,6 @@ func TestChartsHardcodedNamespace(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "templates", "service.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "namespace: {{ .Release.Namespace }}", "namespace: devzone-demo", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "namespace must be {{ .Release.Namespace }}, not hard-coded") {
@@ -219,7 +207,6 @@ func TestChartsSecretInTemplate(t *testing.T) {
 	chartsDir, _, opts := newChartsFixture(t)
 	goodService(t, chartsDir)
 	p := filepath.Join(chartsDir, "devzone-demo", "templates", "secret.yaml")
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, []byte("apiVersion: v1\nkind: Secret\nmetadata:\n  name: demo-admin\n"), 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "templates/secret.yaml: no Secret in a chart") {
@@ -233,9 +220,7 @@ func TestChartsIngressOrLoadBalancer(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "templates", "service.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "spec:", "spec:\n  type: LoadBalancer", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
-	_ = os.MkdirAll(filepath.Dir(filepath.Join(chartsDir, "devzone-demo", "templates", "ingress.yaml")), 0o755)
 	os.WriteFile(filepath.Join(chartsDir, "devzone-demo", "templates", "ingress.yaml"),
 		[]byte("apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: demo\n"), 0o644)
 	out, code := runChartsOpts(t, opts)
@@ -250,7 +235,6 @@ func TestChartsCommonKeyMissing(t *testing.T) {
 	p := filepath.Join(chartsDir, "devzone-demo", "values.yaml")
 	data, _ := os.ReadFile(p)
 	data = []byte(strings.Replace(string(data), "claim: donnees\n", "", 1))
-	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, data, 0o644)
 	out, code := runChartsOpts(t, opts)
 	if code != 1 || !strings.Contains(out, "values.yaml lacks the common key claim") {
