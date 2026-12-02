@@ -50,7 +50,7 @@ func firstLine(content string) string {
 // covers: the former extensions, plus any tracked file with a bash shebang.
 func isBashScript(path, firstLine string) bool {
 	switch path {
-	case ".devcontainer/devzone", "manage/devzone":
+	case ".devcontainer/devzone", "lib/manage/devzone":
 		return true
 	}
 	switch strings.TrimPrefix(filepath.Ext(path), ".") {

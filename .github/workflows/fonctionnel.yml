@@ -341,8 +341,9 @@ jobs:
       - name: charts convention (devzone-checks charts)
         working-directory: core
         run: go run ./lib/cmd/devzone-checks charts
-      - name: utf8 variables (core/lib/manage/scripts/ci/check-utf8-vars.sh)
-        run: bash core/lib/manage/scripts/ci/check-utf8-vars.sh
+      - name: utf8 variables (devzone-checks utf8)
+        working-directory: core
+        run: go run ./lib/cmd/devzone-checks/... utf8
 
   # Summary required to merge (requiredChecks): always run, never "skipped"
   # (GitHub would count a skipped job as passed)
