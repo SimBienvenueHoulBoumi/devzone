@@ -76,7 +76,7 @@ func packageFiles(pkg string) []string {
 		}
 		files = append(files, filesUnder(filepath.Join(root, base))...)
 	}
-	for _, base := range []string{"charts", "manage/scripts", "package.json"} {
+	for _, base := range []string{"manage/scripts", "package.json"} {
 		src := filepath.Join(pkg, "core", base)
 		if _, err := os.Stat(src); err != nil {
 			src = filepath.Join(pkg, base)
