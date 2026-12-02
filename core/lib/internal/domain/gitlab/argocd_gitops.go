@@ -18,15 +18,15 @@ func (r *run) gitopsWriteApp(name, manifest, message string) error {
 	if r.gitopsProvider() == "gitlab" {
 		return r.gitopsWriteFileGitLab("apps/"+name+".yaml", manifest, message)
 	}
-	return r.gitopsWriteFileGitHub(name, manifest, message)
+	return r.gitopsWriteFileGitHub("apps/"+name+".yaml", manifest, message)
 }
 
 // gitopsWriteFileGitHub writes a file of the GitOps repository through the
 // GitHub API of gh (gitops_put of gitops.sh): PUT when the file exists, POST
 // when it is new.
-func (r *run) gitopsWriteFileGitHub(name, content, message string) error {
+func (r *run) gitopsWriteFileGitHub(file, content, message string) error {
 	slug := strings.TrimSuffix(strings.TrimPrefix(r.gitopsRepo(), "https://github.com/"), ".git")
-	path := neturl.PathEscape("apps/" + name + ".yaml")
+	path := neturl.PathEscape(file)
 	sha := ""
 	if res, err := r.runner().Run(r.ctx, "gh",
 		[]string{"api", "repos/" + slug + "/contents/" + path, "--jq", ".sha"}, exec.Opts{}); err == nil {
@@ -102,4 +102,13 @@ func isHex(s string) bool {
 		}
 	}
 	return true
+}
+
+// gitopsWriteFile writes one file of the GitOps repository, on GitHub or GitLab
+// according to the provider designated in the configuration.
+func (r *run) gitopsWriteFile(file, content, message string) error {
+	if r.gitopsProvider() == "gitlab" {
+		return r.gitopsWriteFileGitLab(file, content, message)
+	}
+	return r.gitopsWriteFileGitHub(file, content, message)
 }

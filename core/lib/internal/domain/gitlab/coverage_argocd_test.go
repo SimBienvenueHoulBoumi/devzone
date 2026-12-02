@@ -43,6 +43,7 @@ func TestApplicationManifestFromConf(t *testing.T) {
 // Application with the repository of .devzone/config/argocd.conf in the API call.
 func TestGitOpsWriteUsesConfRepo(t *testing.T) {
 	f := newFixture(t)
+	installedApplication(f)
 	f.programInstallFull()
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
 	f.writeFile(".devzone/config/argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")

@@ -40,6 +40,9 @@ type Options struct {
 	Sleep           func(time.Duration)
 	RefreshTimeout  time.Duration
 	RefreshInterval time.Duration
+	// applicationProbe, when set, answers the read of the Application devzone-gitlab
+	// instead of the cluster: tests use it to describe an installed GitLab.
+	applicationProbe func() (argocd.ExistingApplication, bool, error)
 }
 
 // run holds the shared collaborators of one gitlab command run.
