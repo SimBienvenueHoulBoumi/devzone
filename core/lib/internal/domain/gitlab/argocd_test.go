@@ -34,6 +34,7 @@ func TestInstallArgoCDUnknownRevisionFails(t *testing.T) {
 // newest published tag containing the chart.
 func TestInstallArgoCDPublishedTag(t *testing.T) {
 	f := newFixture(t)
+	installedApplication(f)
 	f.programInstallFull()
 	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
@@ -108,6 +109,7 @@ func TestGitopsRepo(t *testing.T) {
 // no direct apply of the service Application reaches the cluster.
 func TestApplicationApplyGitOpsRepo(t *testing.T) {
 	f := newFixture(t)
+	installedApplication(f)
 	f.programInstallFull()
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
 	f.writeFile(".devzone/config/argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")

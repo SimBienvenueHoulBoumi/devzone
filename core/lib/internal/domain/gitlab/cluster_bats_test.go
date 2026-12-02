@@ -101,6 +101,7 @@ func runLauncher(t *testing.T, fx *launcherFixture, args ...string) scripttest.R
 func newClusterFixture(t *testing.T) *launcherFixture {
 	t.Helper()
 	fx := &launcherFixture{t: t, tmp: t.TempDir()}
+	copyWrapperValues(t, fx.tmp)
 	fx.root = filepath.Join(fx.tmp, "racine")
 	fx.state = filepath.Join(fx.tmp, "modules")
 	fx.clusters = filepath.Join(fx.tmp, "clusters")

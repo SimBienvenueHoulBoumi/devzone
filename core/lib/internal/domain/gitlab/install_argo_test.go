@@ -2,7 +2,6 @@ package gitlab
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
 	"os"
 	"strings"
@@ -15,26 +14,6 @@ import (
 
 // writtenApplicationManifest returns the manifest that install wrote into the
 // GitOps repository, failing the test when no write was recorded.
-func writtenApplicationManifest(t *testing.T, f *fixture) string {
-	t.Helper()
-	for _, c := range f.r.Calls() {
-		if c.Name != "gh" {
-			continue
-		}
-		for _, arg := range c.Args {
-			if !strings.HasPrefix(arg, "content=") {
-				continue
-			}
-			data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(arg, "content="))
-			if err != nil {
-				t.Fatal(err)
-			}
-			return string(data)
-		}
-	}
-	t.Fatalf("no Application written in %v", f.calls())
-	return ""
-}
 
 // assertNoApplicationApply checks that no test wrote the service Application
 // straight into the cluster: Argo CD must apply the file from the repository.
@@ -128,6 +107,7 @@ func TestInstallArgoCDAbsentStopsBeforeWrites(t *testing.T) {
 // cannot suppress the Application when the namespace exists in the cluster.
 func TestInstallClusterOverridesLocalStateOff(t *testing.T) {
 	f := newFixture(t)
+	installedApplication(f)
 	f.programInstallFull()
 	f.writeFile(".devzone/config/modules", "argocd=off\n")
 	if code := f.run("install"); code != 0 {
@@ -143,23 +123,20 @@ func TestInstallClusterOverridesLocalStateOff(t *testing.T) {
 // TestInstallFirstApplicationAutomatedWithoutPruning checks that a first
 // deployment declares the Application with automated sync, without prune and
 // without self-heal, as before.
-func TestInstallFirstApplicationAutomatedWithoutPruning(t *testing.T) {
+// checks that the first installation is synchronised by hand and never prunes.
+func TestInstallFirstApplicationManualWithoutPruning(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
-		"get", "application.argoproj.io", "devzone-gitlab", "-o", "json"}, exec.Result{Code: 1, Stderr: []byte("Error from server (NotFound): not found")})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
 	manifest := writtenApplicationManifest(t, f)
-	for _, want := range []string{"    automated:\n      prune: false\n      selfHeal: false\n", "      - PruneLast=true"} {
-		if !strings.Contains(manifest, want) {
-			t.Errorf("first install lacks %q:\n%s", want, manifest)
-		}
+	if !strings.Contains(manifest, "      - PruneLast=true") {
+		t.Errorf("first install lacks PruneLast:\n%s", manifest)
 	}
-	for _, forbidden := range []string{"prune: true", "selfHeal: true"} {
+	for _, forbidden := range []string{"automated:", "prune: true", "selfHeal: true"} {
 		if strings.Contains(manifest, forbidden) {
-			t.Errorf("first install must not prune or self-heal:\n%s", manifest)
+			t.Errorf("first install must be synchronised by hand and never prune: %q\n%s", forbidden, manifest)
 		}
 	}
 }
@@ -168,6 +145,7 @@ func TestInstallFirstApplicationAutomatedWithoutPruning(t *testing.T) {
 // stops the installation and names the Application and the repository.
 func TestInstallGitOpsWriteFailureStops(t *testing.T) {
 	f := newFixture(t)
+	installedApplication(f)
 	f.programInstallFull()
 	f.r.OnError("gh", nil, exec.Result{}, errors.New("repository write refused"))
 	if code := f.run("install"); code == 0 {
@@ -184,6 +162,7 @@ func TestInstallGitOpsWriteFailureStops(t *testing.T) {
 // a hard refresh and waits for the revision without applying anything itself.
 func TestInstallUsesEnvRepoWithoutConfigFile(t *testing.T) {
 	f := newFixture(t)
+	installedApplication(f)
 	f.programInstallFull()
 	if _, err := os.Stat(f.root + "/.devzone/config/argocd.conf"); !os.IsNotExist(err) {
 		t.Fatalf("an Argo CD config file exists: %v", err)
@@ -242,4 +221,14 @@ func TestInstallWithoutGitOpsRepoStopsBeforeWrites(t *testing.T) {
 			t.Errorf("repository called without an address: %v", f.calls())
 		}
 	}
+}
+
+// hasArgContaining tells whether one argument of a call contains s.
+func hasArgContaining(args []string, s string) bool {
+	for _, a := range args {
+		if strings.Contains(a, s) {
+			return true
+		}
+	}
+	return false
 }
