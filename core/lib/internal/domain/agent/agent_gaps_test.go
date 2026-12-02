@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -13,6 +14,7 @@ func TestAgentAllModelsExcluded(t *testing.T) {
 	os.MkdirAll(s.state, 0o755)
 	// exclude all models
 	for _, m := range FreeModelsDefault {
+		_ = os.MkdirAll(filepath.Dir(s.state+"/ecart-"+m), 0o755)
 		os.WriteFile(s.state+"/ecart-"+m, []byte("9999999999 quota 3600\n"), 0o644)
 	}
 	code := AgentLaunch(context.Background(), s.opts(), s.proj, s.brief)
@@ -36,6 +38,7 @@ if [ "$modele" = big-pickle ]; then
 fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
 		t.Fatal("code")
@@ -63,9 +66,12 @@ if [ "$modele" = big-pickle ]; then
 fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	// network reachable (fake getent+curl exit 0)
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/getent"), 0o755)
 	os.WriteFile(s.bin+"/getent", []byte("#!/usr/bin/env bash\nexit 0\n"), 0o755)
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/curl"), 0o755)
 	os.WriteFile(s.bin+"/curl", []byte("#!/usr/bin/env bash\nexit 0\n"), 0o755)
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
 		t.Fatal("code")
@@ -90,6 +96,7 @@ echo "$modele" >>"$FAKE_OP_LOG"
 echo "timestamp=2024-01-01T00:00:00.000Z level=ERROR message=\"stream error\" modelID=$modele error=AI_APICallError: ENOTFOUND" >&2
 exit 1
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	t.Setenv("DEVZONE_AGENT_NETWORK_MAX", "1")
 	t.Setenv("DEVZONE_AGENT_NETWORK_STEP", "1")
@@ -113,6 +120,7 @@ echo "$modele" >>"$FAKE_OP_LOG"
 if [ "$modele" = big-pickle ]; then sleep 30; exit 0; fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	t.Setenv("DEVZONE_AGENT_SILENCE", "1")
 	t.Setenv("DEVZONE_AGENT_STEP", "0.1")
@@ -138,6 +146,7 @@ printf '%s\n---\n' "$consigne" >>"$FAKE_OP_CONSIGNE_LOG"
 if [ "$modele" = big-pickle ]; then echo "starting"; sleep 30; exit 0; fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	t.Setenv("DEVZONE_AGENT_SILENCE", "2")
 	t.Setenv("DEVZONE_AGENT_FROZEN", "1")

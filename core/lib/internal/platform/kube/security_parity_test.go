@@ -22,6 +22,7 @@ func accountSetup(t *testing.T) (*Kube, *fake.Runner, string) {
 	if err := os.MkdirAll(filepath.Dir(conf), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(conf), 0o755)
 	if err := os.WriteFile(conf, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}

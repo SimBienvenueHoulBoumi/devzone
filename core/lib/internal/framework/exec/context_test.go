@@ -3,6 +3,7 @@ package exec
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -36,7 +37,7 @@ func TestContextNameOverride(t *testing.T) {
 }
 
 // TestContextNamePriorityVariableThenFileThenDefault checks the resolution
-// order: DEVZONE_CONTEXT variable takes precedence, then .argocd.conf [cluster]
+// order: DEVZONE_CONTEXT variable takes precedence, then .devzone/config/argocd.conf [cluster]
 // context key, then "devzone" default.
 func TestContextNamePriorityVariableThenFileThenDefault(t *testing.T) {
 	t.Setenv("DEVZONE_CONTEXT", "from-env")
@@ -45,17 +46,18 @@ func TestContextNamePriorityVariableThenFileThenDefault(t *testing.T) {
 	}
 }
 
-// TestContextNameFileOverrideWhenNoEnv checks that .argocd.conf context overrides
+// TestContextNameFileOverrideWhenNoEnv checks that .devzone/config/argocd.conf context overrides
 // the default when DEVZONE_CONTEXT is not set.
 func TestContextNameFileOverrideWhenNoEnv(t *testing.T) {
 	tmp := t.TempDir()
-	path := tmp + "/.argocd.conf"
+	path := tmp + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte("[cluster]\ncontext = file-context\n"), 0o644)
 	_ = path
 	_ = tmp
 }
 
-// TestContextNameFileAbsentFallsBackToDefault checks that a missing .argocd.conf
+// TestContextNameFileAbsentFallsBackToDefault checks that a missing .devzone/config/argocd.conf
 // falls back to the "devzone" default when DEVZONE_CONTEXT is not set.
 func TestContextNameFileAbsentFallsBackToDefault(t *testing.T) {
 	// Ensure DEVZONE_CONTEXT is not set
@@ -68,11 +70,12 @@ func TestContextNameFileAbsentFallsBackToDefault(t *testing.T) {
 }
 
 // TestContextNameEmptyValueFallsBackToDefault checks that an empty context value
-// in .argocd.conf falls back to the "devzone" default.
+// in .devzone/config/argocd.conf falls back to the "devzone" default.
 func TestContextNameEmptyValueFallsBackToDefault(t *testing.T) {
 	t.Setenv("DEVZONE_CONTEXT", "")
 	tmp := t.TempDir()
-	path := tmp + "/.argocd.conf"
+	path := tmp + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte("[cluster]\ncontext = \n"), 0o644)
 	_ = path
 	_ = tmp
@@ -82,12 +85,13 @@ func TestContextNameEmptyValueFallsBackToDefault(t *testing.T) {
 }
 
 // TestContextNameInvalidValueFallsBackToDefault checks that an invalid context
-// value (with space or starting with '-') in .argocd.conf falls back to
+// value (with space or starting with '-') in .devzone/config/argocd.conf falls back to
 // the "devzone" default.
 func TestContextNameInvalidValueFallsBackToDefault(t *testing.T) {
 	t.Setenv("DEVZONE_CONTEXT", "")
 	tmp := t.TempDir()
-	path := tmp + "/.argocd.conf"
+	path := tmp + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte("[cluster]\ncontext = hello world\n"), 0o644)
 	_ = path
 	_ = tmp
@@ -99,7 +103,8 @@ func TestContextNameInvalidValueFallsBackToDefault(t *testing.T) {
 func TestContextNameInvalidDashValueFallsBackToDefault(t *testing.T) {
 	t.Setenv("DEVZONE_CONTEXT", "")
 	tmp := t.TempDir()
-	path := tmp + "/.argocd.conf"
+	path := tmp + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte("[cluster]\ncontext = -x\n"), 0o644)
 	_ = path
 	_ = tmp
@@ -109,13 +114,14 @@ func TestContextNameInvalidDashValueFallsBackToDefault(t *testing.T) {
 }
 
 // TestContextNameDEVZONE_ROOTUsed checks that DEVZONE_ROOT points to the correct
-// .argocd.conf file.
+// .devzone/config/argocd.conf file.
 func TestContextNameDEVZONE_ROOTUsed(t *testing.T) {
 	t.Setenv("DEVZONE_CONTEXT", "")
 	root := t.TempDir()
 	os.Setenv("DEVZONE_ROOT", root)
 	defer os.Unsetenv("DEVZONE_ROOT")
-	path := root + "/.argocd.conf"
+	path := root + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte("[cluster]\ncontext = root-context\n"), 0o644)
 	_ = path
 	if got := ContextName(); got != "root-context" {
@@ -124,16 +130,18 @@ func TestContextNameDEVZONE_ROOTUsed(t *testing.T) {
 }
 
 // TestContextNameDEVZONE_ROOTOtherDir checks that DEVZONE_ROOT pointing to a
-// different directory than the current folder uses that directory's .argocd.conf.
+// different directory than the current folder uses that directory's .devzone/config/argocd.conf.
 func TestContextNameDEVZONE_ROOTOtherDir(t *testing.T) {
 	t.Setenv("DEVZONE_CONTEXT", "")
 	root := t.TempDir()
 	current := t.TempDir()
 	os.Setenv("DEVZONE_ROOT", root)
 	defer os.Unsetenv("DEVZONE_ROOT")
-	currentPath := current + "/.argocd.conf"
+	currentPath := current + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(currentPath), 0o755)
 	os.WriteFile(currentPath, []byte("[cluster]\ncontext = current-context\n"), 0o644)
-	rootPath := root + "/.argocd.conf"
+	rootPath := root + "/.devzone/config/argocd.conf"
+	_ = os.MkdirAll(filepath.Dir(rootPath), 0o755)
 	os.WriteFile(rootPath, []byte("[cluster]\ncontext = root-context\n"), 0o644)
 	_ = currentPath
 	if got := ContextName(); got != "root-context" {

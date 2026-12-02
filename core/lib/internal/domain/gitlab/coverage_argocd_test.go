@@ -9,15 +9,15 @@ import (
 )
 
 // TestApplicationManifestFromConf checks that the Application holds the
-// repository designated in .argocd.conf, not a repository written in the Go
+// repository designated in .devzone/config/argocd.conf, not a repository written in the Go
 // code (gitlab-argocd.bats "Application devzone-gitlab").
 func TestApplicationManifestFromConf(t *testing.T) {
 	f := newFixture(t)
-	f.writeFile(".argocd.conf", "[argocd]\nrepo = https://github.com/x/devzone-argocd.git\n")
+	f.writeFile(".devzone/config/argocd.conf", "[argocd]\nrepo = https://github.com/x/devzone-argocd.git\n")
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
 	r := newRun(nil, f.opts())
 	if got := r.gitopsRepo(); got != "https://github.com/x/devzone-argocd.git" {
-		t.Errorf("gitopsRepo from .argocd.conf = %q", got)
+		t.Errorf("gitopsRepo from .devzone/config/argocd.conf = %q", got)
 	}
 	if got := r.repoURL(); got != "https://github.com/SimBienvenueHoulBoumi/devzone.git" {
 		t.Errorf("default repoURL = %q", got)
@@ -40,12 +40,12 @@ func TestApplicationManifestFromConf(t *testing.T) {
 }
 
 // TestGitOpsWriteUsesConfRepo checks that the GitOps write encodes the
-// Application with the repository of .argocd.conf in the API call.
+// Application with the repository of .devzone/config/argocd.conf in the API call.
 func TestGitOpsWriteUsesConfRepo(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
-	f.writeFile(".argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
+	f.writeFile(".devzone/config/argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
 	f.r.On("gh", nil, exec.Result{})
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())

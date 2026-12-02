@@ -12,7 +12,7 @@ import (
 var nameWords embed.FS
 
 // userDataNames are the user data paths kept under their existing names.
-var userDataNames = []string{config.NameModules, config.NameVersion}
+var userDataNames = []string{config.DirRoot}
 
 // NameReport is the result of the path name check.
 type NameReport struct {

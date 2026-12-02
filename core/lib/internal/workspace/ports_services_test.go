@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"net"
 	"os"
 	"path/filepath"
@@ -50,7 +51,8 @@ func servicesFake(pgadmin, argocd string) *fakeRunner {
 // modulesIn writes a modules file in a temporary folder and returns its path
 func modulesIn(t *testing.T, content string) string {
 	t.Helper()
-	file := filepath.Join(t.TempDir(), ".devzone.modules")
+	file := config.Modules(tempDevzone(t))
+	_ = os.MkdirAll(filepath.Dir(file), 0o755)
 	if err := os.WriteFile(file, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

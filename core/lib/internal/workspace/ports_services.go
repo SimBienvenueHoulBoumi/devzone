@@ -15,7 +15,6 @@ import (
 
 // Fixed names of the watcher, as in manage/scripts/workspace/ports-workspace.sh.
 const (
-	modulesFile   = config.NameModules
 	pgAdminPath   = `jsonpath={.spec.ports[0].port}`
 	argocdPath    = `jsonpath={.spec.ports[?(@.name=="https")].port}`
 	argocdDefault = 8443

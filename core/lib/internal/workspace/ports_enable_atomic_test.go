@@ -29,6 +29,7 @@ func TestPortsEnableReplacesARunningWatcherCopy(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(h.copyPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(h.copyPath), 0o755)
 	if err := os.WriteFile(h.copyPath, program, 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -3,6 +3,7 @@ package argocd
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -32,8 +33,9 @@ type modFixture struct {
 func newModFixture(t *testing.T) *modFixture {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_KUBE_HOST", filepath.Join(root, "hote.config"))
 	t.Setenv("DEVZONE_KUBE_CONFIG", filepath.Join(root, "config"))
 	t.Setenv("DEVZONE_POD_SCRIPT", "")
@@ -43,15 +45,18 @@ func newModFixture(t *testing.T) *modFixture {
 	if err := os.MkdirAll(filepath.Join(root, "src"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte("argocd=off\ncluster=docker-desktop\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(root)), 0o755)
+	if err := os.WriteFile(config.Modules(root), []byte("argocd=off\ncluster=docker-desktop\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// empty host kubeconfig
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, "hote.config")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "hote.config"), []byte{}, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	r := fake.New()
-	f := &modFixture{r: r, root: root, state: filepath.Join(root, ".devzone.modules"), secrets: filepath.Join(root, ".devzone", "secrets", "argocd")}
+	f := &modFixture{r: r, root: root, state: config.Modules(root), secrets: filepath.Join(root, ".devzone", "secrets", "argocd")}
 	// common kubectl responses
 	r.On("kubectl", []string{"config", "get-contexts", "-o", "name"},
 		fexec.Result{Stdout: []byte(mgmtContext(f) + "\n" + fexec.ContextName() + "\n")})
@@ -97,9 +102,11 @@ func (f *modFixture) markInstalled(t *testing.T) {
 	if err := os.MkdirAll(f.secrets, 0o700); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(f.secrets, "admin.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(f.secrets, "admin.env"), []byte("ARGOCD_URL=https://127.0.0.1:8443\nARGOCD_USER=admin\nARGOCD_PASSWORD=secret-admin\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(f.state), 0o755)
 	if err := os.WriteFile(f.state, []byte("argocd=on\ncluster=docker-desktop\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

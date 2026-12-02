@@ -1,8 +1,8 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 )
@@ -73,7 +73,7 @@ func portsAgentPlistText(name, watcher, folder string, env portsAgentValues) str
 		"\t<key>WorkingDirectory</key>\n\t<string>" + xmlEscape(folder) + "</string>\n" +
 		"\t<key>EnvironmentVariables</key>\n\t<dict>\n" +
 		"\t\t<key>DEVZONE_PORTS_WORKSPACE_DIR</key>\n" +
-		"\t\t<string>" + xmlEscape(path.Join(folder, portsStateName)) + "</string>\n" +
+		"\t\t<string>" + xmlEscape(config.PortsState(folder)) + "</string>\n" +
 		"\t\t<key>PATH</key>\n\t\t<string>" + xmlEscape(env.path) + "</string>\n" +
 		kubeConfig +
 		"\t</dict>\n" +
@@ -99,7 +99,7 @@ func portsAgentUnitText(name, watcher, folder string, env portsAgentValues) stri
 		"Type=simple\n" +
 		"ExecStart=" + systemdQuote(watcher) + " workspace ports agent\n" +
 		"WorkingDirectory=" + systemdPercent(folder) + "\n" +
-		"Environment=" + systemdQuote("DEVZONE_PORTS_WORKSPACE_DIR="+path.Join(folder, portsStateName)) + "\n" +
+		"Environment=" + systemdQuote("DEVZONE_PORTS_WORKSPACE_DIR="+config.PortsState(folder)) + "\n" +
 		"Environment=" + systemdQuote("PATH="+env.path) + "\n" +
 		kubeConfig +
 		"Restart=on-failure\n" +

@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -56,11 +57,15 @@ func TestAwkNumber(t *testing.T) {
 func runVersionAvailable(t *testing.T, published string) string {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	home := t.TempDir()
+	_ = config.EnsureDirs(home)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("HOME", home)
 	t.Setenv("DEVZONE_POD_SCRIPT", "")
-	if err := os.WriteFile(filepath.Join(root, ".devzone.version"), []byte("version 0.19.0\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Version(root)), 0o755)
+	if err := os.WriteFile(config.Version(root), []byte("version 0.19.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	r := fake.New()
@@ -103,6 +108,7 @@ func TestVersionAvailableLineSameOrOlder(t *testing.T) {
 // TestVersionAvailableLineNoFolder checks no registry call without a manifest.
 func TestVersionAvailableLineNoFolder(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("HOME", t.TempDir())
 	r := fake.New()

@@ -68,6 +68,7 @@ func TestBuildManifestValidWithSpecialConsigne(t *testing.T) {
 		t.Fatal("invalid folder")
 	}
 	consigne := filepath.Join(root, "consigne.md")
+	_ = os.MkdirAll(filepath.Dir(consigne), 0o755)
 	os.WriteFile(consigne, []byte("say \"hello: world\"\nsecond: line\n"), 0o644)
 	k := &kubectlFake{resp: func(args []string) dzexec.Result {
 		switch {

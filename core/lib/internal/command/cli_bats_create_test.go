@@ -1,6 +1,7 @@
 package command
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,7 +25,7 @@ func TestCLIBatsCreateCompleteFolder(t *testing.T) {
 	for _, f := range []string{
 		".devcontainer/devcontainer.json", ".devcontainer/devzone", "Makefile",
 		".gitattributes", "README.md", "LICENSE", "src/.gitkeep",
-		".gitignore", ".devzone.version",
+		".gitignore", ".devzone/state/version",
 	} {
 		if !cliBatsExists(target, f) {
 			t.Errorf("missing: %s", f)
@@ -40,12 +41,12 @@ func TestCLIBatsCreateCompleteFolder(t *testing.T) {
 	if !cliBatsContainsLine(gitignore, "src/*") {
 		t.Errorf(".gitignore lacks src/*: %q", gitignore)
 	}
-	if !cliBatsContainsLine(gitignore, ".devzone.backup/") {
-		t.Errorf(".gitignore lacks .devzone.backup/: %q", gitignore)
+	if !cliBatsContainsLine(gitignore, ".devzone/state/") {
+		t.Errorf(".gitignore lacks .devzone/state/backup/: %q", gitignore)
 	}
 }
 
-// TestCLIBatsManifestChecksums ports the bats case where .devzone.version holds
+// TestCLIBatsManifestChecksums ports the bats case where .devzone/state/version holds
 // the package version and one checksum per copied file.
 func TestCLIBatsManifestChecksums(t *testing.T) {
 	b := newCLIBats(t)
@@ -57,7 +58,7 @@ func TestCLIBatsManifestChecksums(t *testing.T) {
 	if version.Code != 0 {
 		t.Fatalf("--version code=%d output=%q", version.Code, version.Output())
 	}
-	manifest := cliBatsRead(t, filepath.Join(target, ".devzone.version"))
+	manifest := cliBatsRead(t, config.Version(target))
 	wantVersion := "version " + strings.TrimSuffix(version.Output(), "\n")
 	if got := strings.Split(manifest, "\n")[0]; got != wantVersion {
 		t.Fatalf("first line = %q, want %q", got, wantVersion)
@@ -87,7 +88,7 @@ func TestCLIBatsCreateEmbedsNoDevelopmentFiles(t *testing.T) {
 		t.Fatalf("code=%d output=%q", res.Code, res.Output())
 	}
 	target := filepath.Join(b.Dir, "mon-devzone")
-	for _, f := range []string{"bin", "test", ".github", ".repowarden.conf", "package.json", ".devzone.log"} {
+	for _, f := range []string{"bin", "test", ".github", ".repowarden.conf", "package.json", ".devzone/state/log"} {
 		if cliBatsExists(target, f) {
 			t.Errorf("unexpected entry: %s", f)
 		}
@@ -130,16 +131,16 @@ func TestCLIBatsCreateNonEmptyRefused(t *testing.T) {
 }
 
 // TestCLIBatsGitopsNone ports the bats case where --gitops none is recorded in
-// .argocd.conf.
+// .devzone/config/argocd.conf.
 func TestCLIBatsGitopsNone(t *testing.T) {
 	b := newCLIBats(t)
 	res := b.run(t, "mon-devzone", "--gitops", "none", "--kubernetes")
 	if res.Code != 0 {
 		t.Fatalf("code=%d output=%q", res.Code, res.Output())
 	}
-	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".argocd.conf"))
+	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".devzone/config/argocd.conf"))
 	if !cliBatsContainsLine(conf, "[argocd]") || !cliBatsContainsLine(conf, "    repo = none") {
-		t.Fatalf(".argocd.conf = %q", conf)
+		t.Fatalf(".devzone/config/argocd.conf = %q", conf)
 	}
 }
 
@@ -150,9 +151,9 @@ func TestCLIBatsGitopsURL(t *testing.T) {
 	if res.Code != 0 {
 		t.Fatalf("code=%d output=%q", res.Code, res.Output())
 	}
-	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".argocd.conf"))
+	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".devzone/config/argocd.conf"))
 	if !cliBatsContainsLine(conf, "    repo = https://github.com/x/y.git") {
-		t.Fatalf(".argocd.conf = %q", conf)
+		t.Fatalf(".devzone/config/argocd.conf = %q", conf)
 	}
 }
 
@@ -171,9 +172,9 @@ exit 0
 	if res.Code != 0 {
 		t.Fatalf("code=%d output=%q", res.Code, res.Output())
 	}
-	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".argocd.conf"))
+	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".devzone/config/argocd.conf"))
 	if !cliBatsContainsLine(conf, "    repo = https://github.com/tester/devzone-argocd.git") {
-		t.Fatalf(".argocd.conf = %q", conf)
+		t.Fatalf(".devzone/config/argocd.conf = %q", conf)
 	}
 }
 
@@ -188,9 +189,9 @@ func TestCLIBatsNoGitopsNotice(t *testing.T) {
 	if !strings.Contains(res.Output(), "--gitops") {
 		t.Fatalf("output %q lacks the --gitops notice", res.Output())
 	}
-	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".argocd.conf"))
+	conf := cliBatsRead(t, filepath.Join(b.Dir, "mon-devzone", ".devzone/config/argocd.conf"))
 	if !cliBatsContainsLine(conf, "    repo = none") {
-		t.Fatalf(".argocd.conf = %q", conf)
+		t.Fatalf(".devzone/config/argocd.conf = %q", conf)
 	}
 }
 

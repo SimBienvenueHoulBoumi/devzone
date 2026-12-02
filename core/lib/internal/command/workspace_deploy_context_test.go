@@ -42,7 +42,7 @@ func TestContextFlagUsesSharedChooser(t *testing.T) {
 	runner.On("kubectl", []string{"config", "get-contexts", "-o", "name"},
 		fexec.Result{Stdout: []byte("kind-lab\n")})
 	runner.On("kubectl", nil, fexec.Result{})
-	if !argoCDHoldsWorkspace(runner, t.TempDir()+"/.devzone.modules") {
+	if !argoCDHoldsWorkspace(runner, t.TempDir()+"/.devzone/config/modules") {
 		t.Fatalf("Argo CD not found with the configured context: %v", runner.Calls())
 	}
 }

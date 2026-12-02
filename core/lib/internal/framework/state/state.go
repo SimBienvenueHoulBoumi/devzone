@@ -1,4 +1,4 @@
-// Package state reads and writes the .devzone.modules file (key=value lines),
+// Package state reads and writes the .devzone/config/modules file (key=value lines),
 // keeping unknown lines in order and guarding writes with a directory lock.
 package state
 
@@ -10,7 +10,7 @@ import (
 	"sync"
 )
 
-// State is a handle on a .devzone.modules file.
+// State is a handle on a .devzone/config/modules file.
 type State struct {
 	path    string
 	depth   int
@@ -20,10 +20,10 @@ type State struct {
 }
 
 // New opens (or creates on write) the state file located in dir, or at path when
-// path already points at a .devzone.modules file.
+// path already points at a .devzone/config/modules file.
 func New(location string) *State {
 	path := location
-	if !strings.HasSuffix(path, config.NameModules) {
+	if !isModulesFile(path) {
 		path = config.Modules(location)
 	}
 	return &State{path: path}
@@ -101,3 +101,9 @@ func (s *State) Delete(key string) error {
 func Get(location, key string) string       { return New(location).Get(key) }
 func Set(location, key, value string) error { return New(location).Set(key, value) }
 func Delete(location, key string) error     { return New(location).Delete(key) }
+
+// isModulesFile tells whether path names the modules state file itself, not a folder.
+func isModulesFile(path string) bool {
+	base := filepath.Base(path)
+	return base == "modules" || base == ".devzone/config/modules"
+}

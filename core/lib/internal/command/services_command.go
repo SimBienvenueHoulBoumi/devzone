@@ -43,5 +43,5 @@ func commandServices(args []string, out, errOut io.Writer) int {
 // modulesFile is the state file of the workstation devzone folder, as in the
 // shell scripts sourced by manage/workspace.sh.
 func modulesFile() string {
-	return config.NameModules
+	return config.Modules(".")
 }

@@ -22,9 +22,11 @@ func TestRunListOutdatedNoArg(t *testing.T) {
 			"repowarden": "4.13.0", "opencode-ai": "1.18.34",
 		}},
 	}
+	_ = os.MkdirAll(filepath.Dir(opts.VersionsEnv), 0o755)
 	if err := os.WriteFile(opts.VersionsEnv, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(opts.Devzone), 0o755)
 	if err := os.WriteFile(opts.Devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -70,6 +72,7 @@ func TestRunHelp(t *testing.T) {
 func TestRunApplyPackageUnknown(t *testing.T) {
 	dir := t.TempDir()
 	devzone := filepath.Join(dir, "devzone")
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -100,6 +103,7 @@ func TestRunApplyToolBadOption(t *testing.T) {
 func TestRunApplyToolMajorRefused(t *testing.T) {
 	dir := t.TempDir()
 	imageDef := filepath.Join(dir, "image")
+	_ = os.MkdirAll(filepath.Dir(imageDef), 0o755)
 	if err := os.WriteFile(imageDef, []byte("ARG K9S_VERSION=0.51.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -152,6 +156,7 @@ func TestRunExistingTicketArgCount(t *testing.T) {
 func TestRunToolsOutdatedUpstreamError(t *testing.T) {
 	dir := t.TempDir()
 	imageDef := filepath.Join(dir, "image")
+	_ = os.MkdirAll(filepath.Dir(imageDef), 0o755)
 	if err := os.WriteFile(imageDef, []byte("ARG GO_VERSION=1.27.4\nARG K9S_VERSION=0.51.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

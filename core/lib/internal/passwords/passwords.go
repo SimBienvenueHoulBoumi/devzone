@@ -1,6 +1,6 @@
 // Package passwords builds the grouped credentials view from the module files.
 // It replaces .devcontainer/password.sh (#881): the module files remain the
-// source, .password is a regenerated, private view of them.
+// source, .devzone/secrets/password is a regenerated, private view of them.
 package passwords
 
 import (
@@ -19,7 +19,7 @@ func Path(root string) string {
 	return config.Password(root)
 }
 
-// Regenerate rebuilds .password from the workspace folders, silently on
+// Regenerate rebuilds .devzone/secrets/password from the workspace folders, silently on
 // success. The file is removed when no account is left. The replacement is
 // atomic and the file is created with mode 600; no secret is logged or passed
 // to another process.

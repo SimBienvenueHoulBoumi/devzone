@@ -3,6 +3,7 @@ package command
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,6 +16,7 @@ import (
 
 func TestUninstallRefusesOutsideDevzoneFolder(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_INSTANCE", "")
 	t.Setenv("DEVZONE_VOLUMES", "")
 	t.Setenv("DEVZONE_ROOT", "")
@@ -118,7 +120,7 @@ func TestUninstallStopsOnNamespaceListError(t *testing.T) {
 	if !strings.Contains(errOut.String(), "get namespaces") {
 		t.Fatalf("stderr does not name the failing list: %q", errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
+	if _, err := os.Stat(config.Modules(root)); err != nil {
 		t.Fatalf("files removed after a list error: %v", err)
 	}
 	assertNoDelete(t, runner)
@@ -140,7 +142,7 @@ func TestUninstallStopsOnApplicationListError(t *testing.T) {
 	if !strings.Contains(errOut.String(), "applications.argoproj.io") {
 		t.Fatalf("stderr does not name the failing list: %q", errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
+	if _, err := os.Stat(config.Modules(root)); err != nil {
 		t.Fatalf("files removed after a list error: %v", err)
 	}
 	assertNoDelete(t, runner)

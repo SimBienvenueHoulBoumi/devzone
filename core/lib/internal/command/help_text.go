@@ -6,8 +6,8 @@ package command
 const helpTemplate = `devzone {version}: development workspace in a Kubernetes cluster
 
   devzone <folder> [--gitops github|none|<url>] [--kubernetes]
-                           creates a devzone in <folder> (package files, .argocd.conf,
-                           .devzone.modules), then starts its workspace in the cluster;
+                           creates a devzone in <folder> (package files, .devzone/config/argocd.conf,
+                           .devzone/config/modules), then starts its workspace in the cluster;
                            a folder that is not empty is refused
                            GitOps repository for Argo CD: github, or a URL, or none
                            --kubernetes: workspace in the cluster (default when it answers;
@@ -15,7 +15,7 @@ const helpTemplate = `devzone {version}: development workspace in a Kubernetes c
   devzone update [--yes]
                            in a devzone folder: replaces the package files with those of
                            the installed package, after backing up the replaced files in
-                           .devzone.backup/ (the new image is used at the next workspace start)
+                           .devzone/state/backup/ (the new image is used at the next workspace start)
   devzone uninstall [--yes]
                            in a devzone folder: removes what this devzone instance created on
                            the host (containers, images, volumes, kind clusters, metrics-server)
@@ -31,6 +31,6 @@ const helpTemplate = `devzone {version}: development workspace in a Kubernetes c
   devzone workspace ports enable|disable
                            automatic start of the port watcher on the workstation
   devzone workspace argocd status|init|apply|app add|list|remove
-                           Argo CD of the workspace: GitOps repository, .argocd.conf, projects
+                           Argo CD of the workspace: GitOps repository, .devzone/config/argocd.conf, projects
   devzone --version
 `

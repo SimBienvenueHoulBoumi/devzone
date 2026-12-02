@@ -2,12 +2,11 @@ package update
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/platform/manifest"
 )
 
 // poisonedFixture installs v1, then adds to the manifest a line naming rel with a
@@ -19,7 +18,7 @@ func poisonedFixture(t *testing.T, rel string) (*fixture, string) {
 	outside := filepath.Join(filepath.Dir(f.folder), "dehors")
 	write(t, outside, "secret", "secret\n")
 	line := fmt.Sprintf("%064d  %s\n", 0, rel)
-	appendFile(t, filepath.Join(f.folder, manifest.FileName), line)
+	appendFile(t, config.Version(f.folder), line)
 	return f, outside
 }
 
@@ -30,6 +29,7 @@ func appendFile(t *testing.T, path, text string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, append(data, text...), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestPoisonedManifestPathsRefused(t *testing.T) {
 func TestPoisonedManifestOutsideManagedFoldersRefused(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
 	write(t, f.folder, "src/x", "a moi\n")
-	appendFile(t, filepath.Join(f.folder, manifest.FileName), fmt.Sprintf("%064d  src/x\n", 0))
+	appendFile(t, config.Version(f.folder), fmt.Sprintf("%064d  src/x\n", 0))
 	if code := Run(f.options(true, true, false)); code != 0 {
 		t.Fatalf("code = %d", code)
 	}
@@ -80,7 +80,7 @@ func TestPoisonedManifestOutgoingLinkRefused(t *testing.T) {
 	if err := os.Symlink(outside, filepath.Join(f.folder, ".devcontainer/lien")); err != nil {
 		t.Skip("symbolic links not available:", err)
 	}
-	appendFile(t, filepath.Join(f.folder, manifest.FileName), fmt.Sprintf("%064d  .devcontainer/lien/secret\n", 0))
+	appendFile(t, config.Version(f.folder), fmt.Sprintf("%064d  .devcontainer/lien/secret\n", 0))
 	if code := Run(f.options(true, true, false)); code != 0 {
 		t.Fatalf("code = %d", code)
 	}
@@ -148,8 +148,8 @@ func TestBackupKeepsLinkNotTarget(t *testing.T) {
 // the port watcher starts it again in the folder, and that the signal is removed.
 func TestPortWatcherRestartedOnceThenSignalRemoved(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	marker := filepath.Join(f.folder, ".devzone.workspace-ports", "restart")
-	write(t, f.folder, ".devzone.workspace-ports/restart", "")
+	marker := filepath.Join(f.folder, ".devzone/state/workspace-ports", "restart")
+	write(t, f.folder, ".devzone/state/workspace-ports/restart", "")
 	opts := f.options(true, true, false)
 	opts.PortsCmd = "pwd >>restart.log"
 	if code := Run(opts); code != 0 {
@@ -167,7 +167,7 @@ func TestPortWatcherRestartedOnceThenSignalRemoved(t *testing.T) {
 // never started: without the signal the update runs no command for it.
 func TestPortWatcherNotStartedWithoutSignal(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	write(t, f.folder, ".devzone.workspace-ports/keep", "")
+	write(t, f.folder, ".devzone/state/workspace-ports/keep", "")
 	opts := f.options(true, true, false)
 	opts.PortsCmd = "pwd >>restart.log"
 	if code := Run(opts); code != 0 {

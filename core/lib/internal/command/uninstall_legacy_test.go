@@ -16,6 +16,7 @@ func TestLegacyUninstallerRunsOldScript(t *testing.T) {
 	requireBash(t)
 	root := t.TempDir()
 	script := filepath.Join(root, "uninstall.sh")
+	_ = os.MkdirAll(filepath.Dir(script), 0o755)
 	if err := os.WriteFile(script, []byte("printf '%s\\n' \"$DEVZONE_COMMAND\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

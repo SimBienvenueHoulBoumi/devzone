@@ -2,7 +2,6 @@ package config
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -11,7 +10,8 @@ import (
 func writeGitOpsConf(t *testing.T, content string) string {
 	t.Helper()
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, ".argocd.conf"), []byte(content), 0o600); err != nil {
+	_ = EnsureDirs(root)
+	if err := os.WriteFile(ArgoCDConf(root), []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DEVZONE_ARGOCD_REPO", "")

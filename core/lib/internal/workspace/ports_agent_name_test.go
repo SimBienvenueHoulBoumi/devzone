@@ -4,6 +4,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,7 +43,7 @@ func TestPortsEnableKeepsOneDefinitionPerFolder(t *testing.T) {
 	}
 	first := portsAgentName()
 	secondRoot := filepath.Join(t.TempDir(), "other folder")
-	writeFile(t, filepath.Join(secondRoot, ".devzone.modules"), "")
+	writeFile(t, config.Modules(secondRoot), "")
 	t.Setenv("DEVZONE_ROOT", secondRoot)
 	if code := PortsEnable(&out, &errOut); code != 0 {
 		t.Fatal(errOut.String())

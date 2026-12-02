@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -53,11 +54,14 @@ func TestAutoStartTriggersOnCreateUpdateAndCommand(t *testing.T) {
 	hostMode(t)
 	requireBash(t)
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	current := filepath.Join(root, "current")
 	if err := os.MkdirAll(filepath.Join(current, ".devcontainer"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(current, ".devzone.version"), []byte("0.0.0\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(current)
+	_ = os.MkdirAll(filepath.Dir(config.Version(current)), 0o755)
+	if err := os.WriteFile(config.Version(current), []byte("0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	created := filepath.Join(root, "created")
@@ -123,6 +127,7 @@ func TestAutoStartNotTriggeredByFailedCommand(t *testing.T) {
 func TestPortsCommandsMemoriseAndClearRefusal(t *testing.T) {
 	hostMode(t)
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
 		t.Fatal(err)
 	}

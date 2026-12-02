@@ -1,6 +1,7 @@
 package passwords
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -15,6 +16,7 @@ func writeFixture(t *testing.T, root, name, content string) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -25,6 +27,7 @@ func writeFixture(t *testing.T, root, name, content string) {
 func newFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	writeFixture(t, root, ".devzone/secrets/gitlab/root-password", "mdp-test-root")
 	writeFixture(t, root, ".devzone/secrets/gitlab/dev-password", "mdp-test-dev")
 	writeFixture(t, root, ".devzone/secrets/postgres/admin-password", "mdp-test-admin")
@@ -187,7 +190,7 @@ func TestGitignoreIgnoresPassword(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, line := range strings.Split(string(data), "\n") {
-		if strings.TrimSpace(line) == ".password" {
+		if strings.TrimSpace(line) == ".devzone/secrets/" {
 			return
 		}
 	}
@@ -197,7 +200,8 @@ func TestGitignoreIgnoresPassword(t *testing.T) {
 // TestPathReturnsTarget checks the printed path even when no file exists.
 func TestPathReturnsTarget(t *testing.T) {
 	root := t.TempDir()
-	if got, want := Path(root), filepath.Join(root, ".password"); got != want {
+	_ = config.EnsureDirs(root)
+	if got, want := Path(root), config.Password(root); got != want {
 		t.Fatalf("Path = %q, want %q", got, want)
 	}
 	if _, err := os.Stat(Path(root)); !os.IsNotExist(err) {

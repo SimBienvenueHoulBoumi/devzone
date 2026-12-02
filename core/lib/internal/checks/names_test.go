@@ -28,6 +28,7 @@ func touchNamesFile(t *testing.T, root, path string) {
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(full), 0o755)
 	if err := os.WriteFile(full, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -49,8 +50,8 @@ func TestNamesAcceptsEnglishPaths(t *testing.T) {
 	root := newNamesRepo(t)
 	touchNamesFile(t, root, "manage/scripts/uninstall.sh")
 	touchNamesFile(t, root, "state.sh")
-	touchNamesFile(t, root, ".devzone.modules")
-	touchNamesFile(t, root, ".devzone.version")
+	touchNamesFile(t, root, ".devzone/config/modules")
+	touchNamesFile(t, root, ".devzone/state/version")
 	output, code := runNamesCheck(t, root)
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; output %q", code, output)

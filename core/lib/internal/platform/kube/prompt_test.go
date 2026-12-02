@@ -22,6 +22,7 @@ func promptSetup(t *testing.T) (*Kube, string, string) {
 	if err := os.MkdirAll(filepath.Dir(conf), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(conf), 0o755)
 	if err := os.WriteFile(conf, []byte("kubeconfig: test\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

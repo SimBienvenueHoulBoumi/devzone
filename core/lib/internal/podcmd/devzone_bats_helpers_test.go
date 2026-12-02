@@ -3,6 +3,7 @@ package podcmd
 import (
 	"crypto/sha256"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -53,7 +54,7 @@ func newDevzoneBats(t *testing.T) *devzoneBats {
 
 // devzoneBatsStatePath returns the state file of the current fake devzone root.
 func (d *devzoneBats) statePath() string {
-	return filepath.Join(d.Root, ".devzone.modules")
+	return config.Modules(d.Root)
 }
 
 // devzoneBatsHasLine reports whether text holds line as an exact line, as the

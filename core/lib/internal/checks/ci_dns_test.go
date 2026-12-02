@@ -131,6 +131,7 @@ func TestCIDNSKeepsKeysAddsDNSAndRestarts(t *testing.T) {
 		t.Fatal(err)
 	}
 	original := `{"log-driver":"json-file","dns":["10.0.0.1"],"nested":{"keep":true}}`
+	_ = os.MkdirAll(filepath.Dir(opts.DaemonPath), 0o755)
 	if err := os.WriteFile(opts.DaemonPath, []byte(original), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -190,6 +191,7 @@ func TestCIDNSKeepsInvalidFileIntact(t *testing.T) {
 		t.Fatal(err)
 	}
 	invalid := []byte(`{"log-driver":`)
+	_ = os.MkdirAll(filepath.Dir(opts.DaemonPath), 0o755)
 	if err := os.WriteFile(opts.DaemonPath, invalid, 0o644); err != nil {
 		t.Fatal(err)
 	}

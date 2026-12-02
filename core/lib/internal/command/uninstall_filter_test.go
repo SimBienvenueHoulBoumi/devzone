@@ -3,6 +3,7 @@ package command
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -75,7 +76,9 @@ func TestBelongsToInstance(t *testing.T) {
 
 func TestCollectUninstallPlanStopsWhenClusterUnreachable(t *testing.T) {
 	root := devzoneDir(t, "cluster=kind-devzone-ci")
-	if err := os.WriteFile(filepath.Join(root, ".devzone.log"), []byte("x"), 0o644); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Log(root)), 0o755)
+	if err := os.WriteFile(config.Log(root), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	runner := fake.New()

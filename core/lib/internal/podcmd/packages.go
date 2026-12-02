@@ -13,7 +13,7 @@ import (
 
 // packagesHelp is the usage text of the packages command.
 const packagesHelp = "System packages kept after a rebuild (#351): a list in the devzone folder\n" +
-	"(<root>/.devzone.packages, a comment header + one package name per line,\n" +
+	"(<root>/.devzone/config/packages, a comment header + one package name per line,\n" +
 	"sorted, without duplicates), reinstalled at each container creation.\n" +
 	"  devzone packages                  list with the state of each package\n" +
 	"  devzone packages add <name>…      validates, installs, adds to the list\n" +

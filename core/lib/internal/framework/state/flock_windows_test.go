@@ -3,6 +3,7 @@
 package state
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -53,7 +54,7 @@ func TestWindowsFileLockExcludesOtherHandles(t *testing.T) {
 // TestWindowsStateLockRoundTrip checks that the shared State lock path takes
 // and releases the Windows lock and leaves no lock directory behind.
 func TestWindowsStateLockRoundTrip(t *testing.T) {
-	s := At(filepath.Join(t.TempDir(), ".devzone.modules"))
+	s := At(config.Modules(tempDevzone(t)))
 	if err := s.lock(); err != nil {
 		t.Fatalf("lock: %v", err)
 	}

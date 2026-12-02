@@ -4,6 +4,7 @@ package workspace
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -133,7 +134,7 @@ func newLiveEnv(t *testing.T) *liveEnv {
 	t.Setenv("FAKE_SS", listenLine(le.port))
 	t.Setenv("FAKE_CONTEXTS", "")
 	t.Setenv("DEVZONE_ROOT", le.h.dir)
-	writeFile(t, filepath.Join(le.h.dir, ".devzone.modules"), "")
+	writeFile(t, config.Modules(le.h.dir), "")
 	t.Cleanup(le.reap)
 	return le
 }

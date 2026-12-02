@@ -1,6 +1,7 @@
 package argocd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -38,7 +39,7 @@ func TestBatsServicesReconcileMisnamedChart(t *testing.T) {
 	writeChart(t, f.root, "postgres", "pg")
 	writeChart(t, f.root, "mysql", "devzone-mysql")
 	writeTestFile(t, filepath.Join(f.root, "package.json"), "{\"version\": \"1.2.3\"}\n")
-	writeTestFile(t, filepath.Join(f.root, ".argocd.conf"), "[services]\npostgres=on\nmysql=on\n")
+	writeTestFile(t, config.ArgoCDConf(f.root), "[services]\npostgres=on\nmysql=on\n")
 	if code := newFixtureModule(t, f).servicesReconcile(); code != 2 {
 		t.Fatalf("code=%d out=%q err=%q", code, f.out.String(), f.err.String())
 	}
@@ -72,7 +73,7 @@ func TestBatsServicesReconcileCorrectCharts(t *testing.T) {
 	allowKubectl(f)
 	writeChart(t, f.root, "postgres", "devzone-postgres")
 	writeTestFile(t, filepath.Join(f.root, "package.json"), "{\"version\": \"1.2.3\"}\n")
-	writeTestFile(t, filepath.Join(f.root, ".argocd.conf"), "[services]\npostgres=on\n")
+	writeTestFile(t, config.ArgoCDConf(f.root), "[services]\npostgres=on\n")
 	if code := newFixtureModule(t, f).servicesReconcile(); code != 0 {
 		t.Fatalf("code=%d out=%q err=%q", code, f.out.String(), f.err.String())
 	}

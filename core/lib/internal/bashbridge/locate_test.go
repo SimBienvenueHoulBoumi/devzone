@@ -14,6 +14,7 @@ func makeEntry(t *testing.T, folder string) string {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("exit 0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

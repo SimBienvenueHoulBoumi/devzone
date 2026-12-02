@@ -52,6 +52,7 @@ func newTicketFixture(t *testing.T) ticketFixture {
 		t.Fatal(err)
 	}
 	script := "#!/usr/bin/env bash\n[ \"${FAKE_RW_FAIL:-}\" = 1 ] && exit 1\n[ \"$1\" = ticket ] && git checkout -q -b \"feat/$2-test\"\nexit 0\n"
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(bin, "repowarden")), 0o755)
 	if err := os.WriteFile(filepath.Join(bin, "repowarden"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}

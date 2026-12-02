@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -14,7 +15,8 @@ import (
 // returns what it printed.
 func heldLine(t *testing.T, text, module string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), ".devzone.modules")
+	path := config.Modules(tempDevzone(t))
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		t.Fatal(err)
 	}

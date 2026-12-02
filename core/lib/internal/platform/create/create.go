@@ -1,6 +1,6 @@
 // Package create holds the Go port of devzone-create.sh (#884): creation of a
-// devzone folder. The package files are copied, .argocd.conf and
-// .devzone.version are written, and the workspace is started in the cluster.
+// devzone folder. The package files are copied, .devzone/config/argocd.conf and
+// .devzone/state/version are written, and the workspace is started in the cluster.
 // Every external command goes through a Runner, so tests stay hermetic.
 package create
 
@@ -30,10 +30,8 @@ var GitignoreLines = []string{
 	"src/*",
 	"!src/.gitkeep",
 	".DS_Store",
-	config.NameLog,
-	config.NameState,
-	config.NamePassword,
-	".devzone.backup/",
+	".devzone/state/",
+	".devzone/secrets/",
 }
 
 // Options carries the parsed arguments and injected inputs of one creation.
@@ -86,8 +84,8 @@ func ParseArgs(args []string) (gitops string, kubernetes bool, err error) {
 
 // Create makes a devzone in Target: refuses a non-empty target, picks the
 // creation mode, asks for the GitOps repository when none is named and no
-// terminal rules apply, copies the package, writes .argocd.conf and
-// .devzone.version, then starts the workspace. A failed start keeps the folder.
+// terminal rules apply, copies the package, writes .devzone/config/argocd.conf and
+// .devzone/state/version, then starts the workspace. A failed start keeps the folder.
 func Create(opts Options) error {
 	if opts.Out == nil {
 		opts.Out = io.Discard
@@ -138,13 +136,16 @@ func Create(opts Options) error {
 		gitops = askGitops(opts.In, opts.Err, opts.Runner, opts.Ctx)
 	}
 	// Without a terminal, or with an empty answer (no default), no repository is
-	// named: none, never an empty repo written to .argocd.conf
+	// named: none, never an empty repo written to .devzone/config/argocd.conf
 	if gitops == "" {
 		fmt.Fprintln(opts.Err, "⚠ no GitOps repository for Argo CD: pass --gitops <github|none|https://github.com/<login>/<name>.git> to create a devzone without a terminal; using none")
 		gitops = "none"
 	}
 
 	if err := os.MkdirAll(filepath.Join(target, "src"), 0o755); err != nil {
+		return err
+	}
+	if err := config.EnsureDirs(target); err != nil {
 		return err
 	}
 	if err := copyPackage(opts.Package, target); err != nil {

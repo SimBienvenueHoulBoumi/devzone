@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,6 +40,7 @@ func TestCreateWorkstationUsage(t *testing.T) {
 // --docker, nothing is created.
 func TestCreateWorkstationUnknownOption(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	target := filepath.Join(dir, "mon")
 	ctx, _, errOut := ctxWith([]string{target, "--docker"}, fake.New())
 	if code := createWorkstationCommandWith(ctx, programLookPath("kubectl", "helm")); code != 1 {
@@ -70,6 +72,7 @@ func TestCreateWorkstationNoTerminalNotice(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	t.Setenv("DEVZONE_TERMINAL", "")
 	pkg := t.TempDir()
+	_ = config.EnsureDirs(pkg)
 	for _, d := range []string{".devcontainer", "core/lib/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, d), 0o755); err != nil {
 			t.Fatal(err)
@@ -86,6 +89,7 @@ func TestCreateWorkstationNoTerminalNotice(t *testing.T) {
 		"package.json":                             `{"version":"1.2.3"}`,
 	}
 	for name, body := range files {
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, filepath.FromSlash(name))), 0o755)
 		if err := os.WriteFile(filepath.Join(pkg, filepath.FromSlash(name)), []byte(body), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -105,9 +109,9 @@ func TestCreateWorkstationNoTerminalNotice(t *testing.T) {
 	if !strings.Contains(out.String(), "✔ Kubernetes ready (devzone): workspace in the cluster") {
 		t.Fatalf("stdout %q", out.String())
 	}
-	conf, _ := os.ReadFile(filepath.Join(target, ".argocd.conf"))
+	conf, _ := os.ReadFile(config.ArgoCDConf(target))
 	if !strings.Contains(string(conf), "repo = none") {
-		t.Fatalf(".argocd.conf %q", conf)
+		t.Fatalf(".devzone/config/argocd.conf %q", conf)
 	}
 }
 
@@ -116,24 +120,29 @@ func TestCreateWorkstationNoTerminalNotice(t *testing.T) {
 func TestCreateWorkstationCreates(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	pkg := t.TempDir()
+	_ = config.EnsureDirs(pkg)
 	for _, d := range []string{".devcontainer", "core/lib/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, "core", "lib", "manage", "scripts", "uninstall.sh")), 0o755)
 	if err := os.WriteFile(filepath.Join(pkg, "core", "lib", "manage", "scripts", "uninstall.sh"), []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	for name, body := range map[string]string{"Makefile": "all:\n", ".gitattributes": "*\n", "README.md": "#\n", "LICENSE": "l\n"} {
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, name)), 0o755)
 		if err := os.WriteFile(filepath.Join(pkg, name), []byte(body), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, "core", "package.json")), 0o755)
 	if err := os.WriteFile(filepath.Join(pkg, "core", "package.json"), []byte(`{"version":"1.2.3"}`+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DEVZONE_PAQUET", pkg)
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	target := filepath.Join(dir, "mon")
 	runner := fake.New()
 	readyKube(runner)
@@ -144,9 +153,9 @@ func TestCreateWorkstationCreates(t *testing.T) {
 	if !strings.Contains(out.String(), "devzone 1.2.3 created in") {
 		t.Fatalf("stdout %q", out.String())
 	}
-	modules, _ := os.ReadFile(filepath.Join(target, ".devzone.modules"))
+	modules, _ := os.ReadFile(config.Modules(target))
 	if string(modules) != "workspace=kubernetes\n" {
-		t.Fatalf(".devzone.modules %q", modules)
+		t.Fatalf(".devzone/config/modules %q", modules)
 	}
 }
 
@@ -157,6 +166,7 @@ func TestCreateWorkstationDevNullStdinNoPrompt(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	t.Setenv("DEVZONE_TERMINAL", "")
 	pkg := t.TempDir()
+	_ = config.EnsureDirs(pkg)
 	for _, d := range []string{".devcontainer", "core/lib/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, d), 0o755); err != nil {
 			t.Fatal(err)
@@ -172,6 +182,7 @@ func TestCreateWorkstationDevNullStdinNoPrompt(t *testing.T) {
 		"LICENSE":                                  "l\n",
 		"package.json":                             `{"version":"1.2.3"}`,
 	} {
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, filepath.FromSlash(name))), 0o755)
 		if err := os.WriteFile(filepath.Join(pkg, filepath.FromSlash(name)), []byte(body), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -196,8 +207,8 @@ func TestCreateWorkstationDevNullStdinNoPrompt(t *testing.T) {
 	if !strings.Contains(errOut.String(), "no GitOps repository for Argo CD: pass --gitops") {
 		t.Fatalf("stderr %q", errOut.String())
 	}
-	conf, _ := os.ReadFile(filepath.Join(target, ".argocd.conf"))
+	conf, _ := os.ReadFile(config.ArgoCDConf(target))
 	if !strings.Contains(string(conf), "repo = none") {
-		t.Fatalf(".argocd.conf %q", conf)
+		t.Fatalf(".devzone/config/argocd.conf %q", conf)
 	}
 }

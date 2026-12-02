@@ -1,6 +1,7 @@
 package state
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,7 +11,8 @@ import (
 
 func TestConcurrentWritersNoLineLost(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
 	s := At(path)
 	var wg sync.WaitGroup
 	writeN := func(prefix string) {
@@ -39,7 +41,9 @@ func TestConcurrentWritersNoLineLost(t *testing.T) {
 
 func TestReaderDuringWritesNeverMissing(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("ai=off\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +84,9 @@ func TestReaderDuringWritesNeverMissing(t *testing.T) {
 
 func TestRestoreFromBackup(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
+	_ = os.MkdirAll(filepath.Dir(path+".prev"), 0o755)
 	if err := os.WriteFile(path+".prev", []byte("ai=on\nkubernetes=off\ngitlab=on\npostgres=on\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

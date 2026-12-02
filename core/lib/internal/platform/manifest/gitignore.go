@@ -2,7 +2,6 @@ package manifest
 
 import (
 	"errors"
-	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -15,10 +14,8 @@ var GitignoreLines = []string{
 	"src/*",
 	"!src/.gitkeep",
 	".DS_Store",
-	config.NameLog,
-	config.NameState,
-	config.NamePassword,
-	".devzone.backup/",
+	".devzone/state/",
+	".devzone/secrets/",
 }
 
 // CompleteGitignore appends to the .gitignore of folder each line of

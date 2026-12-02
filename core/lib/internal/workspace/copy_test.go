@@ -58,6 +58,7 @@ func TestCopyToFolderNotFound(t *testing.T) {
 
 func TestCopyToFileIsNotAFolder(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "file")
+	_ = os.MkdirAll(filepath.Dir(file), 0o755)
 	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}

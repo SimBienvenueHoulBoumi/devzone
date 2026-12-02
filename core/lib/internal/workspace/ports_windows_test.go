@@ -4,6 +4,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,7 +20,9 @@ import (
 // is really started. It then removes the state of ports no longer wanted.
 func TestWindowsWatcherRound(t *testing.T) {
 	dir := t.TempDir()
-	modules := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	modules := config.Modules(dir)
+	_ = os.MkdirAll(filepath.Dir(modules), 0o755)
 	if err := os.WriteFile(modules, []byte("postgres=on\ngitlab=on\nargocd=off\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -59,6 +62,7 @@ func TestWindowsWatcherRound(t *testing.T) {
 	if errOut.Len() != 0 {
 		t.Fatalf("unexpected warnings: %q", errOut.String())
 	}
+	_ = os.MkdirAll(filepath.Dir(modules), 0o755)
 	if err := os.WriteFile(modules, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -78,24 +82,29 @@ func TestWindowsWatcherRound(t *testing.T) {
 // files and reports a live watcher with the process primitives of this platform.
 func TestWindowsWatcherStatus(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	writeFile(t, filepath.Join(root, ".devzone.modules"), "")
+	writeFile(t, config.Modules(root), "")
 	t.Setenv("DEVZONE_PORTS_WORKSPACE_DIR", dir)
 	t.Setenv("DEVZONE_PORTS_AGENT_DIR", filepath.Join(dir, "agents"))
 	pid := os.Getpid()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "pid")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "pid"), []byte(strconv.Itoa(pid)+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "relays"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "relays", "3000")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "relays", "3000"), []byte(strconv.Itoa(pid)+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "taken"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "taken", "4000")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "taken", "4000"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}

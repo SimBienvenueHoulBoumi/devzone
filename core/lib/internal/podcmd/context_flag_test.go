@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,9 +18,11 @@ import (
 func heldCase(t *testing.T, contexts string) []string {
 	t.Helper()
 	root := t.TempDir()
-	state := filepath.Join(root, ".devzone.modules")
+	_ = config.EnsureDirs(root)
+	state := config.Modules(root)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_STATE", state)
+	_ = os.MkdirAll(filepath.Dir(state), 0o755)
 	if err := os.WriteFile(state, []byte("argocd=on\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -49,7 +50,8 @@ func usePortFixture(t *testing.T, state string, active map[int]bool) *fake.Runne
 // portState creates a disposable state file for a port command.
 func portState(t *testing.T, content string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), ".devzone.modules")
+	path := config.Modules(tempDevzone(t))
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -109,10 +111,11 @@ func TestPortCommandRefusals(t *testing.T) {
 		t.Fatalf("invalid: code %d, err %q", code, errOut.String())
 	}
 	blocked := filepath.Join(t.TempDir(), "blocked")
+	_ = os.MkdirAll(filepath.Dir(blocked), 0o755)
 	if err := os.WriteFile(blocked, []byte("not a folder\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	usePortFixture(t, filepath.Join(blocked, ".devzone.modules"), nil)
+	usePortFixture(t, config.Modules(blocked), nil)
 	errOut.Reset()
 	if code := Run([]string{"port", "close", "8080"}, &out, &errOut); code != 1 ||
 		!strings.Contains(errOut.String(), "state not saved") {

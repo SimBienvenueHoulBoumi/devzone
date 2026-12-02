@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,7 +43,10 @@ func TestPortsDevzoneGuard(t *testing.T) {
 
 	t.Run("no state folder inside devzone is accepted", func(t *testing.T) {
 		root := t.TempDir()
-		if err := os.WriteFile(filepath.Join(root, ".devzone.version"), []byte("7.0.1\n"), 0o644); err != nil {
+		_ = config.EnsureDirs(root)
+		_ = config.EnsureDirs(root)
+		_ = os.MkdirAll(filepath.Dir(config.Version(root)), 0o755)
+		if err := os.WriteFile(config.Version(root), []byte("7.0.1\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		folder := filepath.Join(root, "projet")

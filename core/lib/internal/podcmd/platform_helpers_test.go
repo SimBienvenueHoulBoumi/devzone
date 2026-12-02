@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -56,8 +57,10 @@ type platformFixture struct {
 func newPlatformFixture(t *testing.T, stateLines ...string) *platformFixture {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	home := filepath.Join(root, "home")
-	etat := filepath.Join(root, ".devzone.modules")
+	etat := config.Modules(root)
+	_ = os.MkdirAll(filepath.Dir(etat), 0o755)
 	if err := os.WriteFile(etat, []byte(strings.Join(stateLines, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -80,6 +83,7 @@ func (f *platformFixture) installFakeGlab(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(f.p.glab), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(f.p.glab), 0o755)
 	if err := os.WriteFile(f.p.glab, []byte("glab"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -111,6 +115,7 @@ func fakeArchive(body []byte, sum string, extract bool) func(name string, args [
 	return func(name string, args []string) (fexec.Result, error) {
 		switch name {
 		case "curl":
+			_ = os.MkdirAll(filepath.Dir(argAfter(args, "-o")), 0o755)
 			if err := os.WriteFile(argAfter(args, "-o"), body, 0o644); err != nil {
 				return fexec.Result{Code: 1}, nil
 			}
@@ -123,6 +128,7 @@ func fakeArchive(body []byte, sum string, extract bool) func(name string, args [
 				if err := os.MkdirAll(bin, 0o755); err != nil {
 					return fexec.Result{Code: 1}, nil
 				}
+				_ = os.MkdirAll(filepath.Dir(filepath.Join(bin, "glab")), 0o755)
 				if err := os.WriteFile(filepath.Join(bin, "glab"), []byte("glab"), 0o755); err != nil {
 					return fexec.Result{Code: 1}, nil
 				}

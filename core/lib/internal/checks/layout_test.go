@@ -32,6 +32,7 @@ func writeGoFile(t *testing.T, root, path string, n int) {
 	for i := 0; i < n; i++ {
 		text.WriteString("// line\n")
 	}
+	_ = os.MkdirAll(filepath.Dir(full), 0o755)
 	if err := os.WriteFile(full, []byte(text.String()), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -74,6 +75,7 @@ func TestLayoutAccepts250Lines(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(full), 0o755)
 	if err := os.WriteFile(full, data[:len(data)-1], 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -86,6 +88,7 @@ func TestLayoutAccepts250Lines(t *testing.T) {
 // TestLayoutWithoutGoFile checks an empty run.
 func TestLayoutWithoutGoFile(t *testing.T) {
 	root := newLayoutRepo(t)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, "notes.txt")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "notes.txt"), []byte("text only\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -98,6 +101,7 @@ func TestLayoutWithoutGoFile(t *testing.T) {
 // TestLayoutIgnoresIgnoredFile excludes an ignored Go file from the count.
 func TestLayoutIgnoresIgnoredFile(t *testing.T) {
 	root := newLayoutRepo(t)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, ".gitignore")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, ".gitignore"), []byte("vendor/\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

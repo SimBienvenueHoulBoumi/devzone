@@ -48,7 +48,7 @@ func runWorkstationArgoCD(ctx *cli.Context, args ...string) int {
 	return workstationArgoCDRun(context.Background(), args, ctx.Out, ctx.Err, argocdOptions(ctx))
 }
 
-// noteStateKey writes one key=value line of .devzone.modules, keeping the
+// noteStateKey writes one key=value line of .devzone/config/modules, keeping the
 // other lines. The shell state_note wrote the line at the end of the file.
 func noteStateKey(root, key, value string) error {
 	path := config.Modules(root)
@@ -86,7 +86,7 @@ func servicesArgoCD(ctx *cli.Context, action string) int {
 		}
 	}
 	if err := noteStateKey(root, "argocd", value); err != nil {
-		fmt.Fprintf(ctx.Err, "✖ cannot write .devzone.modules: %v\n", err)
+		fmt.Fprintf(ctx.Err, "✖ cannot write .devzone/config/modules: %v\n", err)
 		return 1
 	}
 	return 0

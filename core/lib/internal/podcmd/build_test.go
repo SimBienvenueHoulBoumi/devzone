@@ -113,6 +113,7 @@ func TestBuildDockerfileMissing(t *testing.T) {
 func TestBuildRunsBuildctlCacheonly(t *testing.T) {
 	t.Setenv("DEVZONE_WORKSPACE", "kubernetes")
 	dir := t.TempDir()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "Dockerfile")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "Dockerfile"), []byte("FROM scratch\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -153,6 +154,7 @@ func TestBuildRunsBuildctlCacheonly(t *testing.T) {
 func TestBuildTagImageOutput(t *testing.T) {
 	t.Setenv("DEVZONE_WORKSPACE", "kubernetes")
 	dir := t.TempDir()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "Dockerfile")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "Dockerfile"), []byte("FROM scratch\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

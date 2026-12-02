@@ -119,7 +119,7 @@ func TestEgressCommandRefusesUnknownWord(t *testing.T) {
 // readModulesKeyForTest reads a key of the modules file of the test folder.
 func readModulesKeyForTest(t *testing.T, key string) string {
 	t.Helper()
-	data, err := os.ReadFile(".devzone.modules")
+	data, err := os.ReadFile(".devzone/config/modules")
 	if err != nil {
 		t.Fatal(err)
 	}

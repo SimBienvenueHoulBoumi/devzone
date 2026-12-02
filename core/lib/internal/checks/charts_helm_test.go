@@ -26,8 +26,11 @@ appVersion: "1.0"
 dependencies:
 ` + deps + `
 `
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "Chart.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "Chart.yaml"), []byte(chart), 0o644)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "Chart.lock")), 0o755)
 	os.WriteFile(filepath.Join(d, "Chart.lock"), []byte("dependencies: []\n"), 0o644)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(d, "values.yaml")), 0o755)
 	os.WriteFile(filepath.Join(d, "values.yaml"), []byte("argo-cd: {}\n"), 0o644)
 }
 

@@ -44,11 +44,11 @@ func TestNewPasswordRoot(t *testing.T) {
 	if mode := f.modeOf(".devzone/secrets/gitlab/root-password"); mode != "600" {
 		t.Errorf("mode = %s, want 600", mode)
 	}
-	if !strings.Contains(f.outStr(), f.root+"/.password") {
+	if !strings.Contains(f.outStr(), f.root+"/.devzone/secrets/password") {
 		t.Errorf("output = %q", f.outStr())
 	}
-	if !strings.Contains(f.readFile(".password"), "gitlab\thttp://gitlab.localhost:8929\troot\t") {
-		t.Errorf(".password = %q", f.readFile(".password"))
+	if !strings.Contains(f.readFile(".devzone/secrets/password"), "gitlab\thttp://gitlab.localhost:8929\troot\t") {
+		t.Errorf(".password = %q", f.readFile(".devzone/secrets/password"))
 	}
 	// The password must not appear in the kubectl arguments
 	pass := f.readFile(".devzone/secrets/gitlab/root-password")

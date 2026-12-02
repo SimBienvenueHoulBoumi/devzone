@@ -2,6 +2,7 @@ package command
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -66,12 +67,12 @@ func TestHostRemovesFolderResourcesInOrder(t *testing.T) {
 	}
 	for _, line := range []string{"✔ container removed: c1", "✔ image removed: vsc-img", "✔ volume removed: dind-vol",
 		"✔ kind cluster container removed: k1", "✔ kind network removed", "✔ labeled container removed: l1",
-		"✔ file removed: .devzone.modules"} {
+		"✔ file removed: modules"} {
 		if !strings.Contains(out, line) {
 			t.Fatalf("output lacks %q:\n%s", line, out)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); !os.IsNotExist(err) {
+	if _, err := os.Stat(config.Modules(root)); !os.IsNotExist(err) {
 		t.Fatalf("state file kept after a full removal: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
@@ -155,7 +156,7 @@ func TestHostFailureKeepsStateFiles(t *testing.T) {
 	if code != 1 || !strings.Contains(errOut, "✖ container c1: device busy") {
 		t.Fatalf("code = %d, err = %q", code, errOut)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
+	if _, err := os.Stat(config.Modules(root)); err != nil {
 		t.Fatalf("state file removed after a failure: %v", err)
 	}
 	if indexOf(engineCalls(runner), "rm -f l1") < 0 {
@@ -173,7 +174,7 @@ func TestHostNothingToRemove(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "✔ Nothing to remove.") {
 		t.Fatalf("code = %d, out = %q, err = %q", code, out, errOut)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); !os.IsNotExist(err) {
+	if _, err := os.Stat(config.Modules(root)); !os.IsNotExist(err) {
 		t.Fatalf("state file kept with nothing to remove: %v", err)
 	}
 }

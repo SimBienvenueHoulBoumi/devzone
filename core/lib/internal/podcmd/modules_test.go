@@ -1,8 +1,8 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -27,8 +27,9 @@ func TestModulesRegistered(t *testing.T) {
 // unknown postgres subcommand, without delegating to the shell.
 func TestPostgresUnknownSubcommand(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	var errOut strings.Builder
 	if code := Run([]string{"postgres", "nope"}, io.Discard, &errOut); code != 1 {
 		t.Fatalf("code %d, want 1", code)
@@ -43,8 +44,9 @@ func TestPostgresUnknownSubcommand(t *testing.T) {
 // mysql subcommand.
 func TestMysqlUnknownSubcommand(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	var errOut strings.Builder
 	if code := Run([]string{"mysql", "nope"}, io.Discard, &errOut); code != 1 {
 		t.Fatalf("code %d, want 1", code)
@@ -59,8 +61,9 @@ func TestMysqlUnknownSubcommand(t *testing.T) {
 // installation is "disabled", as in the shell.
 func TestModuleStatusWithoutState(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	for _, name := range []string{"postgres", "mysql"} {
 		var out strings.Builder
 		if code := Run([]string{name, "status"}, &out, io.Discard); code != 0 || out.String() != "disabled\n" {

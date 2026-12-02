@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -48,6 +49,7 @@ func TestAgentLaunchFolderBriefNotFound(t *testing.T) {
 
 func TestAgentLaunchAiDisabled(t *testing.T) {
 	s := newSandbox(t)
+	_ = os.MkdirAll(filepath.Dir(s.dc+"/devzone"), 0o755)
 	os.WriteFile(s.dc+"/devzone", []byte("#!/usr/bin/env bash\nexit 1\n"), 0o755)
 	if code := AgentLaunch(context.Background(), s.opts(), s.proj, s.brief); code != 2 {
 		t.Fatal("code", code)
@@ -105,6 +107,7 @@ func TestAgentLaunchUnknownModel(t *testing.T) {
 func TestAgentLaunchModelRequestedExcluded(t *testing.T) {
 	s := newSandbox(t)
 	os.MkdirAll(s.state, 0o755)
+	_ = os.MkdirAll(filepath.Dir(s.state+"/ecart-hy4-flash-free"), 0o755)
 	os.WriteFile(s.state+"/ecart-hy4-flash-free", []byte("9999999999 quota 3600\n"), 0o644)
 	o := s.opts()
 	o.ModelList = "hy4-flash-free,beam-free"
@@ -123,6 +126,7 @@ func TestAgentLaunchModelRequestedExcluded(t *testing.T) {
 func TestAgentLaunchOldMuetCounted(t *testing.T) {
 	s := newSandbox(t)
 	os.MkdirAll(s.state, 0o755)
+	_ = os.MkdirAll(filepath.Dir(s.state+"/muet-big-pickle"), 0o755)
 	os.WriteFile(s.state+"/muet-big-pickle", []byte("9999999999\n"), 0o644)
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
 		t.Fatal("code")
@@ -161,6 +165,7 @@ if [ "$modele" = big-pickle ]; then
 fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
 		t.Fatal("code")

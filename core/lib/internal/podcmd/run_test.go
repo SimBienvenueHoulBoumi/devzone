@@ -78,6 +78,7 @@ func TestPortedCommandRuns(t *testing.T) {
 // TestUnknownCommandDelegatesToShell checks that an unknown command is delegated to the pod shell entry point.
 func TestUnknownCommandDelegatesToShell(t *testing.T) {
 	script := filepath.Join(t.TempDir(), "script")
+	_ = os.MkdirAll(filepath.Dir(script), 0o755)
 	err := os.WriteFile(script, []byte("#!/usr/bin/env bash\necho \"args:$*\"\necho \"from:${DEVZONE_FROM_GO:-}\"\nexit 7\n"), 0o755)
 	if err != nil {
 		t.Fatal(err)

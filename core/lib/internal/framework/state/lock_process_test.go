@@ -2,6 +2,7 @@ package state
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	osexec "os/exec"
 	"path/filepath"
@@ -19,6 +20,7 @@ func TestBinaryLockExcludesProcesses(t *testing.T) {
 	_, here, _, _ := runtime.Caller(0)
 	repo := filepath.Clean(filepath.Join(filepath.Dir(here), "..", "..", ".."))
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	binary := filepath.Join(dir, "devzone-pod")
 	build := osexec.Command("go", "build", "-o", binary, "./cmd/devzone-pod")
 	build.Dir = repo
@@ -26,7 +28,8 @@ func TestBinaryLockExcludesProcesses(t *testing.T) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
-	stateFile := filepath.Join(dir, ".devzone.modules")
+	stateFile := config.Modules(dir)
+	_ = os.MkdirAll(filepath.Dir(stateFile), 0o755)
 	if err := os.WriteFile(stateFile, []byte("ai=off\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

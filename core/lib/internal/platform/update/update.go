@@ -77,6 +77,10 @@ func Run(o Options) int {
 		fmt.Fprintf(o.Err, "devzone: %#v\n", err)
 		return 1
 	}
+	if err := config.EnsureLayout(o.Folder); err != nil {
+		fmt.Fprintf(o.Err, "devzone: %v\n", err)
+		return 1
+	}
 	installed := manifest.FolderVersion(o.Folder)
 	pkgVersion := PackageVersion(o.Package)
 	if installed == pkgVersion && !anyMissing(o.Folder, pkgFiles) {
@@ -128,10 +132,10 @@ func confirmModified(o Options, modified []string) (int, bool) {
 		return 0, false
 	}
 	if !o.Terminal {
-		fmt.Fprintln(o.Err, "✖ Locally modified files: rerun with --yes to replace them (backup in .devzone.backup/).")
+		fmt.Fprintln(o.Err, "✖ Locally modified files: rerun with --yes to replace them (backup in .devzone/state/backup/).")
 		return 1, true
 	}
-	if !ask(o, "Replace these files (backup in .devzone.backup/)? [y/N] ") {
+	if !ask(o, "Replace these files (backup in .devzone/state/backup/)? [y/N] ") {
 		fmt.Fprintln(o.Out, "Aborted: nothing was modified.")
 		return 1, true
 	}
@@ -200,7 +204,7 @@ func offerRebuild(o Options) int {
 	return o.Run(o.Folder, o.Out, o.Err, "make", "-C", o.Folder, "rebuild")
 }
 
-// workspaceIsKubernetes tells whether the last workspace= line of .devzone.modules
+// workspaceIsKubernetes tells whether the last workspace= line of .devzone/config/modules
 // is workspace=kubernetes. Why: the update never changes the workstation mode, and
 // a Kubernetes workstation has no container to rebuild.
 func workspaceIsKubernetes(folder string) bool {

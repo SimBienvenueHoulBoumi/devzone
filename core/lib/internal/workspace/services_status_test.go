@@ -5,6 +5,7 @@ import (
 	"errors"
 	fexec "github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/exec"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -136,12 +137,13 @@ func TestServicesStatusKubectlNotStarted(t *testing.T) {
 	}
 }
 
-// TestServicesModulesFile checks the .devzone.modules effects of disable and
+// TestServicesModulesFile checks the .devzone/config/modules effects of disable and
 // enable (#605): postgres=off is written, other lines are kept, an absent
 // file is created, a failing installer leaves the file intact.
 func TestServicesModulesFile(t *testing.T) {
 	write := func(t *testing.T, h *servicesHarness, content string) {
 		t.Helper()
+		_ = os.MkdirAll(filepath.Dir(h.modules), 0o755)
 		if err := os.WriteFile(h.modules, []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -210,10 +212,11 @@ func TestServicesModulesFile(t *testing.T) {
 }
 
 // TestServicesSeedAndStatusLeaveModulesFile checks seed and status never
-// touch .devzone.modules (#605).
+// touch .devzone/config/modules (#605).
 func TestServicesSeedAndStatusLeaveModulesFile(t *testing.T) {
 	h := newServicesHarness(t)
 	original := "workspace=kubernetes\nargocd=off\n"
+	_ = os.MkdirAll(filepath.Dir(h.modules), 0o755)
 	if err := os.WriteFile(h.modules, []byte(original), 0o644); err != nil {
 		t.Fatal(err)
 	}

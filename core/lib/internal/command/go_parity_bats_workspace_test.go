@@ -1,7 +1,7 @@
 package command
 
 import (
-	"path/filepath"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"testing"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/scripttest"
@@ -91,7 +91,7 @@ func TestGoParityWorkspaceStopExtra(t *testing.T) {
 func TestGoParityWorkspaceStopCleansPortState(t *testing.T) {
 	f := newParityFixture(t)
 	f.useFakeCluster(t)
-	state := filepath.Join(f.tmp, ".devzone.workspace-ports")
+	state := config.PortsState(f.tmp)
 	seedParityStopState(t, state)
 	scripttest.Bash(t, f.tmp, f.env(), "", f.cli, "workspace", "stop")
 	requireParityStopState(t, state)

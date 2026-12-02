@@ -23,9 +23,11 @@ func commandOptions(t *testing.T, dir, envData, devzoneData string, npm NpmSourc
 	t.Helper()
 	envPath := filepath.Join(dir, "versions.env")
 	devzonePath := filepath.Join(dir, "devzone")
+	_ = os.MkdirAll(filepath.Dir(envPath), 0o755)
 	if err := os.WriteFile(envPath, []byte(envData), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzonePath), 0o755)
 	if err := os.WriteFile(devzonePath, []byte(devzoneData), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -161,6 +163,7 @@ func TestRunListOutdatedNoDowngrade(t *testing.T) {
 func TestRunListOutdatedRealDevzone(t *testing.T) {
 	devzone := repoPath(t, ".devcontainer", "devzone")
 	envPath := filepath.Join(t.TempDir(), "versions.env")
+	_ = os.MkdirAll(filepath.Dir(envPath), 0o755)
 	if err := os.WriteFile(envPath, []byte(fixtureEnvPin), 0o644); err != nil {
 		t.Fatal(err)
 	}

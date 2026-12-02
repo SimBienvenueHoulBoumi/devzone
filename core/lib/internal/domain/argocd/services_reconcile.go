@@ -38,7 +38,7 @@ func (m *module) hookOn(svc string) int {
 	if code := m.hookRelay(svc); code != 0 {
 		return 1
 	}
-	fmt.Fprintf(m.out, "✔ %s held by Argo CD ([services] %s = on in .argocd.conf)\n", svc, svc)
+	fmt.Fprintf(m.out, "✔ %s held by Argo CD ([services] %s = on in .devzone/config/argocd.conf)\n", svc, svc)
 	return 0
 }
 

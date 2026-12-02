@@ -49,6 +49,7 @@ func fakePackage(t *testing.T) string {
 		"package.json":   `{"name":"devzone","version":"9.9.9"}` + "\n",
 	}
 	for name, body := range files {
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, filepath.FromSlash(name))), 0o755)
 		if err := os.WriteFile(filepath.Join(pkg, filepath.FromSlash(name)), []byte(body), 0o755); err != nil {
 			t.Fatal(err)
 		}

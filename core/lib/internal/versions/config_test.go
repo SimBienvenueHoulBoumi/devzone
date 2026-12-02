@@ -19,10 +19,12 @@ func TestDiscoverConfigWalksUp(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"versions.env", "devzone", ImageFileName} {
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(devDir, name)), 0o755)
 		if err := os.WriteFile(filepath.Join(devDir, name), []byte(""), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(ciDir, "ticket-protocol.txt")), 0o755)
 	if err := os.WriteFile(filepath.Join(ciDir, "ticket-protocol.txt"), []byte(""), 0o644); err != nil {
 		t.Fatal(err)
 	}

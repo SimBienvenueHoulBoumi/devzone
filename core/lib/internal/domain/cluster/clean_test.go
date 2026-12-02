@@ -3,6 +3,7 @@ package cluster
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,6 +27,7 @@ type fixture struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_WORKSPACE", "")
 	t.Setenv("DEVZONE_KUBE_HOST", filepath.Join(root, "hote.config"))
@@ -47,7 +49,9 @@ func (f *fixture) saveCluster(t *testing.T, name string) {
 	if name != "" {
 		data = "cluster=" + name + "\n"
 	}
-	if err := os.WriteFile(filepath.Join(f.root, ".devzone.modules"), []byte(data), 0o644); err != nil {
+	_ = config.EnsureDirs(f.root)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(f.root)), 0o755)
+	if err := os.WriteFile(config.Modules(f.root), []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

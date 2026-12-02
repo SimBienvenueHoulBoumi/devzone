@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +17,7 @@ func writeFile(t *testing.T, path, content string) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -71,6 +73,7 @@ func waitExit(t *testing.T, done <-chan error) {
 
 func TestStopPortsStopsWatcherAndRelays(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	t.Setenv("DEVZONE_PORTS_WORKSPACE_DIR", dir)
 	watcher, watcherDone := startSleep(t)
 	relay, relayDone := startSleep(t)
@@ -100,6 +103,7 @@ func TestStopPortsWithoutStateFolder(t *testing.T) {
 
 func TestStopPortsKeepsOtherFiles(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	t.Setenv("DEVZONE_PORTS_WORKSPACE_DIR", dir)
 	writeFile(t, filepath.Join(dir, "journal.log"), "log\n")
 	stopPorts()
@@ -121,7 +125,7 @@ func TestPortsDirFromShellFolder(t *testing.T) {
 	// "\\" on Windows, where filepath.Join then produces a Windows path.
 	folder := filepath.Join(string(os.PathSeparator), "work", "devzone")
 	t.Setenv("PWD", folder)
-	if got, want := portsDir(), filepath.Join(folder, portsStateName); got != want {
+	if got, want := portsDir(), config.PortsState(folder); got != want {
 		t.Fatalf("portsDir() = %q, want %q", got, want)
 	}
 }

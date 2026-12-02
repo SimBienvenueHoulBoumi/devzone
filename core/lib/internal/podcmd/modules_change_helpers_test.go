@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -54,7 +55,9 @@ type moduleFixture struct {
 func newModuleFixture(t *testing.T, stateLines ...string) *moduleFixture {
 	t.Helper()
 	root := t.TempDir()
-	etat := filepath.Join(root, ".devzone.modules")
+	_ = config.EnsureDirs(root)
+	etat := config.Modules(root)
+	_ = os.MkdirAll(filepath.Dir(etat), 0o755)
 	if err := os.WriteFile(etat, []byte(strings.Join(stateLines, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,29 +18,38 @@ import (
 // directory, when DEVZONE_ROOT is not set.
 func TestRunArgocdUsesResolvedRoot(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	code := filepath.Join(root, ".devcontainer")
 	if err := os.MkdirAll(code, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	script := filepath.Join(code, "devzone")
+	_ = os.MkdirAll(filepath.Dir(script), 0o755)
 	if err := os.WriteFile(script, []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte("argocd=off\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(root)), 0o755)
+	if err := os.WriteFile(config.Modules(root), []byte("argocd=off\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	chart := filepath.Join(root, "charts", "devzone-postgres")
 	if err := os.MkdirAll(chart, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(chart, "Chart.yaml")), 0o755)
 	if err := os.WriteFile(filepath.Join(chart, "Chart.yaml"), []byte("name: devzone-postgres\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, "package.json")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "package.json"), []byte("{\"version\": \"1.2.3\"}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	other := t.TempDir()
-	if err := os.WriteFile(filepath.Join(other, ".devzone.modules"), []byte("argocd=on\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(other)
+	_ = config.EnsureDirs(other)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(other)), 0o755)
+	if err := os.WriteFile(config.Modules(other), []byte("argocd=on\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Chdir(other)
@@ -67,7 +77,10 @@ func TestRunArgocdUsesResolvedRoot(t *testing.T) {
 // root is refused instead of silently reading the current directory.
 func TestRunArgocdWithoutRootNeverUsesCurrentFolder(t *testing.T) {
 	other := t.TempDir()
-	if err := os.WriteFile(filepath.Join(other, ".devzone.modules"), []byte("argocd=off\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(other)
+	_ = config.EnsureDirs(other)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(other)), 0o755)
+	if err := os.WriteFile(config.Modules(other), []byte("argocd=off\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Chdir(other)

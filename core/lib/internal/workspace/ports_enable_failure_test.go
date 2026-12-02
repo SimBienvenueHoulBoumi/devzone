@@ -4,6 +4,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -108,7 +109,7 @@ func TestPortsEnableFailureEndsWithProgramChange(t *testing.T) {
 	if code := PortsEnable(&out, &errOut); code != 0 {
 		t.Fatalf("enable = %d, err = %q", code, errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(os.Getenv("DEVZONE_ROOT"), portsFailureName)); !os.IsNotExist(err) {
+	if _, err := os.Stat(config.PortsFailure(os.Getenv("DEVZONE_ROOT"))); !os.IsNotExist(err) {
 		t.Fatalf("a successful enable kept the failure marker: %v", err)
 	}
 }

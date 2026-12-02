@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"encoding/json"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -41,7 +42,7 @@ func newServicesPod(t *testing.T) *servicesPod {
 	b := newBatsBase(t)
 	sp := &servicesPod{
 		batsBase:   b,
-		state:      filepath.Join(b.Root, ".devzone.modules"),
+		state:      config.Modules(b.Root),
 		dns:        filepath.Join(b.Tmp, "dns"),
 		kubectlLog: filepath.Join(b.Tmp, "kubectl.log"),
 	}

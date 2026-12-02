@@ -56,6 +56,7 @@ func entry(t *testing.T, body string) {
 	t.Helper()
 	hostMode(t)
 	path := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}

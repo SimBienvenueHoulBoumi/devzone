@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -31,6 +32,9 @@ func Write(folder, mode string) error {
 	kept.WriteString("workspace=")
 	kept.WriteString(mode)
 	kept.WriteByte('\n')
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, []byte(kept.String()), 0o644); err != nil {
 		return err

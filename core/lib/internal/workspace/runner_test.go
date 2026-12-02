@@ -23,6 +23,7 @@ func TestExecRunnerExitStatusAndOutput(t *testing.T) {
 	}
 	dir := t.TempDir()
 	script := "#!/bin/sh\necho out\necho err >&2\nexit 3\n"
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "kubectl")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "kubectl"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -42,6 +43,7 @@ func TestExecRunnerPassesStdinOn(t *testing.T) {
 		t.Skip("the fake kubectl is a shell script")
 	}
 	dir := t.TempDir()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "kubectl")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "kubectl"), []byte("#!/bin/sh\ncat\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

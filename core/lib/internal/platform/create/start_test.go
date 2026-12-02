@@ -1,6 +1,7 @@
 package create
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -76,9 +77,9 @@ func TestCreateWorkspaceAlreadyInCluster(t *testing.T) {
 	if !strings.Contains(out.String(), "a devzone workspace already runs in this cluster") {
 		t.Fatalf("stdout:\n%s\nstderr:\n%s", out.String(), errOut.String())
 	}
-	modules, _ := os.ReadFile(filepath.Join(target, ".devzone.modules"))
+	modules, _ := os.ReadFile(config.Modules(target))
 	if string(modules) != "workspace=kubernetes\n" {
-		t.Fatalf(".devzone.modules=%q", modules)
+		t.Fatalf(".devzone/config/modules=%q", modules)
 	}
 }
 

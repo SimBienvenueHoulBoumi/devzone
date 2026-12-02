@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -45,6 +46,7 @@ func TestClusterShowRunsInGo(t *testing.T) {
 // without sourcing a library.
 func TestKubeSavedCommand(t *testing.T) {
 	path := t.TempDir() + "/modules"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("cluster=host-cluster\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

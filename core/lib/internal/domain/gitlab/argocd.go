@@ -42,7 +42,7 @@ func (r *run) argocdRevision() (string, error) {
 	return argocd.ResolveRevision(r.ctx, argocd.RevisionInputs{
 		Runner:   r.runner(),
 		Root:     r.root,
-		ConfPath: r.root + "/.argocd.conf",
+		ConfPath: r.root + "/.devzone/config/argocd.conf",
 		Repo:     r.repoURL(),
 		Chart:    "devzone-gitlab",
 	})

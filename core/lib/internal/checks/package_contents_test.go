@@ -51,6 +51,7 @@ func copyTree(src, dst string) error {
 	if err != nil {
 		return err
 	}
+	_ = os.MkdirAll(filepath.Dir(dst), 0o755)
 	return os.WriteFile(dst, data, info.Mode().Perm())
 }
 
