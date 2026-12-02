@@ -73,6 +73,9 @@ func (r *run) applicationApply(revision string) int {
 		fmt.Fprintf(r.errOut(), "devzone : cannot read Application devzone-gitlab: %v\n", err)
 		return 1
 	}
+	if first {
+		return r.applySplitApplications(repo)
+	}
 	releaseName := existing.ReleaseName
 	if releaseName == "" {
 		releaseName = "gitlab"
@@ -122,6 +125,9 @@ func (r *run) applicationRetirer() {
 // answer means a first installation; any other read error is returned so no
 // policy is guessed.
 func (r *run) readApplication() (argocd.ExistingApplication, bool, error) {
+	if r.opts.applicationProbe != nil {
+		return r.opts.applicationProbe()
+	}
 	res, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io",
 		config.NamespaceGitLab, "-o", "json"})
 	found, readErr := argocd.ClassifyApplicationRead(res, err)

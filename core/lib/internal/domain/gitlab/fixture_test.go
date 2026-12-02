@@ -2,6 +2,7 @@ package gitlab
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/domain/argocd"
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
@@ -23,6 +24,7 @@ func (c *fakeClock) sleep(d time.Duration) { c.t = c.t.Add(d) }
 
 // fixture holds the fake runner and the state of one gitlab test.
 type fixture struct {
+	probe    func() (argocd.ExistingApplication, bool, error)
 	r        *fake.Runner
 	root     string
 	out      strings.Builder
@@ -39,6 +41,7 @@ func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	root := t.TempDir()
 	_ = config.EnsureDirs(root)
+	copyWrapperValues(t, root)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_HOSTS", filepath.Join(root, "hosts"))
@@ -86,7 +89,8 @@ func (f *fixture) fakeBin() {
 // opts returns the Options of the run of the fixture.
 func (f *fixture) opts() Options {
 	return Options{
-		Runner: f.r, Out: &f.out, Err: &f.err, Root: f.root,
+		applicationProbe: f.probe,
+		Runner:           f.r, Out: &f.out, Err: &f.err, Root: f.root,
 		ProcessAlive: func(pid string) bool { return pid != "" && pid == f.alivePid },
 		Now:          f.clock.now,
 		Sleep:        f.clock.sleep,
