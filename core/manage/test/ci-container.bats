@@ -5,8 +5,9 @@
 
 setup() {
     RACINE="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+    RACINE_GIT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
     SCRIPT="$RACINE/manage/test/ci-container.sh"
-    WORKFLOW="$RACINE/.github/workflows/fonctionnel.yml"
+    WORKFLOW="$RACINE_GIT/.github/workflows/fonctionnel.yml"
 }
 
 @test "a-tester : documentation seule → false" {
@@ -183,7 +184,7 @@ setup() {
 }
 
 @test ".repowarden.conf: tests-conteneur required to merge" {
-    exigees="$(git config -f "$RACINE/.repowarden.conf" repowarden.requiredChecks)"
+    exigees="$(git config -f "$RACINE_GIT/.repowarden.conf" repowarden.requiredChecks)"
     [[ ",$exigees," == *",repowarden,"* ]] || false
     [[ ",$exigees," == *",tests-conteneur,"* ]] || false
 }
