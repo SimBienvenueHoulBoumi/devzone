@@ -49,10 +49,13 @@ func packNpm(s *suite, coreRoot, tmp string) string {
 }
 
 func installNpm(s *suite, archive, npmPrefix string) {
-	cmd := fmt.Sprintf("npm install -g --no-audit --no-fund %s", archive)
-	out, err := bz(cmd)
+	archiveName := filepath.Base(archive)
+	cmd := exec.Command("bash", "-c", "npm install -g --no-audit --no-fund ./"+archiveName)
+	cmd.Dir = filepath.Dir(archive)
+	out, err := cmd.CombinedOutput()
+	result := strings.ReplaceAll(string(out), "\r", "")
 	if err != nil {
-		s.ko("npm install -g of the archive", out)
+		s.ko("npm install -g of the archive", result)
 		return
 	}
 	s.ok("npm install -g of the archive")

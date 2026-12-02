@@ -71,7 +71,10 @@ func isExitError(err error, target **exec.ExitError) bool {
 
 func readVersion(coreRoot string) string {
 	type pkg struct{ Version string }
-	data, _ := os.ReadFile(filepath.Join(filepath.Dir(coreRoot), "package.json"))
+	data, _ := os.ReadFile(filepath.Join(coreRoot, "package.json"))
+	if data == nil {
+		data, _ = os.ReadFile(filepath.Join(filepath.Dir(coreRoot), "package.json"))
+	}
 	var p pkg
 	_ = json.Unmarshal(data, &p)
 	return p.Version
