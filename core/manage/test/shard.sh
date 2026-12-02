@@ -24,7 +24,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 i=0
 for file in $(cd "$here" && LC_ALL=C ls -1 -- *.bats); do
     if [ $((i % total + 1)) -eq "$index" ]; then
-        echo "manage/test/$file"
+        echo "core/manage/test/$file"
     fi
     i=$((i + 1))
 done
