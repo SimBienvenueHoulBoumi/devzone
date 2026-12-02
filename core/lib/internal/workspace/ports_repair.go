@@ -33,6 +33,7 @@ func rememberPortsAutoStartWanted() {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return
 	}
+	_ = os.MkdirAll(filepath.Dir(portsAutoStartWantedFile()), 0o755)
 	_ = os.WriteFile(portsAutoStartWantedFile(), []byte("enabled\n"), 0o644)
 }
 

@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -57,11 +58,12 @@ func (i *packageInstaller) Remove(names []string) error {
 func usePackagesFixture(t *testing.T) (*packageInstaller, string) {
 	t.Helper()
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	installer := &packageInstaller{available: map[string]bool{"tree": true}, installed: map[string]bool{}}
 	previous := newPackagesEnvironment
 	newPackagesEnvironment = func(ctx *cli.Context) *packages.Env {
 		return &packages.Env{
-			List:   filepath.Join(dir, ".devzone.packages"),
+			List:   config.Packages(dir),
 			Marker: filepath.Join(dir, "failed"), Updated: filepath.Join(dir, "updated"),
 			Installer: installer, Now: func() time.Time { return time.Unix(1000000, 0) },
 			Out: ctx.Out, Err: ctx.Err,
@@ -90,7 +92,7 @@ func TestPackagesCommandFlow(t *testing.T) {
 			t.Fatalf("%v: deprecation warning", args)
 		}
 	}
-	data, err := os.ReadFile(filepath.Join(dir, ".devzone.packages"))
+	data, err := os.ReadFile(config.Packages(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,14 +124,16 @@ func TestPackagesRefusals(t *testing.T) {
 // is written to the failure marker read by the devzone summary.
 func TestPackagesApplyMarksFailure(t *testing.T) {
 	_, dir := usePackagesFixture(t)
-	if err := os.WriteFile(filepath.Join(dir, ".devzone.packages"),
+	_ = config.EnsureDirs(dir)
+	_ = os.MkdirAll(filepath.Dir(config.Packages(dir)), 0o755)
+	if err := os.WriteFile(config.Packages(dir),
 		[]byte("# paquets ajout\u00e9s par devzone packages add ; r\u00e9install\u00e9s \u00e0 chaque cr\u00e9ation du conteneur\nghost\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	previous := newPackagesEnvironment
 	newPackagesEnvironment = func(ctx *cli.Context) *packages.Env {
 		env := &packages.Env{
-			List: filepath.Join(dir, ".devzone.packages"), Marker: filepath.Join(dir, "failed"),
+			List: config.Packages(dir), Marker: filepath.Join(dir, "failed"),
 			Updated: filepath.Join(dir, "updated"), Now: func() time.Time { return time.Unix(1000000, 0) },
 			Out: ctx.Out, Err: ctx.Err,
 		}

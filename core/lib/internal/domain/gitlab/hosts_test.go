@@ -2,6 +2,7 @@ package gitlab
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -57,6 +58,7 @@ func TestHostSetWithoutRights(t *testing.T) {
 	f.writeFile("hosts", "127.0.0.1 localhost\n")
 	_ = os.Chmod(hosts, 0o444)
 	// A fake sudo that refuses, like the sudo fake of the bats test
+	_ = os.MkdirAll(filepath.Dir(f.root+"/bin/sudo"), 0o755)
 	if err := os.WriteFile(f.root+"/bin/sudo", []byte("#!/usr/bin/env bash\nexit 1\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

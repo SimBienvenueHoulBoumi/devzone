@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -21,6 +22,7 @@ if [ "$modele" = big-pickle ]; then
 fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	os.Setenv("FAKE_OP_ARGS_LOG", s.root+"/args.log")
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
@@ -55,6 +57,7 @@ if [ "$modele" = big-pickle ]; then
 fi
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
 		t.Fatal("code")
@@ -75,6 +78,7 @@ echo big-pickle >>"$FAKE_OP_LOG"
 echo "code excerpt: Free usage limit and not available in your country"
 echo ok; exit 0
 `
+	_ = os.MkdirAll(filepath.Dir(s.bin+"/opencode"), 0o755)
 	os.WriteFile(s.bin+"/opencode", []byte(opencode), 0o755)
 	if AgentLaunch(context.Background(), s.opts(), s.proj, s.brief) != 0 {
 		t.Fatal("code")

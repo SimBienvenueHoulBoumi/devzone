@@ -201,6 +201,7 @@ func TestStatusWarnsOnLargeCoreDump(t *testing.T) {
 	big := filepath.Join(work, "core.123")
 	small := filepath.Join(work, "core")
 	for _, path := range []string{big, small} {
+		_ = os.MkdirAll(filepath.Dir(path), 0o755)
 		if err := os.WriteFile(path, nil, 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -231,6 +232,7 @@ func TestStatusIgnoresSmallCoreDumpsAndCoreFolder(t *testing.T) {
 	if err := os.MkdirAll(project, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(project, "core")), 0o755)
 	if err := os.WriteFile(filepath.Join(project, "core"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}

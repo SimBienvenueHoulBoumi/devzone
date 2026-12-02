@@ -32,6 +32,7 @@ func TestApplyKubernetesOff(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(kube), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(kube), 0o755)
 	if err := os.WriteFile(kube, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}

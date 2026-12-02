@@ -1,6 +1,7 @@
 package argocd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -61,14 +62,14 @@ func TestBatsEnableArgocdInstallOrder(t *testing.T) {
 			t.Fatalf("upstream chart used: %q", joinedArgs(call))
 		}
 	}
-	view, err := os.ReadFile(filepath.Join(f.root, ".password"))
+	view, err := os.ReadFile(config.Password(f.root))
 	if err != nil {
 		t.Fatalf("credentials not regenerated in Go: %v", err)
 	}
 	if !strings.Contains(string(view), "argocd\thttps://127.0.0.1:8443\tadmin\tsecret-admin\n") {
 		t.Fatalf("grouped credentials = %q", view)
 	}
-	info, err = os.Stat(filepath.Join(f.root, ".password"))
+	info, err = os.Stat(config.Password(f.root))
 	if err != nil || info.Mode().Perm() != 0o600 {
 		t.Fatalf("grouped credentials mode: %v, %v", info, err)
 	}

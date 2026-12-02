@@ -4,6 +4,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -77,7 +78,7 @@ func TestPortsRefusalIsPerFolder(t *testing.T) {
 	MemorizePortsRefusal()
 	t.Setenv("DEVZONE_ROOT", filepath.Join(t.TempDir(), "outside"))
 	MemorizePortsRefusal()
-	if _, err := os.Stat(filepath.Join(os.Getenv("DEVZONE_ROOT"), portsRefusalName)); !os.IsNotExist(err) {
+	if _, err := os.Stat(config.PortsDisabled(os.Getenv("DEVZONE_ROOT"))); !os.IsNotExist(err) {
 		t.Fatalf("marker written outside a devzone folder: %v", err)
 	}
 	t.Setenv("DEVZONE_ROOT", first)

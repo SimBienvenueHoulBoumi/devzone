@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// appsApplyOne applies one [app <name>] section from .argocd.conf.
+// appsApplyOne applies one [app <name>] section from .devzone/config/argocd.conf.
 func (m *module) appsApplyOne(name string) int {
 	conf := m.conf()
 	section := "app " + name

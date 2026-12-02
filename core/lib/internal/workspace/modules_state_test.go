@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -33,7 +34,8 @@ var stateCases = []stateCase{
 
 func writeStateFile(t *testing.T, dir, content string) string {
 	t.Helper()
-	path := filepath.Join(dir, modulesFile)
+	path := config.Modules(dir)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -65,10 +67,11 @@ func TestReadModulesKey(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
+			_ = config.EnsureDirs(dir)
 			if tc.present {
 				writeStateFile(t, dir, tc.content)
 			}
-			got := readModulesKey(filepath.Join(dir, modulesFile), tc.key)
+			got := readModulesKey(config.Modules(dir), tc.key)
 			if got != tc.want {
 				t.Fatalf("key %q: got %q, want %q", tc.key, got, tc.want)
 			}
@@ -82,11 +85,12 @@ func TestNoteModulesKey(t *testing.T) {
 	for _, tc := range stateCases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
+			_ = config.EnsureDirs(dir)
 			var path string
 			if tc.present {
 				path = writeStateFile(t, dir, tc.content)
 			} else {
-				path = filepath.Join(dir, modulesFile)
+				path = config.Modules(dir)
 			}
 			if err := noteModulesKey(path, tc.key, tc.value); err != nil {
 				t.Fatal(err)
@@ -98,12 +102,12 @@ func TestNoteModulesKey(t *testing.T) {
 			if string(data) != tc.want {
 				t.Fatalf("got %q, want %q", data, tc.want)
 			}
-			entries, err := os.ReadDir(dir)
+			entries, err := os.ReadDir(filepath.Dir(config.Modules(dir)))
 			if err != nil {
 				t.Fatal(err)
 			}
 			for _, entry := range entries {
-				if strings.HasPrefix(entry.Name(), modulesFile+".tmp.") {
+				if strings.HasPrefix(entry.Name(), "modules.tmp.") {
 					t.Fatalf("temporary file left: %s", entry.Name())
 				}
 			}
@@ -114,7 +118,8 @@ func TestNoteModulesKey(t *testing.T) {
 // TestNoteModulesKeyMode checks the mode of a file created by noteModulesKey.
 func TestNoteModulesKeyMode(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, modulesFile)
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
 	if err := noteModulesKey(path, "argocd", "on"); err != nil {
 		t.Fatal(err)
 	}

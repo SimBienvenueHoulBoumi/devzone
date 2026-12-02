@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -135,7 +136,7 @@ func TestPasswordFollowsAccounts(t *testing.T) {
 	f := newFixture(t)
 	f.activeOn("host-cluster")
 	f.opts.Runner = &hybridRunner{sequenceRunner: f.r}
-	passwordFile := filepath.Join(f.root, ".password")
+	passwordFile := config.Password(f.root)
 	for _, tc := range []struct {
 		args []string
 		want string

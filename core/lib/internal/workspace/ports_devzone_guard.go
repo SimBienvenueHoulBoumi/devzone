@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -9,7 +10,7 @@ import (
 )
 
 // portsDevzoneMarkerPrefix names the files and folders that identify a devzone
-// folder, including its manifest .devzone.version. Why: a port watcher bound to
+// folder, including its manifest (.devzone/state/version). Why: a port watcher bound to
 // a stray folder would own a separate state and never relay the real workspace.
 const portsDevzoneMarkerPrefix = ".devzone."
 
@@ -25,7 +26,7 @@ func portsInsideDevzone(folder string) bool {
 		entries, err := os.ReadDir(dir)
 		if err == nil {
 			for _, entry := range entries {
-				if strings.HasPrefix(entry.Name(), portsDevzoneMarkerPrefix) {
+				if entry.Name() == config.DirRoot || strings.HasPrefix(entry.Name(), portsDevzoneMarkerPrefix) {
 					return true
 				}
 			}

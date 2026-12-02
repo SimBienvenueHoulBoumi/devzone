@@ -24,9 +24,9 @@ func argocdStatus(r Runner, confPath, modules string, out io.Writer) int {
 		port = "8443"
 	}
 	if argocdWanted(modules) {
-		fmt.Fprintf(out, "✔ argocd installed: https://localhost:%s (devzone workspace ports), user admin, password in .password\n", port)
+		fmt.Fprintf(out, "✔ argocd installed: https://localhost:%s (devzone workspace ports), user admin, password in .devzone/secrets/password\n", port)
 	} else {
-		fmt.Fprintln(out, "⚠ argocd installed but argocd=off in .devzone.modules: devzone workspace services enable argocd, or disable to remove it")
+		fmt.Fprintln(out, "⚠ argocd installed but argocd=off in .devzone/config/modules: devzone workspace services enable argocd, or disable to remove it")
 	}
 	repo := confValue(confPath, "argocd", "repo")
 	if repo != "" && repo != "none" {
@@ -51,5 +51,5 @@ func argocdStatus(r Runner, confPath, modules string, out io.Writer) int {
 // ArgoCDStatus is argocdStatus with the default configuration file of the
 // workstation devzone folder, used by the command router.
 func ArgoCDStatus(r Runner, modules string, out io.Writer) int {
-	return argocdStatus(r, config.NameArgoCDConf, modules, out)
+	return argocdStatus(r, config.ArgoCDConf("."), modules, out)
 }

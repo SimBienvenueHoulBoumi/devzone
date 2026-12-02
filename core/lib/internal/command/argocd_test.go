@@ -3,6 +3,7 @@ package command
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -19,6 +20,7 @@ import (
 // calling a cluster, gh or the network.
 func TestWorkstationArgoCDCommands(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
 	previous := workstationArgoCDRun
 	installed, holds := commandArgoCDInstalled, commandArgoCDHoldsCharts
@@ -56,7 +58,7 @@ func TestWorkstationArgoCDCommands(t *testing.T) {
 			t.Fatalf("call %d = %q, want %q", i, strings.Join(call, " "), want[i])
 		}
 	}
-	if seen.Root != root || seen.StatePath != filepath.Join(root, ".devzone.modules") ||
+	if seen.Root != root || seen.StatePath != config.Modules(root) ||
 		!strings.HasSuffix(seen.CodeRoot, string(filepath.Separator)+".devcontainer") {
 		t.Fatalf("options = %+v", seen)
 	}
@@ -69,8 +71,11 @@ func TestWorkstationArgoCDCommands(t *testing.T) {
 // module call install and uninstall, and that only a success notes the state.
 func TestServicesArgoCDInstallAndUninstall(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte("cluster=kind-devzone\nworkspace=kubernetes\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(root)), 0o755)
+	if err := os.WriteFile(config.Modules(root), []byte("cluster=kind-devzone\nworkspace=kubernetes\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	previous := workstationArgoCDRun
@@ -84,7 +89,7 @@ func TestServicesArgoCDInstallAndUninstall(t *testing.T) {
 	if code := commandServices([]string{"services", "enable", "argocd"}, &bytes.Buffer{}, &bytes.Buffer{}); code != 0 {
 		t.Fatalf("enable status = %d", code)
 	}
-	data, err := os.ReadFile(filepath.Join(root, ".devzone.modules"))
+	data, err := os.ReadFile(config.Modules(root))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +100,7 @@ func TestServicesArgoCDInstallAndUninstall(t *testing.T) {
 	if code := commandServices([]string{"services", "disable", "argocd"}, &bytes.Buffer{}, &bytes.Buffer{}); code != 2 {
 		t.Fatalf("disable status = %d", code)
 	}
-	data, err = os.ReadFile(filepath.Join(root, ".devzone.modules"))
+	data, err = os.ReadFile(config.Modules(root))
 	if err != nil {
 		t.Fatal(err)
 	}

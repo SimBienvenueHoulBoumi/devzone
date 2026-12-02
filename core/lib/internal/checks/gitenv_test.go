@@ -14,6 +14,7 @@ func initCheckRepo(t *testing.T, dir, file string) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, file)), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, file), []byte("package p\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

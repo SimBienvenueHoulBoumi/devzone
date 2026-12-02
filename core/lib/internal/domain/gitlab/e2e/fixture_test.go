@@ -3,6 +3,7 @@ package e2e
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -66,10 +67,9 @@ func newFixture(t *testing.T) *fixture {
 	f.write(filepath.Join(secrets, "root-token"), "token-root-secret\n")
 	f.hosts = filepath.Join(f.root, "hosts")
 	f.write(f.hosts, "127.0.0.1 localhost\n127.0.0.1\tgitlab.localhost # devzone:gitlab\n")
-	f.write(filepath.Join(f.root, ".devzone.modules"), "")
 	f.write(filepath.Join(f.clones, "id_ed25519.pub"), "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI test@devzone\n")
 	for key, value := range map[string]string{
-		"DEVZONE_ROOT": root, "DEVZONE_STATE": filepath.Join(root, ".devzone.modules"),
+		"DEVZONE_ROOT": root, "DEVZONE_STATE": config.Modules(root),
 		"DEVZONE_HOSTS": f.hosts, "DEVZONE_INSTANCE": "", "DEVZONE_TEST_DEVZONE": "", "TMPDIR": f.tmp,
 		"GITLAB_TEST_PIPELINE": "2", "GITLAB_TEST_INTERVALLE": "1", "REPOWARDEN_TEST_REF": "develop",
 	} {

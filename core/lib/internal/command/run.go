@@ -5,6 +5,7 @@ package command
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 
@@ -25,6 +26,11 @@ func Run(args []string, out, errOut io.Writer) int {
 	}
 	if refuseInPod(errOut) {
 		return 1
+	}
+	if cwd, err := os.Getwd(); err == nil {
+		if err := config.EnsureLayout(cwd); err != nil {
+			fmt.Fprintf(errOut, "devzone: %v\n", err)
+		}
 	}
 	if len(args) == 0 {
 		args = []string{"help"}

@@ -28,6 +28,7 @@ func hostFile(t *testing.T) string {
 	if err := os.MkdirAll(filepath.Dir(host), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(host), 0o755)
 	if err := os.WriteFile(host, []byte(""), 0o644); err != nil {
 		t.Fatal(err)
 	}

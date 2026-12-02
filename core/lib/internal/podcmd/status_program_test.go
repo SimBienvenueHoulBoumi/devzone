@@ -19,6 +19,7 @@ func programFixture(t *testing.T) (npm, image, pathValue string) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "devzone")), 0o755)
 		if err := os.WriteFile(filepath.Join(dir, "devzone"), []byte("fixture\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}

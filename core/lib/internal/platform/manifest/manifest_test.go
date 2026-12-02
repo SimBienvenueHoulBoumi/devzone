@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -15,6 +16,7 @@ func writeFile(t *testing.T, root, rel, content string) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -25,6 +27,7 @@ func writeFile(t *testing.T, root, rel, content string) {
 func fakePackage(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	writeFile(t, root, ".devcontainer/devzone", "a")
 	writeFile(t, root, ".devcontainer/argocd/gitops.sh", "b")
 	writeFile(t, root, "Makefile", "c")
@@ -41,6 +44,7 @@ func fakePackage(t *testing.T) string {
 // stay compatible with the sums the shell version wrote.
 func TestChecksumIsSHA256(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "f")
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	if err := os.WriteFile(p, []byte("abc"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -80,6 +84,7 @@ func TestPackageFilesListsOnlyCopiedFiles(t *testing.T) {
 // back, and a manifest without version reports UnknownVersion.
 func TestWriteThenRead(t *testing.T) {
 	folder := t.TempDir()
+	_ = config.EnsureDirs(folder)
 	writeFile(t, folder, "Makefile", "make")
 	writeFile(t, folder, "core/manage/scripts/x.sh", "x")
 	if err := Write(folder, "1.2.3", []string{"Makefile", "core/manage/scripts/x.sh"}); err != nil {
@@ -108,8 +113,11 @@ func TestWriteThenRead(t *testing.T) {
 // as a path with no sum, as the shell did, and that the version line is skipped.
 func TestManifestLineWithoutDoubleSpace(t *testing.T) {
 	folder := t.TempDir()
+	_ = config.EnsureDirs(folder)
 	body := "version 1\n\nsingle-token\n"
-	if err := os.WriteFile(filepath.Join(folder, FileName), []byte(body), 0o644); err != nil {
+	_ = config.EnsureDirs(folder)
+	_ = os.MkdirAll(filepath.Dir(config.Version(folder)), 0o755)
+	if err := os.WriteFile(config.Version(folder), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if got := ManifestFiles(folder); !reflect.DeepEqual(got, []string{"single-token"}) {
@@ -121,8 +129,11 @@ func TestManifestLineWithoutDoubleSpace(t *testing.T) {
 // not taken for the version of the folder.
 func TestFolderVersionOnlyFirstLine(t *testing.T) {
 	folder := t.TempDir()
+	_ = config.EnsureDirs(folder)
 	body := "not-a-version\nversion 9.9.9\n"
-	if err := os.WriteFile(filepath.Join(folder, FileName), []byte(body), 0o644); err != nil {
+	_ = config.EnsureDirs(folder)
+	_ = os.MkdirAll(filepath.Dir(config.Version(folder)), 0o755)
+	if err := os.WriteFile(config.Version(folder), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if v := FolderVersion(folder); v != UnknownVersion {

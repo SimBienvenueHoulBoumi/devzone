@@ -16,6 +16,7 @@ func writePins(t *testing.T, root, text string) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "versions.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "versions.env"), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}

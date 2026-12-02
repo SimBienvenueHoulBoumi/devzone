@@ -1,6 +1,7 @@
 package state
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"sync"
@@ -9,8 +10,11 @@ import (
 
 func TestStateReadWriteUnknownAndLock(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	s := New(dir)
-	if err := os.WriteFile(filepath.Join(dir, ".devzone.modules"), []byte("foo=bar\nunknown line\n"), 0o644); err != nil {
+	_ = config.EnsureDirs(dir)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(dir)), 0o755)
+	if err := os.WriteFile(config.Modules(dir), []byte("foo=bar\nunknown line\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if got := s.Get("foo"); got != "bar" {
@@ -22,14 +26,14 @@ func TestStateReadWriteUnknownAndLock(t *testing.T) {
 	if err := s.Set("foo", "baz"); err != nil {
 		t.Fatal(err)
 	}
-	data, _ := os.ReadFile(filepath.Join(dir, ".devzone.modules"))
+	data, _ := os.ReadFile(config.Modules(dir))
 	if string(data) != "unknown line\nfoo=baz\n" {
 		t.Fatalf("data=%q", string(data))
 	}
 	if err := s.Delete("foo"); err != nil {
 		t.Fatal(err)
 	}
-	data, _ = os.ReadFile(filepath.Join(dir, ".devzone.modules"))
+	data, _ = os.ReadFile(config.Modules(dir))
 	if string(data) != "unknown line\n" {
 		t.Fatalf("data=%q", string(data))
 	}
@@ -49,6 +53,7 @@ func TestStateReadWriteUnknownAndLock(t *testing.T) {
 
 func TestStateHelpers(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	if err := Set(dir, "a", "1"); err != nil {
 		t.Fatal(err)
 	}
@@ -67,6 +72,7 @@ func TestStateHelpers(t *testing.T) {
 // as DEVZONE_STATE allows.
 func TestStateAtFreeName(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "modules")
+	_ = os.MkdirAll(filepath.Dir(file), 0o755)
 	if err := os.WriteFile(file, []byte("cluster=kind-devzone\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

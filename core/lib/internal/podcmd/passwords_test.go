@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,10 +22,12 @@ func TestHandlesPasswords(t *testing.T) {
 func passwordFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	path := filepath.Join(root, ".devzone", "secrets", "gitlab")
 	if err := os.MkdirAll(path, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(path, "root-password")), 0o755)
 	if err := os.WriteFile(filepath.Join(path, "root-password"), []byte("secret-not-printed"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -40,14 +43,14 @@ func TestPasswordsCommandPrintsOnlyPath(t *testing.T) {
 	if code := Run([]string{"passwords"}, &out, &errOut); code != 0 {
 		t.Fatalf("code %d, err %q", code, errOut.String())
 	}
-	want := filepath.Join(root, ".password") + "\n"
+	want := config.Password(root) + "\n"
 	if out.String() != want {
 		t.Fatalf("out = %q, want %q", out.String(), want)
 	}
 	if errOut.Len() != 0 {
 		t.Fatalf("err = %q", errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, ".password")); err != nil {
+	if _, err := os.Stat(config.Password(root)); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(out.String()+errOut.String(), "secret-not-printed") {
@@ -59,7 +62,7 @@ func TestPasswordsCommandPrintsOnlyPath(t *testing.T) {
 // by the shell callers, and the refusal of an unknown argument.
 func TestPasswordsSubcommands(t *testing.T) {
 	root := passwordFixture(t)
-	target := filepath.Join(root, ".password")
+	target := config.Password(root)
 	for _, args := range [][]string{{"passwords", "regenerate"}, {"passwords", "path"}} {
 		var out, errOut bytes.Buffer
 		if code := Run(args, &out, &errOut); code != 0 {

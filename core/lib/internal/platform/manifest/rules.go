@@ -62,12 +62,19 @@ func realPath(p string) (string, error) {
 // git history belong to the user: a devzone update replaces the package and
 // nothing else.
 func IsProtected(rel string) bool {
-	switch rel {
-	case "src", config.NameVersion, config.NameModules, config.NamePackages,
-		config.NamePassword, ".app", config.NameLog, ".git":
+	if rel == config.DirRoot || strings.HasPrefix(rel, config.DirRoot+"/") {
 		return true
 	}
-	for _, prefix := range []string{"src/", config.NameModules + "-", ".git/"} {
+	switch rel {
+	case "src", ".app", ".git":
+		return true
+	}
+	for _, name := range config.LegacyNames() {
+		if rel == name || strings.HasPrefix(rel, name+"-") {
+			return true
+		}
+	}
+	for _, prefix := range []string{"src/", ".git/"} {
 		if strings.HasPrefix(rel, prefix) {
 			return true
 		}

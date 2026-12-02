@@ -95,6 +95,7 @@ func TestAppRoundStableLocalPorts(t *testing.T) {
 
 func TestAppRoundExcludedPorts(t *testing.T) {
 	h := newAppsHarness(t)
+	_ = os.MkdirAll(filepath.Dir(h.modul), 0o755)
 	if err := os.WriteFile(h.modul, []byte("excluded_ports=1111\npostgres=on\nexcluded_ports=9000,9001,x=2\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -112,6 +113,7 @@ func TestAppRoundExcludedPorts(t *testing.T) {
 func TestExcludedPortsParsing(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "m")
+	_ = os.MkdirAll(filepath.Dir(file), 0o755)
 	write := func(s string) { _ = os.WriteFile(file, []byte(s), 0o644) }
 	write("excluded_ports=1,2,, 3,abc,04,5=6\n")
 	if got, want := excludedPorts(file), []int{1, 2, 3}; !reflect.DeepEqual(got, want) {
@@ -223,6 +225,7 @@ func TestAppRoundForgetsGoneServices(t *testing.T) {
 	h.svc = svcLine("shop", "web", 6001)
 	h.ready = readyLine("shop", "web")
 	for _, rel := range []string{"apps/old.svc.1", "cap/old.svc.1", "no-ready-pod/old.svc.1", "apps/.hidden"} {
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(h.dir, rel)), 0o755)
 		_ = os.MkdirAll(filepath.Dir(filepath.Join(h.dir, rel)), 0o755)
 		_ = os.WriteFile(filepath.Join(h.dir, rel), []byte("9"), 0o644)
 	}

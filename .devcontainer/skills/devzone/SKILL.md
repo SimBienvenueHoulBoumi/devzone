@@ -35,9 +35,9 @@ Modules are disabled by default, enabled on demand, without a rebuild:
 - `devzone repair`: relaunches gitlab, postgres, mysql, argocd, labelled ports and the catalog watcher.
 - `devzone status --json`: full summary in JSON, for tools (no secret; the `command` field of each item gives the command to run).
 
-The application catalog is consulted with `devzone catalog`; a watcher applies the changes of `.devzone.modules` on the fly, and `devzone repair` relaunches it. MySQL is driven with `devzone mysql create <project>`, `devzone mysql list`, `devzone mysql delete <project>`, `devzone mysql volume [<name>|--delete <name>]` and `devzone mysql delete-data` (data kept by default).
+The application catalog is consulted with `devzone catalog`; a watcher applies the changes of `.devzone/config/modules` on the fly, and `devzone repair` relaunches it. MySQL is driven with `devzone mysql create <project>`, `devzone mysql list`, `devzone mysql delete <project>`, `devzone mysql volume [<name>|--delete <name>]` and `devzone mysql delete-data` (data kept by default).
 
-The choice is specific to each devzone, kept in `.devzone.modules` of the devzone folder.
+The choice is specific to each devzone, kept in `.devzone/config/modules` of the devzone folder.
 
 ## Directing opencode (devzone agent)
 

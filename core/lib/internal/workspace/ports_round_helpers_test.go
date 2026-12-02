@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"net"
 	"os"
 	"os/exec"
@@ -49,14 +50,16 @@ func newRoundHarness(t *testing.T) *roundHarness {
 		t.Skip("bash not found")
 	}
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	if err := os.Mkdir(filepath.Join(dir, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "bin", "kubectl")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "bin", "kubectl"), []byte(roundKubectl), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", filepath.Join(dir, "bin")+string(os.PathListSeparator)+os.Getenv("PATH"))
-	return &roundHarness{t: t, dir: dir, modules: filepath.Join(dir, ".devzone.modules")}
+	return &roundHarness{t: t, dir: dir, modules: config.Modules(dir)}
 }
 
 // use sets the answers of the fake kubectl and the modules file to the scenario.
@@ -68,6 +71,7 @@ func (h *roundHarness) use(s scenario, log string) {
 	}
 	_ = os.Remove(h.modules)
 	if !s.noModules {
+		_ = os.MkdirAll(filepath.Dir(h.modules), 0o755)
 		if err := os.WriteFile(h.modules, []byte(s.modules), 0o644); err != nil {
 			h.t.Fatal(err)
 		}
@@ -130,6 +134,7 @@ func (h *roundHarness) seedRelay(dir string, port int) int {
 	}
 	h.t.Cleanup(func() { terminate(pid) })
 	file := filepath.Join(dir, "relays", strconv.Itoa(port))
+	_ = os.MkdirAll(filepath.Dir(file), 0o755)
 	if err := os.WriteFile(file, []byte(strconv.Itoa(pid)+"\n"), 0o644); err != nil {
 		h.t.Fatal(err)
 	}

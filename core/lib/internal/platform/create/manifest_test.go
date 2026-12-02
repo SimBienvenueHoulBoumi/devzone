@@ -3,13 +3,14 @@ package create
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// TestWriteManifest checks .devzone.version: `version`, then `<sha256>  <rel>`
+// TestWriteManifest checks .devzone/state/version: `version`, then `<sha256>  <rel>`
 // per package file, sorted, checksums of the copied files in the folder; the
 // package command is not a package item and is never listed.
 func TestWriteManifest(t *testing.T) {
@@ -17,10 +18,12 @@ func TestWriteManifest(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(pkg, "manage"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, "manage", "devzone")), 0o755)
 	if err := os.WriteFile(filepath.Join(pkg, "manage", "devzone"), []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	folder := t.TempDir()
+	_ = config.EnsureDirs(folder)
 	// copy first so checksums are of the copied files
 	if err := copyPackage(pkg, folder); err != nil {
 		t.Fatal(err)
@@ -28,7 +31,7 @@ func TestWriteManifest(t *testing.T) {
 	if err := writeManifest(pkg, folder, "9.9.9"); err != nil {
 		t.Fatal(err)
 	}
-	data, _ := os.ReadFile(filepath.Join(folder, ".devzone.version"))
+	data, _ := os.ReadFile(config.Version(folder))
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
 	if lines[0] != "version 9.9.9" {
 		t.Fatalf("first line %q", lines[0])
@@ -77,13 +80,16 @@ func sortedCopy(s []string) bool {
 // kept, into target.
 func TestCopyPackage(t *testing.T) {
 	pkg := fakePackage(t)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, ".devcontainer", "bin", "x")), 0o755)
 	if err := os.WriteFile(filepath.Join(pkg, ".devcontainer", "bin", "x"), []byte("x"), 0o755); err != nil {
 		_ = os.MkdirAll(filepath.Join(pkg, ".devcontainer", "bin"), 0o755)
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(pkg, ".devcontainer", "bin", "x")), 0o755)
 		if err := os.WriteFile(filepath.Join(pkg, ".devcontainer", "bin", "x"), []byte("x"), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	target := t.TempDir()
+	_ = config.EnsureDirs(target)
 	if err := copyPackage(pkg, target); err != nil {
 		t.Fatal(err)
 	}

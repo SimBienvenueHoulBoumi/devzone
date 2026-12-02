@@ -51,6 +51,7 @@ func TestOpenCodeLaunchUsesCurrentKubeconfig(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(home, ".kube"), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(home, ".kube", "config")), 0o755)
 	if err := os.WriteFile(filepath.Join(home, ".kube", "config"), []byte("apiVersion: v1\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

@@ -33,6 +33,7 @@ func fauxWorktree(t *testing.T, root, depot, nom string) string {
 	folder := filepath.Join(root, depot+"-wt", nom)
 	os.MkdirAll(folder, 0o755)
 	os.MkdirAll(filepath.Join(root, depot, ".git", "worktrees", nom), 0o755)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(folder, ".git")), 0o755)
 	os.WriteFile(filepath.Join(folder, ".git"), []byte("gitdir: "+filepath.Join(root, depot, ".git", "worktrees", nom)+"\n"), 0o644)
 	return folder
 }
@@ -82,12 +83,14 @@ func TestAgentPodValidateFolder(t *testing.T) {
 	}
 	spaced := filepath.Join(root, "devzone-wt", "dz 222")
 	os.MkdirAll(spaced, 0o755)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(spaced, ".git")), 0o755)
 	os.WriteFile(filepath.Join(spaced, ".git"), []byte("gitdir: x\n"), 0o644)
 	if _, ok := AgentPodValidateFolder(spaced, root, nil); ok {
 		t.Fatal("space accepted")
 	}
 	f2 := filepath.Join(root, "devzone-wt", "dz-222")
 	os.MkdirAll(f2, 0o755)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(f2, ".git")), 0o755)
 	os.WriteFile(filepath.Join(f2, ".git"), []byte("gitdir: /elsewhere/depot/.git/worktrees/dz-222\n"), 0o644)
 	if _, ok := AgentPodValidateFolder(f2, root, nil); ok {
 		t.Fatal("depot outside accepted")

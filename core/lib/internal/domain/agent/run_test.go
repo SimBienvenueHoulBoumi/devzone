@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -45,6 +46,7 @@ func TestRunHelpAndUsage(t *testing.T) {
 func TestRunRelease(t *testing.T) {
 	s := newSandbox(t)
 	os.MkdirAll(s.state, 0o755)
+	_ = os.MkdirAll(filepath.Dir(s.state+"/ecart-big-pickle"), 0o755)
 	os.WriteFile(s.state+"/ecart-big-pickle", []byte("x pays 604800\n"), 0o644)
 	if code, _, _ := runAgent(t, s, "release", "big-pickle"); code != 0 {
 		t.Fatal("release")
@@ -52,6 +54,7 @@ func TestRunRelease(t *testing.T) {
 	if fileExists(s.state + "/ecart-big-pickle") {
 		t.Fatal("not released")
 	}
+	_ = os.MkdirAll(filepath.Dir(s.state+"/ecart-a"), 0o755)
 	os.WriteFile(s.state+"/ecart-a", []byte("x"), 0o644)
 	if code, _, _ := runAgent(t, s, "release", "--all"); code != 0 {
 		t.Fatal("release --all")

@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -25,21 +26,26 @@ func TestMetricsIsPorted(t *testing.T) {
 // dependency Application without reaching a real cluster or network.
 func TestMetricsApplicationPath(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_POD_SCRIPT", filepath.Join(root, ".devcontainer", "devzone"))
 	t.Setenv("DEVZONE_CONTEXT", "")
-	if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte("argocd=on\n"), 0o600); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(root)), 0o755)
+	if err := os.WriteFile(config.Modules(root), []byte("argocd=on\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	pins := "METRICS_SERVER_CHART_VERSION=3.14.0\nMETRICS_SERVER_VERSION=v0.9.0\n"
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, ".devcontainer", "versions.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, ".devcontainer", "versions.env"), []byte(pins), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// The code folder is the one of DEVZONE_POD_SCRIPT, which must exist to be used
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, ".devcontainer", "devzone")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, ".devcontainer", "devzone"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -79,16 +85,20 @@ func TestMetricsApplicationPath(t *testing.T) {
 func metricsRemoveCase(t *testing.T, args []string) (int, int) {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_POD_SCRIPT", filepath.Join(root, ".devcontainer", "devzone"))
 	t.Setenv("DEVZONE_CONTEXT", "")
-	if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte("argocd=on\n"), 0o600); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.Modules(root)), 0o755)
+	if err := os.WriteFile(config.Modules(root), []byte("argocd=on\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, ".devcontainer", "devzone")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, ".devcontainer", "devzone"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

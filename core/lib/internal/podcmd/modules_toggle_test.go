@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -126,6 +127,7 @@ func TestChangeModuleAIAndCatalog(t *testing.T) {
 	if err := os.MkdirAll(app, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(app, "app.conf")), 0o755)
 	if err := os.WriteFile(filepath.Join(app, "app.conf"), []byte("x\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -140,9 +142,11 @@ func TestChangeModuleAIAndCatalog(t *testing.T) {
 // TestRunIsEnabledStatus checks the exit status of is-enabled: 0 when on, 1 when off, 2 when unknown.
 func TestRunIsEnabledStatus(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	etat := filepath.Join(root, ".devzone.modules")
+	etat := config.Modules(root)
 	t.Setenv("DEVZONE_STATE", etat)
+	_ = os.MkdirAll(filepath.Dir(etat), 0o755)
 	if err := os.WriteFile(etat, []byte("ai=on\nmysql=off\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

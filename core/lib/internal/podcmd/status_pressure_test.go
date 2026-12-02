@@ -18,6 +18,7 @@ func pressureFiles(t *testing.T, pidsCurrent, pidsMax, memoryEvents string) (roo
 		if content == "" {
 			continue
 		}
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755)
 		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -107,6 +108,7 @@ func TestPressureBothWarnings(t *testing.T) {
 // writeFile replaces a file of a test fixture, failing the test on error.
 func writeFile(t *testing.T, path, content string) {
 	t.Helper()
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

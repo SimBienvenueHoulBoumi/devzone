@@ -3,6 +3,7 @@ package command
 import (
 	"bytes"
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -19,8 +20,9 @@ import (
 func deployFixture(t *testing.T, argoCD string) (*fake.Runner, string, *bytes.Buffer, *bytes.Buffer) {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_ARGOCD_REVISION", "")
 	t.Setenv("DEVZONE_REPO_URL", "")
 	t.Setenv("DEVZONE_ARGOCD_CONF", "")
@@ -28,7 +30,7 @@ func deployFixture(t *testing.T, argoCD string) (*fake.Runner, string, *bytes.Bu
 	if argoCD != "" {
 		state += "argocd=" + argoCD + "\n"
 	}
-	writeDeployFile(t, filepath.Join(root, ".devzone.modules"), state)
+	writeDeployFile(t, config.Modules(root), state)
 	writeDeployFile(t, filepath.Join(root, "charts", "devzone-workspace", "Chart.yaml"), "name: devzone-workspace\n")
 	r := fake.New()
 	r.On("kubectl", []string{"config", "get-contexts", "-o", "name"},
@@ -44,6 +46,7 @@ func writeDeployFile(t *testing.T, path, content string) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

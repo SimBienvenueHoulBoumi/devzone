@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -30,7 +31,7 @@ func newUpdateHarness(t *testing.T, current string) *updateHarness {
 		{match: "get application.argoproj.io devzone-workspace", stdout: current},
 		{match: "", stdout: ""},
 	}}
-	modules := filepath.Join(t.TempDir(), ".devzone.modules")
+	modules := config.Modules(tempDevzone(t))
 	h.env = UpdateEnv{
 		Runner: runner, Modules: modules, Out: &h.out, ErrOut: &h.errOut,
 		Ready:       func() (string, bool) { return "", true },
@@ -99,6 +100,7 @@ func TestUpdateRelease(t *testing.T) {
 // services are reconciled when Argo CD holds the charts.
 func TestUpdateLatestResolvesAndReconciles(t *testing.T) {
 	h := newUpdateHarness(t, "v0.47.0 0.47.0")
+	_ = os.MkdirAll(filepath.Dir(h.env.Modules), 0o755)
 	if err := os.WriteFile(h.env.Modules, []byte("argocd=on\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

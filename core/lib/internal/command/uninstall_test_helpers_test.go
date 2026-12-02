@@ -2,6 +2,7 @@ package command
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -18,6 +19,7 @@ import (
 func devzoneDir(t *testing.T, stateLines ...string) string {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	for _, dir := range []string{".devcontainer", "src"} {
 		if err := os.Mkdir(filepath.Join(root, dir), 0o755); err != nil {
 			t.Fatal(err)
@@ -25,7 +27,9 @@ func devzoneDir(t *testing.T, stateLines ...string) string {
 	}
 	if len(stateLines) > 0 {
 		data := strings.Join(stateLines, "\n") + "\n"
-		if err := os.WriteFile(filepath.Join(root, ".devzone.modules"), []byte(data), 0o644); err != nil {
+		_ = config.EnsureDirs(root)
+		_ = os.MkdirAll(filepath.Dir(config.Modules(root)), 0o755)
+		if err := os.WriteFile(config.Modules(root), []byte(data), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}

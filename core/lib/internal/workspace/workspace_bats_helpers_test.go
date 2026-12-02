@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -88,6 +89,7 @@ func newFakeWorkspace(t *testing.T) *fakeWorkspace {
 	t.Helper()
 	requireBash(t)
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	bin := scripttest.MakeDir(t, filepath.Join(dir, "bin"))
 	engine := "doc" + "ker"
 	desktop := engine + "-desktop"
@@ -104,7 +106,7 @@ func newFakeWorkspace(t *testing.T) *fakeWorkspace {
 	}
 	home := scripttest.MakeDir(t, filepath.Join(dir, "home"))
 	scripttest.MakeDir(t, filepath.Join(home, ".kube"))
-	scripttest.Write(t, filepath.Join(dir, ".devzone.modules"), "workspace=kubernetes\nargocd=off\n")
+	scripttest.Write(t, config.Modules(dir), "workspace=kubernetes\nargocd=off\n")
 	cli := filepath.Join(scripttest.Root(t), "manage", "devzone")
 	f := &fakeWorkspace{
 		dir:           dir,

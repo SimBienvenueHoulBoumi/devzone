@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -34,7 +35,7 @@ func TestStatusGitopsAndCatalog(t *testing.T) {
 	})
 	t.Run("declared repository", func(t *testing.T) {
 		root, _, _, r := statusFixture(t)
-		writeJSONFile(t, filepath.Join(root, ".argocd.conf"), "[argocd]\nrepo = https://example.invalid/apps\n")
+		writeJSONFile(t, config.ArgoCDConf(root), "[argocd]\nrepo = https://example.invalid/apps\n")
 		contains(t, runStatusText(t, r), "  ○ argocd          GitOps repository: https://example.invalid/apps")
 	})
 	t.Run("pod fallback", func(t *testing.T) {
@@ -107,11 +108,11 @@ func TestStatusClusterWarnings(t *testing.T) {
 func TestStatusPortsCredentialsPackages(t *testing.T) {
 	root, _, stateFile, r := statusFixture(t)
 	r.program([]string{"DEVZONE_STATE=" + stateFile}, 0, "2 relays (443, 8443)\n", "devzone", "port", "resume")
-	writeJSONFile(t, filepath.Join(root, ".password"), "secret\n")
+	writeJSONFile(t, config.Password(root), "secret\n")
 	writeJSONFile(t, filepath.Join(root, "packages.failed"), "package-a\n\npackage-b\n")
 	out := runStatusText(t, r)
 	contains(t, out, "  ✔ ports to the workstation 2 relays (443, 8443)",
-		"  ○ credentials: "+filepath.Join(root, ".password"),
+		"  ○ credentials: "+config.Password(root),
 		"  ⚠ packages         package-a, package-b: devzone packages")
 	r.program([]string{"DEVZONE_STATE=" + stateFile}, 1, "failure\n", "devzone", "port", "resume")
 	contains(t, runStatusText(t, r), "  ○ ports to the workstation none")

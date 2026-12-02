@@ -12,6 +12,7 @@ import (
 func TestSessionModelStart(t *testing.T) {
 	dir := t.TempDir()
 	j := filepath.Join(dir, "x.log")
+	_ = os.MkdirAll(filepath.Dir(j), 0o755)
 	os.WriteFile(j, []byte("model text: opencode/agent.json is read\n=== model opencode/beam-free start 2026-11-06T00:00:00Z\nmore text: opencode/agent.json\n"), 0o644)
 	m, s := SessionModelStart(j)
 	if m != "beam-free" || s != "2026-11-06T00:00:00Z" {
@@ -22,10 +23,12 @@ func TestSessionModelStart(t *testing.T) {
 func TestSessionRequest(t *testing.T) {
 	dir := t.TempDir()
 	j := filepath.Join(dir, "x.log")
+	_ = os.MkdirAll(filepath.Dir(j), 0o755)
 	os.WriteFile(j, []byte("=== --model : none\n=== --model : hy4-flash-free\n"), 0o644)
 	if SessionRequest(j) != "hy4-flash-free" {
 		t.Fatal("requested", SessionRequest(j))
 	}
+	_ = os.MkdirAll(filepath.Dir(j), 0o755)
 	os.WriteFile(j, []byte("=== --model : none\n"), 0o644)
 	if SessionRequest(j) != "" {
 		t.Fatal("none not empty")
@@ -104,6 +107,7 @@ func TestLockOrphanPurge(t *testing.T) {
 	state := t.TempDir()
 	lockDir := filepath.Join(state, "lock")
 	os.Mkdir(lockDir, 0o755)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(lockDir, "pid")), 0o755)
 	os.WriteFile(filepath.Join(lockDir, "pid"), []byte("999999"), 0o644)
 	// age it 60 s
 	old := time.Now().Add(-60 * time.Second)

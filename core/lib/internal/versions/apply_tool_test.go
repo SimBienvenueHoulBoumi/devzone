@@ -40,6 +40,7 @@ func (f fakeHasher) SHA256(_ context.Context, url string) (string, error) {
 func writeToolDef(t *testing.T, dir, content string) string {
 	t.Helper()
 	path := filepath.Join(dir, toolDefName)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

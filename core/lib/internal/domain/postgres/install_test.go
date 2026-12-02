@@ -3,7 +3,6 @@ package postgres
 import (
 	"encoding/base64"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -91,8 +90,8 @@ func execResultCode(code int) exec.Result { return exec.Result{Code: code} }
 // applied directly and the wait and the rollout follow.
 func TestInstallWritesApplicationThroughGitOps(t *testing.T) {
 	f := newFixture(t)
-	if _, err := os.Stat(filepath.Join(f.root, ".argocd.conf")); !os.IsNotExist(err) {
-		t.Fatalf("the test must use the pod environment only: .argocd.conf present (%v)", err)
+	if _, err := os.Stat(config.ArgoCDConf(f.root)); !os.IsNotExist(err) {
+		t.Fatalf("the test must use the pod environment only: .devzone/config/argocd.conf present (%v)", err)
 	}
 	f.saveState("postgres=off", "cluster=kind-devzone")
 	f.contextReady("kind-devzone", "kind-devzone", "kind-devzone")

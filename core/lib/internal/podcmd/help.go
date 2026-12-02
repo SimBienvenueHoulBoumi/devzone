@@ -44,7 +44,7 @@ const podHelpText = `  Optional modules of devzone, enabled on demand, without r
   devzone argocd app add <repo url> [path]|list|remove <N>  projects deployed by Argo CD (#516)
   devzone cluster [CTX] [--yes] [--confirm CTX]  services cluster of devzone, or change it
   devzone port [--close <n>]              list or remove a relay of the workstation
-  devzone passwords                        regenerate .password and print its path
+  devzone passwords                        regenerate .devzone/secrets/password and print its path
   devzone packages [add|remove|apply] …    system packages kept after a rebuild
 `
 

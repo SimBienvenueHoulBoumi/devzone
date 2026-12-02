@@ -11,6 +11,7 @@ import (
 func TestPinnedEnv(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "versions.env")
 	data := "# pinned version\nREPOWARDEN_VERSION=4.12.0\n\nMETRICS_SERVER_VERSION=v0.9.0\n"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -44,6 +45,7 @@ IA_=noname@1.0.0
 IA_EMPTY=pkg@
 IA_AT=scope@name@1.2.3
 `
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}

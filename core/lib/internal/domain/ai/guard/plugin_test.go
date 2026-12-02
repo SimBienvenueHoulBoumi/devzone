@@ -125,14 +125,17 @@ func TestOpencodePluginsFailClosed(t *testing.T) {
 				t.Fatal(err)
 			}
 			plugin := filepath.Join(dir, strings.TrimSuffix(name, ".js")+".mjs")
+			_ = os.MkdirAll(filepath.Dir(plugin), 0o755)
 			if err := os.WriteFile(plugin, source, 0o644); err != nil {
 				t.Fatal(err)
 			}
 			harness := filepath.Join(dir, "harness.mjs")
+			_ = os.MkdirAll(filepath.Dir(harness), 0o755)
 			if err := os.WriteFile(harness, []byte(pluginHarness), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			program := filepath.Join(dir, "devzone")
+			_ = os.MkdirAll(filepath.Dir(program), 0o755)
 			if err := os.WriteFile(program, []byte(fakeGuardProgram), 0o755); err != nil {
 				t.Fatal(err)
 			}

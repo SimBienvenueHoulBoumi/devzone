@@ -3,6 +3,7 @@ package catalog
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	osexec "os/exec"
 	"path/filepath"
@@ -44,6 +45,7 @@ type relayCall struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	home := filepath.Join(root, "home")
 	code := filepath.Join(root, "code")
 	catalogDir := filepath.Join(code, "catalog", "mysql")
@@ -56,7 +58,7 @@ func newFixture(t *testing.T) *fixture {
 	writeTestFile(t, filepath.Join(catalogDir, "app.conf"), mysqlConf)
 	writeTestFile(t, filepath.Join(chart, "Chart.yaml"), "name: devzone-mysql\n")
 	writeTestFile(t, filepath.Join(code, "password.sh"), "#!/usr/bin/env bash\nexit 0\n")
-	statePath := filepath.Join(root, ".devzone.modules")
+	statePath := config.Modules(root)
 	host := filepath.Join(root, "hote.config")
 	writeTestFile(t, host, "")
 	t.Setenv("HOME", home)
@@ -106,12 +108,13 @@ func newFixture(t *testing.T) *fixture {
 // writeTestFile writes a text file of a test fixture.
 func writeTestFile(t *testing.T, path, content string) {
 	t.Helper()
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
 
-// saveState writes the lines of .devzone.modules used by a test.
+// saveState writes the lines of .devzone/config/modules used by a test.
 func (f *fixture) saveState(lines ...string) {
 	writeTestFile(f.t, f.statePath, strings.Join(lines, "\n")+"\n")
 }

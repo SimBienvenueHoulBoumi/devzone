@@ -81,6 +81,7 @@ func (h *portsEnableHarness) installAgent() {
 	if err := os.MkdirAll(h.agentDir, 0o755); err != nil {
 		h.t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(h.agentDir, name)), 0o755)
 	if err := os.WriteFile(filepath.Join(h.agentDir, name), []byte("definition\n"), 0o644); err != nil {
 		h.t.Fatal(err)
 	}

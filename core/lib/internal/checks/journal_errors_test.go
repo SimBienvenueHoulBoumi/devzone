@@ -20,6 +20,7 @@ func logWith(t *testing.T, withError bool) string {
 		}
 	}
 	log := filepath.Join(t.TempDir(), "journal.log")
+	_ = os.MkdirAll(filepath.Dir(log), 0o755)
 	if err := os.WriteFile(log, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -82,6 +83,7 @@ func TestPrintLogErrorsLimitsTheErrorLines(t *testing.T) {
 		lines = append(lines, "line "+itoa(i)+" without error")
 	}
 	log := filepath.Join(dir, "journal.log")
+	_ = os.MkdirAll(filepath.Dir(log), 0o755)
 	if err := os.WriteFile(log, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -116,6 +118,7 @@ func TestBuildWithRetryCorruptOnceThenSuccess(t *testing.T) {
 	runs := filepath.Join(dir, "runs")
 	state := filepath.Join(dir, "state")
 	script := "echo run >> " + runs + "; if grep -q one " + state + "; then echo ok; exit 0; fi; echo 'The archive was corrupt and has been removed!'; echo one > " + state + "; exit 1"
+	_ = os.MkdirAll(filepath.Dir(state), 0o755)
 	if err := os.WriteFile(state, []byte("0"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -170,6 +173,7 @@ func TestBuildWithRetryOtherErrorKeepsTheFailure(t *testing.T) {
 func TestBuildWithRetryOldCorruptLineIsIgnored(t *testing.T) {
 	dir := t.TempDir()
 	log := filepath.Join(dir, "journal.log")
+	_ = os.MkdirAll(filepath.Dir(log), 0o755)
 	if err := os.WriteFile(log, []byte("The archive was corrupt (old run)\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

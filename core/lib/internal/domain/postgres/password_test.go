@@ -1,8 +1,8 @@
 package postgres
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -20,7 +20,7 @@ func TestAdminPasswordFollowsInstall(t *testing.T) {
 	if code := Run(nil, f.opts, []string{"install"}); code != 0 {
 		t.Fatalf("install: code %d, stderr %q", code, f.errOut.String())
 	}
-	passwordFile := filepath.Join(f.root, ".password")
+	passwordFile := config.Password(f.root)
 	data, err := os.ReadFile(passwordFile)
 	if err != nil || !strings.Contains(string(data), "postgres\t127.0.0.1:5432\tpostgres\tpwsecret1") {
 		t.Fatalf(".password = %q, err %v", data, err)

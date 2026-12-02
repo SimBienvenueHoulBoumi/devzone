@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,7 +16,9 @@ import (
 // folder, as postgres does.
 func TestTestGitlabUsesDevzoneRoot(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	current := t.TempDir()
+	_ = config.EnsureDirs(current)
 	before, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)
@@ -26,7 +29,7 @@ func TestTestGitlabUsesDevzoneRoot(t *testing.T) {
 	}
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_POD_SCRIPT", "")
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_HOSTS", filepath.Join(root, "hosts"))
 	t.Setenv("TMPDIR", root)
 	var out, errOut strings.Builder
@@ -47,10 +50,12 @@ func TestTestGitlabUsesDevzoneRoot(t *testing.T) {
 // point when DEVZONE_ROOT is not set.
 func TestTestGitlabRootFromScript(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	script := filepath.Join(root, ".devcontainer", "devzone")
 	if err := os.MkdirAll(filepath.Dir(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(script), 0o755)
 	if err := os.WriteFile(script, []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

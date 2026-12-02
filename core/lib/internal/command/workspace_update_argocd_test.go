@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,7 +14,8 @@ import (
 // TestDeployWorkspaceAtRequiresArgoCD checks that an update stops with the
 // enable command instead of installing the chart directly when Argo CD is off.
 func TestDeployWorkspaceAtRequiresArgoCD(t *testing.T) {
-	state := filepath.Join(t.TempDir(), ".devzone.modules")
+	state := config.Modules(tempDevzone(t))
+	_ = os.MkdirAll(filepath.Dir(state), 0o755)
 	if err := os.WriteFile(state, []byte("argocd=off\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

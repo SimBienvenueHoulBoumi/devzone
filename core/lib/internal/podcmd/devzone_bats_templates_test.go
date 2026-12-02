@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -62,8 +63,8 @@ func TestDevzoneBatsGitignoreHidesState(t *testing.T) {
 	scripttest.MakeDir(t, folder)
 	gitignore := scripttest.Read(t, filepath.Join(scripttest.Root(t), "..", "..", ".gitignore"))
 	d.write(filepath.Join(folder, ".gitignore"), gitignore)
-	d.write(filepath.Join(folder, ".devzone.modules"), "ai=on\nkubernetes=on\n")
-	d.write(filepath.Join(folder, ".devzone.modules-failed-gitlab"), "gitlab\n")
+	d.write(config.Modules(folder), "ai=on\nkubernetes=on\n")
+	d.write(filepath.Join(folder, ".devzone/config/modules-failed-gitlab"), "gitlab\n")
 
 	init := scripttest.Run(t, folder, d.env(), "", "git", "init", "-q")
 	batsCode(t, init, 0)
@@ -71,7 +72,7 @@ func TestDevzoneBatsGitignoreHidesState(t *testing.T) {
 	res := scripttest.Run(t, folder, d.env(), "", "git", "status", "--porcelain")
 	batsCode(t, res, 0)
 	for _, line := range strings.Split(res.Output(), "\n") {
-		if strings.Contains(line, ".devzone.modules") {
+		if strings.Contains(line, ".devzone/config/modules") {
 			t.Fatalf("git status shows the state file: %q", line)
 		}
 	}

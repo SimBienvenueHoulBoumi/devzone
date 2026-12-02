@@ -3,6 +3,7 @@ package podcmd
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -49,7 +50,7 @@ func jsonFixture(t *testing.T) (root, code, stateFile string) {
 	t.Helper()
 	root = t.TempDir()
 	code = filepath.Join(root, ".devcontainer")
-	stateFile = filepath.Join(root, ".devzone.modules")
+	stateFile = config.Modules(root)
 	writeJSONFile(t, filepath.Join(code, "devzone"), "")
 	writeJSONFile(t, filepath.Join(root, "manage", "scripts", "ci", "versions.sh"), "")
 	writeJSONFile(t, filepath.Join(root, "src", "repo", ".git", "keep"), "")
@@ -73,6 +74,7 @@ func writeJSONFile(t *testing.T, path, content string) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -40,8 +40,8 @@ func TestPathAllowed(t *testing.T) {
 // TestIsProtected checks that the user's own files are never touched, even when a
 // manifest lists them.
 func TestIsProtected(t *testing.T) {
-	for _, rel := range []string{"src", "src/app/x", ".devzone.version", ".devzone.modules",
-		".devzone.modules-kind", ".devzone.packages", ".password", ".app", ".devzone.log", ".git", ".git/config"} {
+	for _, rel := range []string{"src", "src/app/x", ".devzone/state/version", ".devzone/config/modules",
+		".devzone/config/modules-kind", ".devzone/config/packages", ".devzone/secrets/password", ".app", ".devzone/state/log", ".git", ".git/config"} {
 		if !IsProtected(rel) {
 			t.Errorf("IsProtected(%q) = false", rel)
 		}
@@ -123,6 +123,7 @@ func TestKnownOldFile(t *testing.T) {
 // the user's own lines stay, and a last line without newline is closed first.
 func TestCompleteGitignoreKeepsUserLines(t *testing.T) {
 	folder := t.TempDir()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(folder, ".gitignore")), 0o755)
 	if err := os.WriteFile(filepath.Join(folder, ".gitignore"), []byte("mine"), 0o644); err != nil {
 		t.Fatal(err)
 	}

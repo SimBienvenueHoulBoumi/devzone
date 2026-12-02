@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -159,7 +160,7 @@ func TestDevzoneBatsMigrationSecondDevzoneGetsDefaults(t *testing.T) {
 	if res.Code == 0 {
 		t.Fatalf("is-enabled ai = 0, want non-zero")
 	}
-	state2 := filepath.Join(root2, ".devzone.modules")
+	state2 := config.Modules(root2)
 	if !batsExists(state2) {
 		t.Fatalf("second instance state missing: %s", state2)
 	}

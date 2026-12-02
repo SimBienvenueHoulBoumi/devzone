@@ -1,6 +1,7 @@
 package create
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,7 +12,8 @@ import (
 // one [argocd] section with `key = value`, blank lines squeezed.
 func TestConfSetFreshFile(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	path := config.ArgoCDConf(dir)
 	if err := confSet(path, "argocd", "repo", "none"); err != nil {
 		t.Fatal(err)
 	}
@@ -29,8 +31,10 @@ func TestConfSetFreshFile(t *testing.T) {
 // replaced, other sections and comments are kept, repeated blanks squeezed.
 func TestConfSetReplacesOnlySection(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	path := config.ArgoCDConf(dir)
 	original := "# comment\n\n\n[argocd]\n    repo = old\n    other = x\n\n[app demo]\n    repo = https://example.com\n"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(original), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -78,8 +82,9 @@ func TestConfSetGolden(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			path := filepath.Join(t.TempDir(), ".argocd.conf")
+			path := config.ArgoCDConf(tempDevzone(t))
 			if c.original != "" {
+				_ = os.MkdirAll(filepath.Dir(path), 0o755)
 				if err := os.WriteFile(path, []byte(c.original), 0o644); err != nil {
 					t.Fatal(err)
 				}

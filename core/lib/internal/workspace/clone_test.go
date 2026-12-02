@@ -145,6 +145,7 @@ func TestCloneKubectlCannotStart(t *testing.T) {
 func TestIdentityReadsGitConfig(t *testing.T) {
 	requireGit(t)
 	config := filepath.Join(t.TempDir(), "gitconfig")
+	_ = os.MkdirAll(filepath.Dir(config), 0o755)
 	if err := os.WriteFile(config, []byte("[user]\n\tname = Dev Test\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

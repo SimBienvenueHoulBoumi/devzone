@@ -15,7 +15,7 @@ func TestArgoCDHoldsWorkspaceUsesCurrentContext(t *testing.T) {
 	runner.On("kubectl", []string{"config", "get-contexts", "-o", "name"},
 		fexec.Result{Stdout: []byte("kind-poste\n")})
 	runner.On("kubectl", []string{"get", "namespace", "devzone-argocd"}, fexec.Result{})
-	state := t.TempDir() + "/.devzone.modules"
+	state := t.TempDir() + "/.devzone/config/modules"
 	if !argoCDHoldsWorkspace(runner, state) {
 		t.Fatalf("Argo CD was not found at the current context: %v", runner.Calls())
 	}
@@ -38,7 +38,7 @@ func TestArgoCDHoldsWorkspaceKeepsDeclaredContext(t *testing.T) {
 		fexec.Result{Stdout: []byte("kind-poste\ndevzone\n")})
 	runner.On("kubectl", []string{"--context", "devzone", "get", "namespace", "devzone-argocd"},
 		fexec.Result{})
-	if !argoCDHoldsWorkspace(runner, t.TempDir()+"/.devzone.modules") {
+	if !argoCDHoldsWorkspace(runner, t.TempDir()+"/.devzone/config/modules") {
 		t.Fatalf("Argo CD was not found with the declared context: %v", runner.Calls())
 	}
 }

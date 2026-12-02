@@ -23,7 +23,7 @@ const HelmContextFlagName = "--kube-context"
 // ContextName returns the services context name, letting a workstation choose
 // another kubeconfig entry without changing the code. Resolution order: the
 // DEVZONE_CONTEXT variable when set, then the context key of the [cluster]
-// section of .argocd.conf, then "devzone". The file is read from DEVZONE_ROOT
+// section of .devzone/config/argocd.conf, then "devzone". The file is read from DEVZONE_ROOT
 // when that is set, otherwise from the current folder; parents are never searched.
 func ContextName() string {
 	if name := os.Getenv("DEVZONE_CONTEXT"); name != "" {

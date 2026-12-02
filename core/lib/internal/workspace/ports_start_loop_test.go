@@ -65,6 +65,7 @@ func TestPortsStartRunsAgainAfterTheStep(t *testing.T) {
 	dir := le.state("state")
 	// Replace the fake kubectl: the listener on 39001 exists only when the
 	// witness file is present in the state folder.
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(le.h.dir, "bin", "kubectl")), 0o755)
 	if err := os.WriteFile(filepath.Join(le.h.dir, "bin", "kubectl"), []byte(kubectlWitness), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -78,6 +79,7 @@ func TestPortsStartRunsAgainAfterTheStep(t *testing.T) {
 	if exists(relayFile) {
 		t.Fatalf("a relay exists on 39001 without the witness file")
 	}
+	_ = os.MkdirAll(filepath.Dir(witness), 0o755)
 	if err := os.WriteFile(witness, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -166,6 +166,7 @@ func TestTicketStartNoBranchShown(t *testing.T) {
 	t.Setenv("DEVZONE_WORKSPACE", "kubernetes")
 	f.clone(t, filepath.Join(f.projects, "devzone"))
 	dir := t.TempDir()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "repowarden")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "repowarden"), []byte("#!/usr/bin/env bash\nexit 0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

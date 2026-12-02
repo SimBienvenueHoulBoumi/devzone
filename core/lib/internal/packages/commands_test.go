@@ -2,6 +2,7 @@ package packages
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -63,12 +64,13 @@ func (f *fakeInstaller) Remove(names []string) error {
 func newEnv(t *testing.T) (*Env, *fakeInstaller) {
 	t.Helper()
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	installer := &fakeInstaller{
 		installed: map[string]bool{}, available: map[string]bool{"tree": true, "htop": true, "ghost": true},
 		failing: map[string]bool{},
 	}
 	env := &Env{
-		List:      filepath.Join(dir, ".devzone.packages"),
+		List:      config.Packages(dir),
 		Marker:    filepath.Join(dir, "packages.failed"),
 		Updated:   filepath.Join(dir, "packages.updated"),
 		Installer: installer, Now: func() time.Time { return time.Unix(1000000, 0) },
@@ -86,6 +88,7 @@ func errOf(e *Env) string { return e.Err.(*strings.Builder).String() }
 // writeListFile installs a list with the exact stored header of the contract.
 func writeListFile(t *testing.T, path string, lines string) {
 	t.Helper()
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(header+lines), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"testing"
 
@@ -15,7 +16,7 @@ func TestStateJSONFrozenPod(t *testing.T) {
 	t.Setenv("DEVZONE_INSTANCE", "test")
 	t.Setenv("DEVZONE_PACKAGES_MARKER", filepath.Join(root, "absent-packages"))
 	writeJSONFile(t, stateFile, "gitlab=on\npostgres=off\nargocd=on\n")
-	writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version 3.2.1\n")
+	writeJSONFile(t, config.Version(root), "version 3.2.1\n")
 
 	r := stubRunner{t: t, responses: map[string]exec.Result{}}
 	r.program(nil, 1, "", "git", "config", "--get", "user.name")

@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -65,11 +66,12 @@ func TestCreateModeChooseNoCluster(t *testing.T) {
 func TestCreateModeWrite(t *testing.T) {
 	hostMode(t)
 	folder := t.TempDir()
+	_ = config.EnsureDirs(folder)
 	code, out, errOut := createModeRun(t, []string{"write", folder, "kubernetes"}, nil, nil)
 	if code != 0 || out != "" || errOut != "" {
 		t.Fatalf("code = %d, stdout = %q, stderr = %q", code, out, errOut)
 	}
-	data, err := os.ReadFile(filepath.Join(folder, ".devzone.modules"))
+	data, err := os.ReadFile(config.Modules(folder))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -30,7 +31,8 @@ func TestArgocdWanted(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			modules := filepath.Join(dir, modulesFile)
+			_ = config.EnsureDirs(dir)
+			modules := config.Modules(dir)
 			if tc.present {
 				writeStateFile(t, dir, tc.content)
 			}
@@ -100,6 +102,7 @@ func TestArgocdInstalledContextFlag(t *testing.T) {
 func TestArgocdActive(t *testing.T) {
 	t.Run("wanted and installed", func(t *testing.T) {
 		dir := t.TempDir()
+		_ = config.EnsureDirs(dir)
 		modules := writeStateFile(t, dir, "argocd=on\n")
 		r := &fakeRunner{replies: []reply{
 			{match: contextsCall, stdout: devzoneContexts},
@@ -112,6 +115,7 @@ func TestArgocdActive(t *testing.T) {
 	})
 	t.Run("wanted and absent", func(t *testing.T) {
 		dir := t.TempDir()
+		_ = config.EnsureDirs(dir)
 		modules := writeStateFile(t, dir, "argocd=on\n")
 		r := &fakeRunner{replies: []reply{
 			{match: contextsCall, stdout: currentContext},
@@ -124,6 +128,7 @@ func TestArgocdActive(t *testing.T) {
 	})
 	t.Run("off makes no call", func(t *testing.T) {
 		dir := t.TempDir()
+		_ = config.EnsureDirs(dir)
 		modules := writeStateFile(t, dir, "argocd=off\n")
 		r := &fakeRunner{}
 		if argocdActive(r, modules) {
@@ -192,7 +197,9 @@ func TestArgocdRevision(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
+			_ = config.EnsureDirs(dir)
 			if tc.present {
+				_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "package.json")), 0o755)
 				if err := os.WriteFile(filepath.Join(dir, "package.json"), []byte(tc.content), 0o644); err != nil {
 					t.Fatal(err)
 				}

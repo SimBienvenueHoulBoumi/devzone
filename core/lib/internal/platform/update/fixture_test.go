@@ -32,6 +32,7 @@ func write(t *testing.T, root, rel, content string) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
 	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +119,7 @@ func (f *fixture) options(assumeYes, noRebuild, terminal bool) Options {
 
 // backupDir is the backup folder every test expects: the time is fixed by options.
 func (f *fixture) backupDir() string {
-	return filepath.Join(f.folder, ".devzone.backup", "20990101-000000")
+	return filepath.Join(f.folder, ".devzone/state/backup", "20990101-000000")
 }
 
 // read returns the content of folder/rel, failing the test when it cannot be read.

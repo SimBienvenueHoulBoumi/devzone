@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -25,9 +26,12 @@ func execCallOf(t *testing.T, h *servicesHarness) string {
 func TestServicesGitOpsEnvInPod(t *testing.T) {
 	h := newServicesHarness(t)
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	const token = "glpat-secret-token-value"
 	conf := "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\nprovider=gitlab\ntoken=" + token + "\n"
-	if err := os.WriteFile(filepath.Join(root, ".argocd.conf"), []byte(conf), 0o600); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.ArgoCDConf(root)), 0o755)
+	if err := os.WriteFile(config.ArgoCDConf(root), []byte(conf), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DEVZONE_ARGOCD_REPO", "")
@@ -57,8 +61,11 @@ func TestServicesGitOpsEnvInPod(t *testing.T) {
 func TestServicesGitOpsEnvFromEnvironment(t *testing.T) {
 	h := newServicesHarness(t)
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	conf := "[argocd]\nrepo=https://github.com/x/from-file.git\nprovider=gitlab\n"
-	if err := os.WriteFile(filepath.Join(root, ".argocd.conf"), []byte(conf), 0o600); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.ArgoCDConf(root)), 0o755)
+	if err := os.WriteFile(config.ArgoCDConf(root), []byte(conf), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DEVZONE_ARGOCD_REPO", "git@github.com:y/from-env.git")
@@ -79,7 +86,10 @@ func TestServicesGitOpsEnvFromEnvironment(t *testing.T) {
 func TestServicesNoGitOpsEnvWithoutRepo(t *testing.T) {
 	h := newServicesHarness(t)
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, ".argocd.conf"), []byte("[argocd]\nprovider=gitlab\n"), 0o600); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.ArgoCDConf(root)), 0o755)
+	if err := os.WriteFile(config.ArgoCDConf(root), []byte("[argocd]\nprovider=gitlab\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DEVZONE_ARGOCD_REPO", "")

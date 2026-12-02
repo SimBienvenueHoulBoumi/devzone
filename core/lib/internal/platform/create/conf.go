@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// confHeader introduces a freshly created .argocd.conf, as conf.sh does.
+// confHeader introduces a freshly created .devzone/config/argocd.conf, as conf.sh does.
 const confHeader = `# Argo CD of devzone (#516): what devzone declares in its GitOps repository.
 # Written by devzone (argocd init, app add, app remove), applied by
 # devzone workspace argocd apply and by workspace start. Tokens never go

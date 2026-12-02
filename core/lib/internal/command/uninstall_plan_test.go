@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,7 +29,7 @@ func TestUninstallIgnoresMissingArgoCRD(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("code = %d, want 0; err=%s", code, errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); !os.IsNotExist(err) {
+	if _, err := os.Stat(config.Modules(root)); !os.IsNotExist(err) {
 		t.Fatalf("state file should be removed, err=%v", err)
 	}
 }
@@ -48,7 +49,7 @@ func TestUninstallKeepsFilesWhenClusterDeleteFails(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("code = %d, want 1; out=%s", code, out.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
+	if _, err := os.Stat(config.Modules(root)); err != nil {
 		t.Fatalf("files removed although a cluster deletion failed: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
@@ -87,7 +88,7 @@ func TestUninstallRefusesWithoutConfirmation(t *testing.T) {
 	if !strings.Contains(errOut.String(), "CONFIRM=yes make desinstaller") {
 		t.Fatalf("stderr = %q", errOut.String())
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
+	if _, err := os.Stat(config.Modules(root)); err != nil {
 		t.Fatalf("state file removed without confirmation: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(root, "src")); err != nil {
@@ -107,6 +108,7 @@ func TestUninstallRefusesWithoutConfirmation(t *testing.T) {
 
 func TestUninstallKeepsWorkspace(t *testing.T) {
 	root := devzoneDir(t, "cluster=kind-devzone-ci")
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, "src", "keep.txt")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "src", "keep.txt"), []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +124,7 @@ func TestUninstallKeepsWorkspace(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "src", "keep.txt")); err != nil {
 		t.Fatalf("workspace file removed: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); !os.IsNotExist(err) {
+	if _, err := os.Stat(config.Modules(root)); !os.IsNotExist(err) {
 		t.Fatalf("state file should be removed, err=%v", err)
 	}
 	assertContextCalls(t, runner, "kind-devzone-ci")

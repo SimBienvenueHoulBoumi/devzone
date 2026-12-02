@@ -38,9 +38,11 @@ func (f fakeNpm) Installed(_ context.Context) (map[string]string, error) {
 func TestOutdatedAllCurrent(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -60,9 +62,11 @@ func TestOutdatedAllCurrent(t *testing.T) {
 func TestOutdatedOneLinePerOutdatedPackage(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_CLAUDE=@anthropic-ai/claude-code@2.1.286\nIA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -90,9 +94,11 @@ func TestOutdatedOneLinePerOutdatedPackage(t *testing.T) {
 func TestOutdatedNoDowngrade(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.11.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -111,9 +117,11 @@ func TestOutdatedNoDowngrade(t *testing.T) {
 func TestOutdatedCannotReadNpm(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

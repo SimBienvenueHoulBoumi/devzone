@@ -3,6 +3,7 @@ package workspace
 import (
 	"bytes"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -20,6 +21,7 @@ const disabledWatcher = "Port watcher automatic start: disabled\n"
 func portsState(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	for name, content := range files {
 		writeFile(t, filepath.Join(dir, filepath.FromSlash(name)), content)
 	}
@@ -33,8 +35,9 @@ func portsOut(t *testing.T, dir string) string {
 	t.Setenv("DEVZONE_PORTS_WORKSPACE_DIR", dir)
 	if os.Getenv("DEVZONE_ROOT") == "" {
 		root := t.TempDir()
+		_ = config.EnsureDirs(root)
 		t.Setenv("DEVZONE_ROOT", root)
-		writeFile(t, filepath.Join(root, ".devzone.modules"), "")
+		writeFile(t, config.Modules(root), "")
 	}
 	if os.Getenv("DEVZONE_PORTS_AGENT_DIR") == "" {
 		t.Setenv("DEVZONE_PORTS_AGENT_DIR", filepath.Join(t.TempDir(), "agents"))

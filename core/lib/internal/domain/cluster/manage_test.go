@@ -3,6 +3,7 @@ package cluster
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,7 +17,8 @@ import (
 // manageSetup creates a disposable state file and a fake runner for one command.
 func manageSetup(t *testing.T, state string) (ManageOptions, *fake.Runner, *bytes.Buffer, *bytes.Buffer) {
 	t.Helper()
-	path := filepath.Join(testkit.TempHome(t), ".devzone.modules")
+	path := config.Modules(testkit.TempHome(t))
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(state), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -26,6 +28,7 @@ func manageSetup(t *testing.T, state string) (ManageOptions, *fake.Runner, *byte
 	if err := os.MkdirAll(filepath.Dir(host), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(host), 0o755)
 	if err := os.WriteFile(host, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}

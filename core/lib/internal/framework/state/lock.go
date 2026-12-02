@@ -1,4 +1,4 @@
-// Package state reads and writes the .devzone.modules file (key=value lines),
+// Package state reads and writes the .devzone/config/modules file (key=value lines),
 // keeping unknown lines in order and guarding writes with a directory lock.
 package state
 

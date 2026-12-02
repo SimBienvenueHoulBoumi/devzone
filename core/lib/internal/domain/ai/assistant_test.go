@@ -143,6 +143,7 @@ func TestDisableRestoresHome(t *testing.T) {
 // before the assistant is enabled, with the migration message.
 func TestLLMMigrationDropsOldState(t *testing.T) {
 	f := withCode(t, newFixture(t))
+	_ = os.MkdirAll(filepath.Dir(f.o.StateFile), 0o755)
 	os.WriteFile(f.o.StateFile, []byte("ai=off\nllm=on\npostgres=off\n"), 0o644)
 	programEnable(f, 0)
 	f.r.On("devzone", []string{"state", "remove", "llm"}, dzexec.Result{})
