@@ -112,7 +112,8 @@ jobs:
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-fonctionnel
-        run: bash core/lib/manage/test/functional.sh
+        working-directory: core
+        run: go run ./lib/cmd/devzone-pod-test/...
 
   cli:
     needs: changements
@@ -162,11 +163,13 @@ jobs:
           install -m 0755 "$tmp/linux-${arch}/helm" "$bin_dir/helm"
           rm -rf "$tmp"
       - name: CLI terminal checks (no container mode)
-        run: bash core/lib/manage/test/cli-terminal.sh
+        working-directory: core
+        run: go run ./lib/cmd/devzone-cli-test/...
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-cli
-        run: bash core/lib/manage/test/functional.sh
+        working-directory: core
+        run: go run ./lib/cmd/devzone-pod-test/...
 
   windows:
     needs: changements
@@ -185,10 +188,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
-      # Line endings are checked by core/lib/manage/test/windows.sh
-      - name: Windows tests under Git Bash (core/lib/manage/test/windows.sh)
+      - name: Windows tests (core/lib/cmd/devzone-windows-test)
         shell: bash
-        run: bash core/lib/manage/test/windows.sh
+        run: cd core && go run ./lib/cmd/devzone-windows-test/...
       - name: Pod-on-kind not runnable on Windows runners
         shell: bash
         run: |
@@ -308,7 +310,8 @@ jobs:
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-arm64
-        run: bash core/lib/manage/test/functional.sh
+        working-directory: core
+        run: go run ./lib/cmd/devzone-pod-test/...
 
   # Bats tests were ported to Go (#1084); the job is kept as a fast no-op so
   # tests-conteneur keeps the same required-check contract.
