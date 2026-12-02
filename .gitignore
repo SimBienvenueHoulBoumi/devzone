@@ -1,6 +1,6 @@
 # Chaque projet du workspace a son propre dépôt git
-workspace/*
-!workspace/.gitkeep
+src/*
+!src/.gitkeep
 
 .DS_Store
 .devzone.log
