@@ -147,8 +147,8 @@ empreinte_etat() {
 
 @test "default URL with the gitlab module active, login via the root token (never printed)" {
     printf 'gitlab=on\n' >"$DEVZONE_STATE"
-    mkdir -p "$DEVZONE_ROOT/workspace/.gitlab"
-    printf 'jeton-root-secret' >"$DEVZONE_ROOT/workspace/.gitlab/root-token"
+    mkdir -p "$DEVZONE_ROOT/.devzone/secrets/gitlab"
+    printf 'jeton-root-secret' >"$DEVZONE_ROOT/.devzone/secrets/gitlab/root-token"
     run bash "$DEVZONE" platform gitlab
     [ "$status" -eq 0 ]
     [[ "$output" == *"gitlab platform: http://gitlab.localhost:8929, glab connected"* ]] || false
@@ -225,8 +225,8 @@ empreinte_etat() {
 
 @test "gitlab module: login impossible -> platform kept, state glab not connected" {
     printf 'gitlab=on\nplatform=gitlab\ngitlab_url=http://gitlab.localhost:8929\n' >"$DEVZONE_STATE"
-    mkdir -p "$DEVZONE_ROOT/workspace/.gitlab"
-    printf 'jeton-root-secret' >"$DEVZONE_ROOT/workspace/.gitlab/root-token"
+    mkdir -p "$DEVZONE_ROOT/.devzone/secrets/gitlab"
+    printf 'jeton-root-secret' >"$DEVZONE_ROOT/.devzone/secrets/gitlab/root-token"
     FAUX_GLAB_KO=1 run bash "$DEVZONE" platform gitlab
     [ "$status" -ne 0 ]
     [[ "$output" != *"glab connected"* ]] || false

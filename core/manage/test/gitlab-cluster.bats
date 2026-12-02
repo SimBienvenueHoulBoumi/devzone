@@ -16,7 +16,7 @@ setup() {
     export DEVZONE_STATE="$BATS_TEST_TMPDIR/modules"
     export DEVZONE_HOSTS="$BATS_TEST_TMPDIR/hosts"
     export KIND_CLUSTERS="$BATS_TEST_TMPDIR/clusters"
-    SECRETS="$DEVZONE_ROOT/workspace/.gitlab"
+    SECRETS="$DEVZONE_ROOT/.devzone/secrets/gitlab"
     mkdir -p "$HOME" "$DEVZONE_ROOT/workspace" "$BATS_TEST_TMPDIR/bin"
     : >"$DEVZONE_STATE"
     : >"$KIND_CLUSTERS"

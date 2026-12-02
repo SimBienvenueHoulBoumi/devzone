@@ -6,8 +6,9 @@
 
 setup() {
     RACINE="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+    RACINE_GIT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
     SCRIPT="$RACINE/manage/test/ci-container.sh"
-    WORKFLOW="$RACINE/.github/workflows/relance-ci.yml"
+    WORKFLOW="$RACINE_GIT/.github/workflows/relance-ci.yml"
     mkdir -p "$BATS_TEST_TMPDIR/bin"
     cat >"$BATS_TEST_TMPDIR/bin/gh" <<'FAUX'
 #!/usr/bin/env bash
