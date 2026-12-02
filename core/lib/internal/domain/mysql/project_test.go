@@ -2,6 +2,7 @@ package mysql
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -93,7 +94,7 @@ func TestCreate(t *testing.T) {
 	if !strings.Contains(f.out.String(), path) {
 		t.Fatalf("output = %q", f.out.String())
 	}
-	grouped, err := os.ReadFile(filepath.Join(f.root, ".password"))
+	grouped, err := os.ReadFile(config.Password(f.root))
 	if err != nil || !strings.Contains(string(grouped), "mysql:datayer\t127.0.0.1:3306\tdatayer\tmdpmysql1") {
 		t.Fatalf(".password = %q, err %v", grouped, err)
 	}
@@ -138,7 +139,7 @@ func TestPasswordFollowsAccounts(t *testing.T) {
 	f.activeOn("host-cluster")
 	f.rootReady("mdproot")
 	f.opts.Runner = &hybridRunner{sequenceRunner: f.r}
-	passwordFile := filepath.Join(f.root, ".password")
+	passwordFile := config.Password(f.root)
 	if code := Run(nil, f.opts, []string{"create", "datayer"}); code != 0 {
 		t.Fatalf("create: code %d, stderr %q", code, f.errOut.String())
 	}

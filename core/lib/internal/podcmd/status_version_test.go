@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,13 +16,13 @@ import (
 func TestStatusPublishedVersion(t *testing.T) {
 	t.Run("newer published version", func(t *testing.T) {
 		root, _, _, r := statusFixture(t)
-		writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version 0.19.0\n")
+		writeJSONFile(t, config.Version(root), "version 0.19.0\n")
 		contains(t, runStatusText(t, r), "  ○ devzone 3.2.2 available: on the workstation, devzone update")
 	})
 	for _, folder := range []string{"3.2.2", "4.0.0"} {
 		t.Run("not newer "+folder, func(t *testing.T) {
 			root, _, _, r := statusFixture(t)
-			writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version "+folder+"\n")
+			writeJSONFile(t, config.Version(root), "version "+folder+"\n")
 			if strings.Contains(runStatusText(t, r), "available: on the workstation") {
 				t.Fatalf("version %s must not be reported as outdated", folder)
 			}
@@ -30,7 +31,7 @@ func TestStatusPublishedVersion(t *testing.T) {
 	t.Run("without folder version", func(t *testing.T) {
 		_, _, _, r := statusFixture(t)
 		if strings.Contains(runStatusText(t, r), "available: on the workstation") {
-			t.Fatal("no version line without .devzone.version")
+			t.Fatal("no version line without .devzone/state/version")
 		}
 	})
 }
@@ -40,7 +41,7 @@ func TestStatusPublishedVersion(t *testing.T) {
 func TestStatusVersionCache(t *testing.T) {
 	t.Run("once a day", func(t *testing.T) {
 		root, _, _, r := statusFixture(t)
-		writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version 0.19.0\n")
+		writeJSONFile(t, config.Version(root), "version 0.19.0\n")
 		cache := filepath.Join(os.Getenv("HOME"), ".cache", "devzone", "version-publiee")
 		if err := os.Remove(cache); err != nil {
 			t.Fatal(err)
@@ -51,7 +52,7 @@ func TestStatusVersionCache(t *testing.T) {
 	})
 	t.Run("offline", func(t *testing.T) {
 		root, _, _, r := statusFixture(t)
-		writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version 0.19.0\n")
+		writeJSONFile(t, config.Version(root), "version 0.19.0\n")
 		cache := filepath.Join(os.Getenv("HOME"), ".cache", "devzone", "version-publiee")
 		if err := os.Remove(cache); err != nil {
 			t.Fatal(err)
@@ -88,7 +89,7 @@ func (r *deadlineRunner) Run(ctx context.Context, name string, args []string, op
 // deadline, as the five-second wait of the removed shell status.
 func TestStatusVersionTimeout(t *testing.T) {
 	root, _, _, stub := statusFixture(t)
-	writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version 0.19.0\n")
+	writeJSONFile(t, config.Version(root), "version 0.19.0\n")
 	cache := filepath.Join(os.Getenv("HOME"), ".cache", "devzone", "version-publiee")
 	if err := os.Remove(cache); err != nil {
 		t.Fatal(err)

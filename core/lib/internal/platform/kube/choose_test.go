@@ -3,6 +3,7 @@ package kube
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -121,7 +122,8 @@ func TestMenuSelection(t *testing.T) {
 
 // TestSavedAndSaveContext checks the state lines of the chosen cluster.
 func TestSavedAndSaveContext(t *testing.T) {
-	path := filepath.Join(testkit.TempHome(t), ".devzone.modules")
+	path := config.Modules(testkit.TempHome(t))
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("postgres=on\ncluster=old\ncluster=saved\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

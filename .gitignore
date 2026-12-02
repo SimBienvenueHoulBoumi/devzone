@@ -7,6 +7,8 @@ src/*
 .devzone.state
 .devzone.modules*
 .password
+.devzone/secrets/
+.devzone/state/
 .devzone.catalog-watcher/
 
 # Dependencies of the wrapper charts devzone-argocd and devzone-gitlab, built

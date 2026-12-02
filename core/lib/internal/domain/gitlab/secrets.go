@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -139,7 +140,7 @@ func (r *run) secretsWarn() {
 
 // newPassword generates a random password for root or dev and applies it
 // through gitlab-rails runner on the toolbox pod (never on a command line);
-// the source file and the grouped .password are updated when the runner
+// the source file and the grouped .devzone/secrets/password are updated when the runner
 // confirms. Nothing is shown, only the path (secrets.sh gitlab_new_password).
 func (r *run) newPassword(args []string) int {
 	var user string
@@ -176,7 +177,7 @@ func (r *run) newPassword(args []string) int {
 	if code := r.regeneratePasswords(); code != 0 {
 		fmt.Fprintln(r.errOut(), "devzone : gitlab : grouped credentials not updated (devzone passwords)")
 	}
-	fmt.Fprintln(r.out(), r.root+"/.password")
+	fmt.Fprintln(r.out(), config.Password(r.root))
 	return 0
 }
 

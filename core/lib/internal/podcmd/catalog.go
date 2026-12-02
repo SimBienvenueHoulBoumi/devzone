@@ -23,7 +23,7 @@ func runCatalog(ctx *cli.Context) int {
 }
 
 // runCatalogWatcher handles "devzone catalog-watcher", the single background
-// process that applies the catalog when .devzone.modules changes.
+// process that applies the catalog when .devzone/config/modules changes.
 func runCatalogWatcher(ctx *cli.Context) int {
 	opts := catalog.Options{
 		Runner:   ctx.Runner,

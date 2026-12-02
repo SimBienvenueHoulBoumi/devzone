@@ -1,6 +1,7 @@
 package createmode
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -16,14 +17,14 @@ func TestWriteNewFile(t *testing.T) {
 	if err := Write(folder, "kubernetes"); err != nil {
 		t.Fatalf("Write: %v", err)
 	}
-	data, err := os.ReadFile(filepath.Join(folder, ".devzone.modules"))
+	data, err := os.ReadFile(config.Modules(folder))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if string(data) != "workspace=kubernetes\n" {
 		t.Fatalf("modules = %q", data)
 	}
-	if _, err := os.Stat(filepath.Join(folder, ".devzone.modules.tmp")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(folder, ".devzone/config/modules.tmp")); !os.IsNotExist(err) {
 		t.Fatalf("temporary file left behind: %v", err)
 	}
 }
@@ -32,7 +33,9 @@ func TestWriteNewFile(t *testing.T) {
 // former workspace line is replaced, without a temporary file left behind.
 func TestWriteReplacesMode(t *testing.T) {
 	folder := t.TempDir()
-	path := filepath.Join(folder, ".devzone.modules")
+	_ = config.EnsureDirs(folder)
+	path := config.Modules(folder)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("argocd=on\nworkspace=local\nports=auto\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

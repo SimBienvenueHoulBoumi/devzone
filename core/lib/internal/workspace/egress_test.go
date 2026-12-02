@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -30,7 +31,7 @@ func newEgressHarness(t *testing.T, replies ...reply) *egressHarness {
 		{match: "config get-contexts"},
 		{match: "cluster-info", status: 0},
 	}}
-	return &egressHarness{t: t, modules: filepath.Join(t.TempDir(), ".devzone.modules"), runner: appendReplies(r, replies)}
+	return &egressHarness{t: t, modules: config.Modules(tempDevzone(t)), runner: appendReplies(r, replies)}
 }
 
 // appendReplies adds scenario replies before the catch-all answer.
@@ -55,6 +56,7 @@ func (h *egressHarness) env(deployed *[][]string) EgressEnv {
 // writeModules writes the content of the modules file.
 func (h *egressHarness) writeModules(content string) {
 	h.t.Helper()
+	_ = os.MkdirAll(filepath.Dir(h.modules), 0o755)
 	if err := os.WriteFile(h.modules, []byte(content), 0o644); err != nil {
 		h.t.Fatal(err)
 	}
@@ -79,7 +81,8 @@ func TestEgressParamsAndDomain(t *testing.T) {
 		{"egress=observation\negress_domains=a.example.com,b.example.org\n",
 			"egressProxy.enabled=true egressProxy.mode=observation egressProxy.extraDomains=a.example.com,b.example.org"},
 	} {
-		path := filepath.Join(t.TempDir(), ".devzone.modules")
+		path := config.Modules(tempDevzone(t))
+		_ = os.MkdirAll(filepath.Dir(path), 0o755)
 		if err := os.WriteFile(path, []byte(tc.modules), 0o644); err != nil {
 			t.Fatal(err)
 		}

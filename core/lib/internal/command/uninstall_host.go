@@ -2,8 +2,8 @@ package command
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/exec"
 )
@@ -14,7 +14,7 @@ import (
 // is removed, and printed before the confirmation.
 type hostPlan struct {
 	inside         bool     // inside the pod: the host engine is not inventoried
-	stateFile      bool     // .devzone.state exists
+	stateFile      bool     // .devzone/state/state exists
 	containers     []string // containers created for this folder
 	images         []string // their images (or the image named by the state file)
 	dind           []string // former internal volumes (before #291)
@@ -39,7 +39,7 @@ func (h hostPlan) count() int {
 // devcontainer configuration stops the command.
 func collectHostPlan(ctx context.Context, runner exec.Runner, root, instance, keep string, inside bool) (hostPlan, error) {
 	h := hostPlan{inside: inside}
-	if _, err := os.Stat(filepath.Join(root, stateFileName)); err == nil {
+	if _, err := os.Stat(config.State(root)); err == nil {
 		h.stateFile = true
 	}
 	if !inside {
@@ -58,7 +58,7 @@ func collectHostPlan(ctx context.Context, runner exec.Runner, root, instance, ke
 func (h *hostPlan) inventoryEngine(d engineCall, root, instance, keep string) error {
 	h.containers, h.images, h.dind = folderContainers(d, root)
 	if len(h.containers) == 0 && h.stateFile {
-		image, dind := stateImageAndDind(filepath.Join(root, stateFileName))
+		image, dind := stateImageAndDind(config.State(root))
 		if image != "" && d.ok("image", "inspect", image) {
 			h.images = uniqueSorted(append(h.images, image))
 		}

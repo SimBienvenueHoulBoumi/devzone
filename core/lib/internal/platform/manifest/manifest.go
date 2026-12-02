@@ -1,4 +1,4 @@
-// Package manifest reads and writes the .devzone.version manifest of a devzone
+// Package manifest reads and writes the .devzone/state/version manifest of a devzone
 // folder: the version of the package the folder was made from, then the SHA-256
 // of each file copied from the package. It is the Go port of
 // core/manage/scripts/devzone-manifest.sh (#884, script removed). The update compares the files of a
@@ -19,7 +19,6 @@ import (
 )
 
 // FileName is the manifest written at the root of a devzone folder.
-const FileName = config.NameVersion
 
 // UnknownVersion is reported for a folder or a package with no readable version.
 // The value is the one the shell scripts printed, so the output does not change.
@@ -143,14 +142,17 @@ func Write(folder, version string, files []string) error {
 		}
 		fmt.Fprintf(&b, "%s  %s\n", sum, rel)
 	}
-	return os.WriteFile(filepath.Join(folder, FileName), []byte(b.String()), 0o644)
+	if err := os.MkdirAll(filepath.Dir(config.Version(folder)), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(config.Version(folder), []byte(b.String()), 0o644)
 }
 
 // FolderVersion returns the version written on the first line of the manifest of
 // folder, or UnknownVersion when there is no manifest or no version. The update
 // compares it with the package version to know whether anything has to change.
 func FolderVersion(folder string) string {
-	data, err := os.ReadFile(filepath.Join(folder, FileName))
+	data, err := os.ReadFile(config.Version(folder))
 	if err != nil {
 		return UnknownVersion
 	}
@@ -171,7 +173,7 @@ type entry struct {
 // version line and empty lines are skipped. A line without a double space has no
 // checksum: its whole text is the path, as the shell parsing read it.
 func entries(folder string) []entry {
-	data, err := os.ReadFile(filepath.Join(folder, FileName))
+	data, err := os.ReadFile(config.Version(folder))
 	if err != nil {
 		return nil
 	}

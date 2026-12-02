@@ -24,7 +24,7 @@ func TestArgocdActiveUsesOnlyClusterNamespace(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFixture(t)
-			f.writeFile(".devzone.modules", tc.state)
+			f.writeFile(".devzone/config/modules", tc.state)
 			if tc.chart {
 				if err := os.MkdirAll(f.root+"/charts/devzone-gitlab", 0o755); err != nil {
 					t.Fatal(err)

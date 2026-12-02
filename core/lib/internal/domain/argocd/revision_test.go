@@ -53,10 +53,10 @@ func TestResolveRevisionExplicit(t *testing.T) {
 	}
 }
 
-// TestResolveRevisionKeptSetting checks the revision kept in .argocd.conf.
+// TestResolveRevisionKeptSetting checks the revision kept in .devzone/config/argocd.conf.
 func TestResolveRevisionKeptSetting(t *testing.T) {
 	_, in := revisionFixture(t)
-	writeTestFile(t, in.Root+"/.argocd.conf", "[argocd]\nrevision = v2.0.0\n")
+	writeTestFile(t, in.Root+"/.devzone/config/argocd.conf", "[argocd]\nrevision = v2.0.0\n")
 	writeTestFile(t, in.Root+"/package.json", `{"version": "1.2.3"}`+"\n")
 	got, err := ResolveRevision(t.Context(), in)
 	if err != nil || got != "v2.0.0" {

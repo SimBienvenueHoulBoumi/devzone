@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -58,7 +59,9 @@ func TestWorkspaceValuesLine(t *testing.T) {
 func TestArgocdStatusValuesAbsent(t *testing.T) {
 	stubValuesExists(t, false)
 	dir := t.TempDir()
-	conf := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	conf := config.ArgoCDConf(dir)
+	_ = os.MkdirAll(filepath.Dir(conf), 0o755)
 	if err := os.WriteFile(conf, []byte("[argocd]\nrepo = https://github.com/tester/devzone-argocd.git\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +71,7 @@ func TestArgocdStatusValuesAbsent(t *testing.T) {
 		{match: ""},
 	}}
 	var out bytes.Buffer
-	if code := argocdStatus(r, conf, filepath.Join(dir, ".devzone.modules"), &out); code != 0 {
+	if code := argocdStatus(r, conf, config.Modules(dir), &out); code != 0 {
 		t.Fatalf("status = %d", code)
 	}
 	want := "  devzone-workspace values: " + rule.WorkspaceValuesPath + " (absent)\n"

@@ -47,7 +47,7 @@ type run struct {
 	ctx             context.Context
 	opts            Options
 	root            string
-	state           string // path of .devzone.modules
+	state           string // path of .devzone/config/modules
 	ns              string // namespace of the instance, devzone-gitlab + suffix
 	now             func() time.Time
 	sleep           func(time.Duration)
@@ -67,7 +67,7 @@ func newRun(ctx context.Context, opts Options) *run {
 	}
 	statePath := os.Getenv("DEVZONE_STATE")
 	if statePath == "" {
-		statePath = root + "/.devzone.modules"
+		statePath = root + "/.devzone/config/modules"
 	}
 	r := &run{ctx: ctx, opts: opts, root: root, state: statePath, now: opts.Now, sleep: opts.Sleep,
 		refreshTimeout: opts.RefreshTimeout, refreshInterval: opts.RefreshInterval}

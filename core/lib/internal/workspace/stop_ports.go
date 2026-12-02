@@ -11,7 +11,6 @@ import (
 
 // portsStateName is the state folder of the port watcher, in the folder of the
 // workstation shell (pw_dir in manage/scripts/workspace/ports-workspace.sh).
-const portsStateName = config.NamePortsState
 
 // The watcher is waited for during stopPoll steps, stopPolls at most (ports_stop).
 const (
@@ -47,7 +46,7 @@ func portsDir() string {
 	if wd == "" {
 		wd, _ = os.Getwd()
 	}
-	return filepath.Join(wd, portsStateName)
+	return config.PortsState(wd)
 }
 
 // removeRelays stops every relay of the state folder and removes its files

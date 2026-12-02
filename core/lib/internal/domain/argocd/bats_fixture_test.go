@@ -50,6 +50,7 @@ func writeChart(t *testing.T, root, svc, name string) {
 // writeTestFile writes a text file in a temporary directory of a test.
 func writeTestFile(t *testing.T, path, content string) {
 	t.Helper()
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -18,7 +18,7 @@ func argoCDRunner(*cli.Context) workspace.Runner {
 	return commandArgoCDRunner
 }
 
-// argoCDReconcileCommand applies the declarations of .argocd.conf and then the
+// argoCDReconcileCommand applies the declarations of .devzone/config/argocd.conf and then the
 // services held by Argo CD, as argocd_reconcile did in the workstation scripts.
 // An Argo CD that is not installed is a no-op, and a refusal is reported by the
 // shared library rather than by a shell fallback.

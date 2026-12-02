@@ -44,6 +44,7 @@ func TestTicketDoneRefusedWhenNotClean(t *testing.T) {
 	if _, _, code := runTicketArgs("558"); code != 0 {
 		t.Fatalf("ticket 558 status = %d, want 0", code)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(wt, "new-file")), 0o755)
 	if err := os.WriteFile(filepath.Join(wt, "new-file"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -147,6 +148,7 @@ func TestTicketDoneFileIsNotWorktree(t *testing.T) {
 	if err := os.MkdirAll(wtDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(wtDir, "dz-6")), 0o755)
 	if err := os.WriteFile(filepath.Join(wtDir, "dz-6"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}

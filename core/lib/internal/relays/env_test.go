@@ -2,6 +2,7 @@ package relays
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -131,11 +132,13 @@ func TestCloseRemovesRelayAndState(t *testing.T) {
 // success line on the output.
 func TestCloseStateFailureIsReported(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	blocked := filepath.Join(dir, "blocked")
+	_ = os.MkdirAll(filepath.Dir(blocked), 0o755)
 	if err := os.WriteFile(blocked, []byte("not a folder\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	env, _, out := envFixture(t, filepath.Join(blocked, ".devzone.modules"), nil, nil)
+	env, _, out := envFixture(t, config.Modules(blocked), nil, nil)
 	if err := env.Close(8080); err == nil {
 		t.Fatal("expected a state failure")
 	}

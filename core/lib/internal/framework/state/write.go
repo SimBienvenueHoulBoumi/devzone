@@ -41,6 +41,9 @@ func (s *State) replaceBytesLocked(data []byte) error {
 
 // atomicWrite writes data to a temp file beside the state file then renames it.
 func (s *State) atomicWrite(data []byte) error {
+	if err := os.MkdirAll(s.Dir(), 0o755); err != nil {
+		return err
+	}
 	tmp, err := os.CreateTemp(s.Dir(), ".devzone.modules.*")
 	if err != nil {
 		return err

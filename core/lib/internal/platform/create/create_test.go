@@ -1,6 +1,7 @@
 package create
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,28 +12,28 @@ import (
 
 // TestCreateKubernetesRecordedNoStart checks a ready cluster records
 // workspace=kubernetes, prints the ready notice and start-only message, and
-// writes .argocd.conf with repo none, without starting anything.
+// writes .devzone/config/argocd.conf with repo none, without starting anything.
 func TestCreateKubernetesRecordedNoStart(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	opts, target, out, errOut := createOptions(t, readyRunner())
 	if err := Create(opts); err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	modules, err := os.ReadFile(filepath.Join(target, ".devzone.modules"))
+	modules, err := os.ReadFile(config.Modules(target))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if string(modules) != "workspace=kubernetes\n" {
-		t.Fatalf(".devzone.modules = %q", modules)
+		t.Fatalf(".devzone/config/modules = %q", modules)
 	}
-	conf, err := os.ReadFile(filepath.Join(target, ".argocd.conf"))
+	conf, err := os.ReadFile(config.ArgoCDConf(target))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(conf), "[argocd]") || !strings.Contains(string(conf), "repo = none") {
-		t.Fatalf(".argocd.conf:\n%s", conf)
+		t.Fatalf(".devzone/config/argocd.conf:\n%s", conf)
 	}
-	for _, f := range []string{"Makefile", ".gitignore", ".devzone.version",
+	for _, f := range []string{"Makefile", ".gitignore", ".devzone/state/version",
 		"core/lib/manage/scripts/uninstall.sh", "src/.gitkeep"} {
 		if !fileExists(filepath.Join(target, filepath.FromSlash(f))) {
 			t.Fatalf("%s missing in %s", f, target)
@@ -82,12 +83,12 @@ func TestCreateNoTerminalNoticeText(t *testing.T) {
 	if !strings.Contains(errOut.String(), want) {
 		t.Fatalf("stderr:\n%s\nwant line:\n%s", errOut.String(), want)
 	}
-	conf, err := os.ReadFile(filepath.Join(target, ".argocd.conf"))
+	conf, err := os.ReadFile(config.ArgoCDConf(target))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(conf), "repo = none") {
-		t.Fatalf(".argocd.conf:\n%s", conf)
+		t.Fatalf(".devzone/config/argocd.conf:\n%s", conf)
 	}
 }
 
@@ -122,6 +123,7 @@ func TestCreateRefusesNonEmptyTarget(t *testing.T) {
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(target, "important")), 0o755)
 	if err := os.WriteFile(filepath.Join(target, "important"), []byte("keep\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -177,12 +179,12 @@ func TestCreateEmptyGitopsAnswerWritesNone(t *testing.T) {
 		if err := Create(opts); err != nil {
 			t.Fatalf("answer %q: Create: %v", answer, err)
 		}
-		conf, err := os.ReadFile(filepath.Join(target, ".argocd.conf"))
+		conf, err := os.ReadFile(config.ArgoCDConf(target))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !strings.Contains(string(conf), "repo = none") || strings.Contains(string(conf), "repo = \n") {
-			t.Fatalf("answer %q: .argocd.conf:\n%s", answer, conf)
+			t.Fatalf("answer %q: .devzone/config/argocd.conf:\n%s", answer, conf)
 		}
 		if !strings.Contains(errOut.String(), "no GitOps repository for Argo CD: pass --gitops") {
 			t.Fatalf("answer %q: stderr:\n%s", answer, errOut.String())

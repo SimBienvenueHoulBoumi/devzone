@@ -75,6 +75,7 @@ func hasCallLine(calls []string, want string) bool {
 func TestMetricsVersionReadsInstalledFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "devzone")
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "versions.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "versions.env"), []byte("METRICS_SERVER_VERSION=v1.2.3\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

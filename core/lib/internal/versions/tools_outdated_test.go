@@ -20,6 +20,7 @@ func imageToolsDef(t *testing.T, versions map[string]string) string {
 		"ARG ACTIONLINT_VERSION=" + versions["actionlint"] + "\n" +
 		"ARG GITLEAKS_VERSION=" + versions["gitleaks"] + "\n" +
 		"ARG KIND_VERSION=" + versions["kind"] + "\n"
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}

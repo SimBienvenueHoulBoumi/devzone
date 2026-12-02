@@ -1,6 +1,7 @@
 package relays
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -10,7 +11,8 @@ import (
 // writeState creates a disposable state file with the given content.
 func writeState(t *testing.T, dir, content string) string {
 	t.Helper()
-	path := filepath.Join(dir, ".devzone.modules")
+	path := config.Modules(dir)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +112,7 @@ func TestStatePathAndInstance(t *testing.T) {
 	}
 	t.Setenv("DEVZONE_STATE", "")
 	t.Setenv("DEVZONE_INSTANCE", "")
-	if got, want := StatePath("/devzone"), filepath.Join("/devzone", ".devzone.modules"); got != want {
+	if got, want := StatePath("/devzone"), filepath.Join("/devzone", ".devzone/config/modules"); got != want {
 		t.Fatalf("StatePath = %q, want %q", got, want)
 	}
 	if got := Instance(); got != "devzone" {

@@ -36,6 +36,9 @@ func sortEntries(entries []string) {
 // folder, with mode 600 set before the rename. A failure leaves the previous
 // file untouched and removes the temporary file.
 func writeAtomic(target string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+		return err
+	}
 	tmp, err := os.CreateTemp(filepath.Dir(target), ".password.XXXXXX")
 	if err != nil {
 		return err

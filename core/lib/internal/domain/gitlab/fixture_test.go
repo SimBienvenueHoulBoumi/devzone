@@ -2,6 +2,7 @@ package gitlab
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -37,8 +38,9 @@ type fixture struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	t.Setenv("DEVZONE_HOSTS", filepath.Join(root, "hosts"))
 	t.Setenv("DEVZONE_INSTANCE", "")
 	t.Setenv("DEVZONE_INTERACTIVE", "")
@@ -71,6 +73,7 @@ func (f *fixture) fakeBin() {
 	}
 	for name, script := range tools {
 		path := filepath.Join(dir, name)
+		_ = os.MkdirAll(filepath.Dir(path), 0o755)
 		if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
 			f.tb.Fatal(err)
 		}
@@ -131,6 +134,7 @@ func (f *fixture) writeFile(rel, content string) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		f.tb.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		f.tb.Fatal(err)
 	}

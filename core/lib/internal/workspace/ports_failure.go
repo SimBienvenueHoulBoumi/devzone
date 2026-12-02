@@ -14,7 +14,6 @@ import (
 // refused in this devzone folder. It is not a user refusal (see ports_refusal):
 // it records that enable failed with this program, so no automatic attempt
 // repeats until the program changes or ports enable runs explicitly.
-const portsFailureName = config.NamePortsFailure
 
 // portsWatcherLauncher starts the watcher by hand in a state folder and returns
 // its pid. It is a variable so that a test can start a sleep process instead.
@@ -22,7 +21,7 @@ var portsWatcherLauncher = launchWatcher
 
 // portsFailureFile returns the failure marker of the current devzone folder.
 func portsFailureFile() string {
-	return filepath.Join(portsDevzoneFolder(), portsFailureName)
+	return config.PortsFailure(portsDevzoneFolder())
 }
 
 // portsProgramFingerprint identifies the running devzone program by its
@@ -57,6 +56,7 @@ func rememberPortsAutoStartFailure() {
 	if info, err := os.Stat(portsDevzoneFolder()); err != nil || !info.IsDir() {
 		return
 	}
+	_ = os.MkdirAll(filepath.Dir(portsFailureFile()), 0o755)
 	_ = os.WriteFile(portsFailureFile(), []byte(portsProgramFingerprint()+"\n"), 0o644)
 }
 

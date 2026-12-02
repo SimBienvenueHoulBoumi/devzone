@@ -14,7 +14,7 @@ const workspaceHelp = `devzone workspace start|stop|status|shell|ports|services|
   services enable|disable <service> [options] | status
                         devzone services (gitlab, postgres, argocd) of the cluster, installed from the workstation
   argocd status | init [--repo <url>|--none] | apply | app add <repo url> [path] [--name N] [--revision R] | app list | app remove <N>
-                        Argo CD of the workspace: .argocd.conf, GitOps repository, your projects as Applications
+                        Argo CD of the workspace: .devzone/config/argocd.conf, GitOps repository, your projects as Applications
   egress observation|strict|off|status|allow <domain>|deny <domain>   egress proxy of the agent sessions (--pod)
 `
 

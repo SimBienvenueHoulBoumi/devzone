@@ -119,7 +119,7 @@ func TestShellAbortGoEquivalent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		if strings.HasPrefix(e.Name(), ".devzone.modules.") {
+		if strings.HasPrefix(e.Name(), ".devzone/config/modules.") {
 			t.Fatalf("temporary file remains: %s", e.Name())
 		}
 	}

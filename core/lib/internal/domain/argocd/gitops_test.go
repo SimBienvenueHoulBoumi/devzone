@@ -2,6 +2,7 @@ package argocd
 
 import (
 	"encoding/base64"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,7 +15,7 @@ import (
 func gitopsFixture(t *testing.T, conf string) *modFixture {
 	t.Helper()
 	f := newModFixture(t)
-	writeTestFile(t, filepath.Join(f.root, ".argocd.conf"), conf)
+	writeTestFile(t, config.ArgoCDConf(f.root), conf)
 	return f
 }
 
@@ -82,7 +83,7 @@ func TestGitopsGitLabInitKeepsTokenOutOfArguments(t *testing.T) {
 	if code := newFixtureModule(t, f).gitlabGitopsInit(); code != 0 {
 		t.Fatalf("init: code=%d err=%q", code, f.err.String())
 	}
-	conf, err := os.ReadFile(filepath.Join(f.root, ".argocd.conf"))
+	conf, err := os.ReadFile(config.ArgoCDConf(f.root))
 	if err != nil {
 		t.Fatal(err)
 	}

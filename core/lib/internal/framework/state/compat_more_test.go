@@ -1,6 +1,7 @@
 package state
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -9,7 +10,8 @@ import (
 
 func TestRebuildFromNamespaces(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
 	home := filepath.Join(dir, "home")
 	if err := os.MkdirAll(filepath.Join(home, ".kube"), 0o755); err != nil {
 		t.Fatal(err)
@@ -39,7 +41,8 @@ func TestRebuildFromNamespaces(t *testing.T) {
 
 func TestRebuildWithoutHostContext(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
 	home := filepath.Join(dir, "home")
 	t.Setenv("DEVZONE_KUBE_HOST", filepath.Join(home, ".kube", "hote.config"))
 	run := fakeKubectlRunner(map[string]string{
@@ -65,7 +68,8 @@ func TestRebuildWithoutHostContext(t *testing.T) {
 
 func TestFirstInstallDefaultState(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".devzone.modules")
+	_ = config.EnsureDirs(dir)
+	path := config.Modules(dir)
 	s := At(path)
 	warned := false
 	if err := s.Init(defaultModules(), nil, dir, func() bool { return true }, func(string) { warned = true }); err != nil {
@@ -83,7 +87,8 @@ func TestFirstInstallDefaultState(t *testing.T) {
 }
 
 func TestRecoveryConfirmRemovesMarker(t *testing.T) {
-	s := At(filepath.Join(t.TempDir(), ".devzone.modules"))
+	s := At(config.Modules(tempDevzone(t)))
+	_ = os.MkdirAll(filepath.Dir(s.recoveryPath()), 0o755)
 	if err := os.WriteFile(s.recoveryPath(), []byte("1"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +104,7 @@ func TestRecoveryConfirmRemovesMarker(t *testing.T) {
 }
 
 func TestRecoveryWaitAge(t *testing.T) {
-	s := At(filepath.Join(t.TempDir(), ".devzone.modules"))
+	s := At(config.Modules(tempDevzone(t)))
 	if err := s.RecoveryMark(); err != nil {
 		t.Fatal(err)
 	}
@@ -107,6 +112,7 @@ func TestRecoveryWaitAge(t *testing.T) {
 		t.Fatal("recent marker should wait")
 	}
 	old := time.Now().Add(-120 * time.Second).Unix()
+	_ = os.MkdirAll(filepath.Dir(s.recoveryPath()), 0o755)
 	if err := os.WriteFile(s.recoveryPath(), []byte(fmtInt(old)), 0o644); err != nil {
 		t.Fatal(err)
 	}

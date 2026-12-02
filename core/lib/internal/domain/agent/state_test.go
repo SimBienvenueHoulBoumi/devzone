@@ -16,9 +16,11 @@ func TestAgentStateText(t *testing.T) {
 	state := t.TempDir()
 	os.MkdirAll(filepath.Join(racine, "src", ".agents"), 0o755)
 	j := filepath.Join(racine, "src", ".agents", "projet.log")
+	_ = os.MkdirAll(filepath.Dir(j), 0o755)
 	os.WriteFile(j, []byte("=== model opencode/big-pickle start 2026-11-06T00:00:00Z\n"), 0o644)
 	now := time.Unix(1700000000, 0)
 	// exclusion
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "ecart-big-pickle")), 0o755)
 	os.WriteFile(filepath.Join(state, "ecart-big-pickle"), []byte("1700000000 pays 604800\n"), 0o644)
 	out := AgentState(racine, state, now, "", "")
 	if !strings.Contains(out, "devzone agent: state") || !strings.Contains(out, "projet.log") || !strings.Contains(out, "opencode/big-pickle") {
@@ -38,8 +40,11 @@ func TestAgentStateNoSession(t *testing.T) {
 
 func TestExclusionClear(t *testing.T) {
 	state := t.TempDir()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "ecart-a")), 0o755)
 	os.WriteFile(filepath.Join(state, "ecart-a"), []byte("x"), 0o644)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "ecart-b")), 0o755)
 	os.WriteFile(filepath.Join(state, "ecart-b"), []byte("x"), 0o644)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "muet-a")), 0o755)
 	os.WriteFile(filepath.Join(state, "muet-a"), []byte("x"), 0o644)
 	ExclusionClear(state, "a")
 	if fileExists(filepath.Join(state, "ecart-a")) || fileExists(filepath.Join(state, "muet-a")) {
@@ -57,6 +62,7 @@ func TestExclusionClear(t *testing.T) {
 func TestModelExcluded(t *testing.T) {
 	state := t.TempDir()
 	now := time.Unix(1700000000, 0)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "ecart-m")), 0o755)
 	os.WriteFile(filepath.Join(state, "ecart-m"), []byte("1700000000 quota 3600\n"), 0o644)
 	if !ModelExcluded(state, "m", now) {
 		t.Fatal("not excluded")
@@ -65,6 +71,7 @@ func TestModelExcluded(t *testing.T) {
 		t.Fatal("still excluded")
 	}
 	// old muet- format timestamp only 1h
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "muet-x")), 0o755)
 	os.WriteFile(filepath.Join(state, "muet-x"), []byte("1700000000\n"), 0o644)
 	if !ModelExcluded(state, "x", now) {
 		t.Fatal("muet not counted")
@@ -73,6 +80,7 @@ func TestModelExcluded(t *testing.T) {
 		t.Fatal("muet still counted")
 	}
 	// default 3600 when no duration
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "ecart-y")), 0o755)
 	os.WriteFile(filepath.Join(state, "ecart-y"), []byte("1700000000 quota\n"), 0o644)
 	if !ModelExcluded(state, "y", now) {
 		t.Fatal("default 3600")
@@ -85,6 +93,7 @@ func TestAgentStateJSONOtherAgentsInvisible(t *testing.T) {
 	racine := t.TempDir()
 	state := t.TempDir()
 	os.MkdirAll(filepath.Join(racine, "src", ".agents"), 0o755)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(racine, "src", ".agents", "dz-878.log")), 0o755)
 	os.WriteFile(filepath.Join(racine, "src", ".agents", "dz-878.log"),
 		[]byte("=== model opencode/big-pickle start 2026-11-06T00:00:00Z\n"), 0o644)
 	other := "/usr/local/share/devzone/.devcontainer/bin/devzone-pod-linux-amd64 agent --model big-pickle --local /workspaces/projets/dz-879 /consigne.md\n"
@@ -104,9 +113,12 @@ func TestAgentStateJSON(t *testing.T) {
 	racine := t.TempDir()
 	state := t.TempDir()
 	os.MkdirAll(filepath.Join(racine, "src", ".agents"), 0o755)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(racine, "src", ".agents", "dz-328.log")), 0o755)
 	os.WriteFile(filepath.Join(racine, "src", ".agents", "dz-328.log"), []byte(
 		"model text: opencode/agent.json is read\n=== model opencode/beam-free start 2026-11-06T00:00:00Z\nmore text\n=== --model : none\n"), 0o644)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "ecart-big-pickle")), 0o755)
 	os.WriteFile(filepath.Join(state, "ecart-big-pickle"), []byte(strconv.FormatInt(time.Now().Unix(), 10)+" pays 604800\n"), 0o644)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(state, "droits-dz-361.alerte")), 0o755)
 	os.WriteFile(filepath.Join(state, "droits-dz-361.alerte"), nil, 0o644)
 	out := AgentStateJSON(context.Background(), ExecRunner{}, racine, state, "", time.Now())
 	var parsed struct {

@@ -9,12 +9,11 @@ import (
 // portsRefusalName is the marker of a user who refused the automatic start in
 // this devzone folder. It lives in the folder so two devzone folders keep their
 // own choice and an update never carries the choice from one to the other.
-const portsRefusalName = config.NamePortsDisabled
 
 // portsRefusalFile returns the marker of the refusal of the current devzone
 // folder, as portsDevzoneFolder resolves it for the automatic start.
 func portsRefusalFile() string {
-	return filepath.Join(portsDevzoneFolder(), portsRefusalName)
+	return config.PortsDisabled(portsDevzoneFolder())
 }
 
 // PortsRefused reports whether the user refused the automatic start in this
@@ -33,7 +32,8 @@ func MemorizePortsRefusal() {
 	if _, err := os.Stat(filepath.Join(folder, ".devcontainer")); err != nil {
 		return
 	}
-	_ = os.WriteFile(filepath.Join(folder, portsRefusalName), []byte("ports disabled\n"), 0o644)
+	_ = os.MkdirAll(filepath.Dir(config.PortsDisabled(folder)), 0o755)
+	_ = os.WriteFile(config.PortsDisabled(folder), []byte("ports disabled\n"), 0o644)
 }
 
 // ForgetPortsRefusal removes the refusal marker so ports enable can install the

@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"os/exec"
@@ -32,7 +33,7 @@ type roundEnv struct {
 // in bash (#781).
 func PortsRound(out, errOut io.Writer) int {
 	env := roundEnv{
-		runner: ExecRunner{}, dir: portsDir(), modules: modulesFile, taken: portTaken,
+		runner: ExecRunner{}, dir: portsDir(), modules: config.Modules("."), taken: portTaken,
 		start: startDetached, max: appsMax, out: out, errOut: errOut,
 	}
 	env.round()

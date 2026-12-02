@@ -67,9 +67,11 @@ func TestCopyDirKeepsModes(t *testing.T) {
 	if err := os.MkdirAll(src+"/scripts", 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(src+"/scripts/run.sh"), 0o755)
 	if err := os.WriteFile(src+"/scripts/run.sh", []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(src+"/.hidden"), 0o755)
 	if err := os.WriteFile(src+"/.hidden", []byte("x\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

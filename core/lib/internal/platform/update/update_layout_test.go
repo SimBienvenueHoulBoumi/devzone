@@ -1,12 +1,11 @@
 package update
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/platform/manifest"
 )
 
 // oldScriptsTree writes the files of an old scripts/ folder: the two marker files
@@ -58,7 +57,7 @@ func TestOldCoreTreeIgnoredInNewLayout(t *testing.T) {
 // files inside core/ are kept while package files are installed.
 func TestNoManifestKeepsUnknownCoreFile(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	if err := os.Remove(filepath.Join(f.folder, manifest.FileName)); err != nil {
+	if err := os.Remove(config.Version(f.folder)); err != nil {
 		t.Fatal(err)
 	}
 	write(t, f.folder, "core/autre/my-file", "file of mine\n")
@@ -90,7 +89,7 @@ func TestOldTreesWithoutTerminalRefused(t *testing.T) {
 	if f.read(f.folder, "scripts/uninstall.sh") != "vieux desinstaller\n" || f.read(f.folder, "core/devzone") != "vieux devzone\n" || f.version() != "0.0.1" {
 		t.Error("a refused update changed the folder")
 	}
-	if exists(filepath.Join(f.folder, ".devzone.backup")) {
+	if exists(config.Backup(f.folder)) {
 		t.Error("a refused update made a backup")
 	}
 }
@@ -99,13 +98,13 @@ func TestOldTreesWithoutTerminalRefused(t *testing.T) {
 // differing package file is a modification, so --yes is required.
 func TestOldFolderWithoutManifestNeedsYes(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	if err := os.Remove(filepath.Join(f.folder, manifest.FileName)); err != nil {
+	if err := os.Remove(config.Version(f.folder)); err != nil {
 		t.Fatal(err)
 	}
 	if code := Run(f.options(false, true, false)); code != 1 {
 		t.Fatalf("code = %d, want 1", code)
 	}
-	if !strings.Contains(f.out.String(), "Makefile") || exists(filepath.Join(f.folder, ".devzone.backup")) {
+	if !strings.Contains(f.out.String(), "Makefile") || exists(config.Backup(f.folder)) {
 		t.Errorf("out = %q", f.out.String())
 	}
 }
@@ -117,7 +116,7 @@ func TestGitignoreCompletedKeepsCustomLines(t *testing.T) {
 	var kept []string
 	data := f.read(f.folder, ".gitignore")
 	for _, line := range strings.Split(data, "\n") {
-		if line != ".devzone.backup/" {
+		if line != ".devzone/state/" {
 			kept = append(kept, line)
 		}
 	}
@@ -126,13 +125,13 @@ func TestGitignoreCompletedKeepsCustomLines(t *testing.T) {
 		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
 	}
 	got := f.read(f.folder, ".gitignore")
-	for _, want := range []string{"mon-regle-a-moi", ".devzone.backup/", "src/*"} {
+	for _, want := range []string{"mon-regle-a-moi", ".devzone/state/", "src/*"} {
 		if !strings.Contains("\n"+got, "\n"+want+"\n") {
 			t.Errorf(".gitignore lacks %q", want)
 		}
 	}
-	if n := strings.Count("\n"+got, "\n.devzone.backup/\n"); n != 1 {
-		t.Errorf(".devzone.backup/ appears %d times", n)
+	if n := strings.Count("\n"+got, "\n.devzone/state/\n"); n != 1 {
+		t.Errorf(".devzone/state/ appears %d times", n)
 	}
 }
 
@@ -140,7 +139,7 @@ func TestGitignoreCompletedKeepsCustomLines(t *testing.T) {
 // rebuild suggested on the terminal, and that nothing is run.
 func TestRebuildSuggestedWithoutTerminal(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	write(t, f.folder, ".devzone.modules", "workspace=ancien\n")
+	write(t, f.folder, ".devzone/config/modules", "workspace=ancien\n")
 	if code := Run(f.options(true, false, false)); code != 0 {
 		t.Fatalf("code = %d", code)
 	}
@@ -153,7 +152,7 @@ func TestRebuildSuggestedWithoutTerminal(t *testing.T) {
 // the terminal would answer yes.
 func TestNoRebuildNeverRebuilds(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	write(t, f.folder, ".devzone.modules", "workspace=ancien\n")
+	write(t, f.folder, ".devzone/config/modules", "workspace=ancien\n")
 	f.answer = "y\n"
 	if code := Run(f.options(true, true, true)); code != 0 {
 		t.Fatalf("code = %d", code)
@@ -189,7 +188,7 @@ func TestRebuildAnsweredYesRuns(t *testing.T) {
 // offered a rebuild, even on a terminal, and that its mode line is kept.
 func TestKubernetesNeverOffersRebuild(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	write(t, f.folder, ".devzone.modules", "workspace=kubernetes\n")
+	write(t, f.folder, ".devzone/config/modules", "workspace=kubernetes\n")
 	f.answer = "y\n"
 	if code := Run(f.options(true, false, true)); code != 0 {
 		t.Fatalf("code = %d", code)
@@ -199,7 +198,7 @@ func TestKubernetesNeverOffersRebuild(t *testing.T) {
 	if strings.Contains(out, "Rebuild") || strings.Contains(out, "make -C") || len(f.calls) != 0 {
 		t.Errorf("out = %q, calls = %v", out, f.calls)
 	}
-	if f.read(f.folder, ".devzone.modules") != "workspace=kubernetes\n" {
+	if f.read(f.folder, ".devzone/config/modules") != "workspace=kubernetes\n" {
 		t.Error("the workstation mode was changed")
 	}
 }

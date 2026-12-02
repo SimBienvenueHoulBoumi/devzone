@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -154,9 +155,11 @@ func TestChangeToGitLabCredentialRefused(t *testing.T) {
 // TestRunPlatformSummaryWithoutArguments checks that devzone platform alone shows the summary.
 func TestRunPlatformSummaryWithoutArguments(t *testing.T) {
 	root := t.TempDir()
-	etat := filepath.Join(root, ".devzone.modules")
+	_ = config.EnsureDirs(root)
+	etat := config.Modules(root)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_STATE", etat)
+	_ = os.MkdirAll(filepath.Dir(etat), 0o755)
 	if err := os.WriteFile(etat, []byte("ai=on\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

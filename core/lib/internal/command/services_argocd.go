@@ -87,7 +87,7 @@ func servicesArgocdToggle(ctx *cli.Context, service, action string, args []strin
 	}
 }
 
-// servicesNote writes svc=state in the [services] section of .argocd.conf,
+// servicesNote writes svc=state in the [services] section of .devzone/config/argocd.conf,
 // keeping other service entries.
 func servicesNote(conf argocd.Conf, service, state string) error {
 	entries := conf.Entries()

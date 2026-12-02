@@ -11,6 +11,7 @@ import (
 func writeSkillModel(t *testing.T, body string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "SKILL.md")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -55,6 +56,7 @@ func TestInstallSkillUpdatesOnlyUnchanged(t *testing.T) {
 	}
 	dir := skillDirs(f.o.home())[0]
 	custom := filepath.Join(dir, "SKILL.md")
+	_ = os.MkdirAll(filepath.Dir(custom), 0o755)
 	if err := os.WriteFile(custom, []byte("# my own skill\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -86,6 +88,7 @@ func TestRemoveSkillKeepsCustomised(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := skillDirs(f.o.home())[0]
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "SKILL.md")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte("# own\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"testing"
 
@@ -13,9 +14,9 @@ func TestStateJSONFrozenFull(t *testing.T) {
 	root, code, stateFile := jsonFixture(t)
 	writeJSONFile(t, stateFile, "ai=on\nkubernetes=on\ngitlab=on\npostgres=on\nargocd=on\nmysql=on\n"+
 		"platform=gitlab\ngitlab_url=https://gitlab.example/base\ncluster=remote.example\nports=8080,3000\n")
-	writeJSONFile(t, filepath.Join(root, ".devzone.version"), "version 3.2.1\n")
-	writeJSONFile(t, filepath.Join(root, ".argocd.conf"), "[argocd]\n repo = https://github.com/tester/devzone-argocd.git # note\n")
-	writeJSONFile(t, filepath.Join(root, ".password"), "never printed\n")
+	writeJSONFile(t, config.Version(root), "version 3.2.1\n")
+	writeJSONFile(t, config.ArgoCDConf(root), "[argocd]\n repo = https://github.com/tester/devzone-argocd.git # note\n")
+	writeJSONFile(t, config.Password(root), "never printed\n")
 	writeJSONFile(t, filepath.Join(root, "packages.failed"), "npm\nhelm\n")
 
 	r := stubRunner{t: t, responses: map[string]exec.Result{}}
@@ -152,7 +153,7 @@ func TestStateJSONFrozenFull(t *testing.T) {
       "available": true
     }
   ],
-  "credentials": "<ROOT>/.password",
+  "credentials": "<ROOT>/.devzone/secrets/password",
   "alerts": [
     {
       "code": "cluster_disk",

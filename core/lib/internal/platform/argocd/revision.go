@@ -116,7 +116,7 @@ func ResolveRevision(ctx context.Context, in RevisionInputs) (string, error) {
 	return latestChartRevision(ctx, in)
 }
 
-// confRevision returns the revision kept in [argocd] of .argocd.conf, or an
+// confRevision returns the revision kept in [argocd] of .devzone/config/argocd.conf, or an
 // empty string. Only that one setting is read, without the rest of the conf
 // machinery, so that the launcher does not have to link the domain packages.
 func confRevision(path string) string {

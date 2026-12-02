@@ -86,7 +86,9 @@ exit 0
 	t.Setenv("FAKE_OP_CONSIGNE_LOG", filepath.Join(base, "consignes.log"))
 	t.Setenv("FAKE_OP_CONFIG_LOG", filepath.Join(base, "config.log"))
 	t.Setenv("FAKE_OP_KUBECONFIG_LOG", filepath.Join(base, "kubeconfig.log"))
+	_ = os.MkdirAll(filepath.Dir(os.Getenv("FAKE_OP_LOG")), 0o755)
 	os.WriteFile(os.Getenv("FAKE_OP_LOG"), nil, 0o644)
+	_ = os.MkdirAll(filepath.Dir(os.Getenv("FAKE_OP_CONSIGNE_LOG")), 0o755)
 	os.WriteFile(os.Getenv("FAKE_OP_CONSIGNE_LOG"), nil, 0o644)
 	return s
 }

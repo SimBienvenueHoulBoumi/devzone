@@ -1,6 +1,7 @@
 package argocd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,7 +10,9 @@ import (
 
 func TestConfGet(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	path := config.ArgoCDConf(dir)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(`# header comment
 [argocd]
     repo = https://github.com/me/devzone-argocd.git   # inline comment
@@ -53,7 +56,9 @@ func TestConfGet(t *testing.T) {
 
 func TestConfSections(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	path := config.ArgoCDConf(dir)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(`[argocd]
     repo = x
 [app demo]
@@ -75,7 +80,9 @@ func TestConfSections(t *testing.T) {
 
 func TestConfSetRemove(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	path := config.ArgoCDConf(dir)
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("# header comment\n[argocd]\n    repo = https://github.com/me/devzone-argocd.git   # inline comment\n\n[app demo]\n    repo = https://github.com/argoproj/argocd-example-apps\n    path = guestbook\n    revision=main\n\n[ app spaced ]\n    repo = https://x/y.git\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +132,8 @@ func TestConfSetRemove(t *testing.T) {
 
 func TestConfSetCreatesFile(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, ".argocd.conf")
+	_ = config.EnsureDirs(dir)
+	path := config.ArgoCDConf(dir)
 	c := Conf{Path: path}
 	if err := c.Set("argocd", "repo=none"); err != nil {
 		t.Fatal(err)

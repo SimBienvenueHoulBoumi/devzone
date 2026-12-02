@@ -1,6 +1,7 @@
 package podcmd
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -44,13 +45,13 @@ func newInitFixture(t *testing.T) *initFixture {
 	}
 	f.write(f.versions, "REPOWARDEN_VERSION="+f.pinned+"\n")
 	f.write(filepath.Join(dev, "devzone"), "")
-	f.write(filepath.Join(f.root, ".devzone.modules"),
+	f.write(config.Modules(f.root),
 		"ai=off\nkubernetes=off\ngitlab=off\npostgres=off\nmysql=off\nargocd=off\n")
 	t.Setenv("HOME", f.home)
 	t.Setenv(devcontainerDirOverride, dev)
 	t.Setenv("DEVZONE_POD_SCRIPT", filepath.Join(dev, "devzone"))
 	t.Setenv("DEVZONE_ROOT", f.root)
-	t.Setenv("DEVZONE_STATE", filepath.Join(f.root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(f.root))
 	t.Setenv("DEVZONE_WORKSPACE", "")
 	t.Setenv("DEVZONE_SERVICES_ADMIN", "")
 	f.runner = fake.New()
@@ -75,6 +76,7 @@ func newInitFixture(t *testing.T) *initFixture {
 // write creates a fixture file with the given content.
 func (f *initFixture) write(path, content string) {
 	f.t.Helper()
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		f.t.Fatal(err)
 	}

@@ -104,6 +104,7 @@ func copyFile(t *testing.T, src, dst string, mode os.FileMode) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(dst), 0o755)
 	if err := os.WriteFile(dst, data, mode); err != nil {
 		t.Fatal(err)
 	}

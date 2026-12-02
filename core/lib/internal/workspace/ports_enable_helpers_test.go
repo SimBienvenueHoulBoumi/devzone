@@ -4,6 +4,7 @@ package workspace
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"path/filepath"
 	"strconv"
@@ -44,7 +45,7 @@ func newPortsEnableHarness(t *testing.T) *portsEnableHarness {
 	t.Setenv("KUBECONFIG", "")
 	root := filepath.Join(t.TempDir(), "Dev Zone")
 	t.Setenv("DEVZONE_ROOT", root)
-	writeFile(t, filepath.Join(root, ".devzone.modules"), "")
+	writeFile(t, config.Modules(root), "")
 	h.binary = filepath.Join(t.TempDir(), "watcher")
 	h.writeBinary("binary v1\n")
 	h.copyPath = portsWatcherCopyPath()

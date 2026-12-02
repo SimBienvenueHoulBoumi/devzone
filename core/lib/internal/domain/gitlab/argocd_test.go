@@ -84,11 +84,11 @@ func TestApplicationManifest(t *testing.T) {
 	}
 }
 
-// TestGitopsRepo checks the GitOps repository designated in .argocd.conf
+// TestGitopsRepo checks the GitOps repository designated in .devzone/config/argocd.conf
 // ([argocd] repo, gitops_repo of gitops.sh).
 func TestGitopsRepo(t *testing.T) {
 	f := newFixture(t)
-	f.writeFile(".argocd.conf", "# Argo CD\n[argocd]\nrepo = https://github.com/x/devzone-argocd.git  # none: direct apply\nprovider = gitlab\n[app other]\nrepo = https://github.com/other.git\n")
+	f.writeFile(".devzone/config/argocd.conf", "# Argo CD\n[argocd]\nrepo = https://github.com/x/devzone-argocd.git  # none: direct apply\nprovider = gitlab\n[app other]\nrepo = https://github.com/other.git\n")
 	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
 	r := newRun(nil, f.opts())
 	if got := r.gitopsRepo(); got != "https://github.com/x/devzone-argocd.git" {
@@ -97,7 +97,7 @@ func TestGitopsRepo(t *testing.T) {
 	if got := r.gitopsProvider(); got != "gitlab" {
 		t.Errorf("gitopsProvider = %q", got)
 	}
-	f.writeFile(".argocd.conf", "[argocd]\nrepo = none\n")
+	f.writeFile(".devzone/config/argocd.conf", "[argocd]\nrepo = none\n")
 	if got := r.gitopsRepo(); got != "" {
 		t.Errorf("gitopsRepo with none = %q", got)
 	}
@@ -110,7 +110,7 @@ func TestApplicationApplyGitOpsRepo(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
 	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
-	f.writeFile(".argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
+	f.writeFile(".devzone/config/argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}

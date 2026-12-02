@@ -20,6 +20,7 @@ func launcherSetup(t *testing.T, withBinary bool) string {
 	if err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "devzone")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "devzone"), src, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -31,6 +32,7 @@ func launcherSetup(t *testing.T, withBinary bool) string {
 		}
 		binary := "#!/usr/bin/env bash\nif [ \"$1\" = handles ]; then case \"$2\" in ported|build) exit 0 ;; *) exit 1 ;; esac; fi\necho \"go:$*\"\necho \"script:$DEVZONE_POD_SCRIPT\"\nexit 0\n"
 		binPath := filepath.Join(binDir, "devzone-pod-linux-"+runtime.GOARCH)
+		_ = os.MkdirAll(filepath.Dir(binPath), 0o755)
 		if err := os.WriteFile(binPath, []byte(binary), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -81,6 +83,7 @@ func TestLauncherRoutesAgentToGo(t *testing.T) {
 	dir := launcherSetup(t, true)
 	binPath := filepath.Join(dir, "bin", "devzone-pod-linux-"+runtime.GOARCH)
 	binary := "#!/usr/bin/env bash\nif [ \"$1\" = handles ]; then [ \"$2\" = agent ] && exit 0; exit 1; fi\necho \"go:$*\"\nexit 0\n"
+	_ = os.MkdirAll(filepath.Dir(binPath), 0o755)
 	if err := os.WriteFile(binPath, []byte(binary), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -99,6 +102,7 @@ func TestLauncherUsesHostBinFromEnvironment(t *testing.T) {
 	dir := launcherSetup(t, false)
 	bin := filepath.Join(dir, "devzone-go")
 	binary := "#!/usr/bin/env bash\nif [ \"$1\" = handles ]; then [ \"$2\" = help ] && exit 0; exit 1; fi\necho \"go:$*\"\nexit 0\n"
+	_ = os.MkdirAll(filepath.Dir(bin), 0o755)
 	if err := os.WriteFile(bin, []byte(binary), 0o755); err != nil {
 		t.Fatal(err)
 	}

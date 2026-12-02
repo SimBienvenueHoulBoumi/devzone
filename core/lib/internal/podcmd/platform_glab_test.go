@@ -103,6 +103,7 @@ func TestConnectGlabModuleLogsIn(t *testing.T) {
 	if err := os.MkdirAll(tokenDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(tokenDir, "root-token")), 0o755)
 	if err := os.WriteFile(filepath.Join(tokenDir, "root-token"), []byte("tok-secret\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

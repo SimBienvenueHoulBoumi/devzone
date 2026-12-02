@@ -10,7 +10,7 @@ import (
 )
 
 // gitlabGitopsInit creates or designates the GitLab GitOps repository and
-// records it in .argocd.conf. Why: the GitOps repository lives on the GitLab
+// records it in .devzone/config/argocd.conf. Why: the GitOps repository lives on the GitLab
 // service of the cluster, so the Argo CD controller reaches it through its
 // internal service URL.
 func (m *module) gitlabGitopsInit() int {

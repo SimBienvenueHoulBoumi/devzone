@@ -3,8 +3,8 @@ package command
 import (
 	"bytes"
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -33,9 +33,10 @@ func stubValuesEnsure(t *testing.T, code int) *[]string {
 func TestWorkspaceApplyEnsuresValuesOnEachStart(t *testing.T) {
 	hostMode(t)
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_ARGOCD_CONF", "")
-	writeDeployFile(t, filepath.Join(root, ".argocd.conf"),
+	writeDeployFile(t, config.ArgoCDConf(root),
 		"[argocd]\nrepo = https://github.com/tester/devzone-argocd.git\n")
 	calls := stubValuesEnsure(t, 0)
 	r := fake.New()

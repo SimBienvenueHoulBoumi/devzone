@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os/exec"
 	"path/filepath"
@@ -25,8 +26,9 @@ type portsFakeManager struct {
 func newPortsFakeManager(t *testing.T, platform string) *portsFakeManager {
 	t.Helper()
 	base := t.TempDir()
+	_ = config.EnsureDirs(base)
 	root := filepath.Join(base, "devzone")
-	writeFile(t, filepath.Join(root, ".devzone.modules"), "")
+	writeFile(t, config.Modules(root), "")
 	binary := filepath.Join(base, "bin", "devzone")
 	writeFile(t, binary, "fake watcher\n")
 	values := map[string]string{

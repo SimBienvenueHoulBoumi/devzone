@@ -2,9 +2,9 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -102,7 +102,7 @@ func startRun(t *testing.T, modules string, r *fake.Runner) (*bytes.Buffer, *byt
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("DEVZONE_STATE", filepath.Join(root, ".devzone.modules"))
+	t.Setenv("DEVZONE_STATE", config.Modules(root))
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	ctx := &cli.Context{Args: []string{"start"}, Out: out, Err: errOut, Runner: r}
 	code := workspaceCommand(ctx)

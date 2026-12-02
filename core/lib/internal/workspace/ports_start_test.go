@@ -84,6 +84,7 @@ func (le *liveEnv) runLoop(dir string) (*exec.Cmd, chan error) {
 		le.t.Fatal(err)
 	}
 	le.roots = append(le.roots, cmd.Process.Pid)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "pid")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "pid"), []byte(strconv.Itoa(cmd.Process.Pid)+"\n"), 0o644); err != nil {
 		le.t.Fatal(err)
 	}

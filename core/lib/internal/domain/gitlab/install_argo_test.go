@@ -79,7 +79,7 @@ func assertNoKubectlWrites(t *testing.T, f *fixture) {
 func TestInstallFromClusterWithoutLocalState(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "gitlab=on\n")
+	f.writeFile(".devzone/config/modules", "gitlab=on\n")
 	if _, err := os.Stat(f.root + "/charts"); !os.IsNotExist(err) {
 		t.Fatalf("a local charts folder exists: %v", err)
 	}
@@ -110,7 +110,7 @@ func TestInstallFromClusterWithoutLocalState(t *testing.T) {
 func TestInstallArgoCDAbsentStopsBeforeWrites(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=on\n")
+	f.writeFile(".devzone/config/modules", "argocd=on\n")
 	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
 		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{Code: 1})
 	if code := f.run("install"); code != 1 {
@@ -129,7 +129,7 @@ func TestInstallArgoCDAbsentStopsBeforeWrites(t *testing.T) {
 func TestInstallClusterOverridesLocalStateOff(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	f.writeFile(".devzone.modules", "argocd=off\n")
+	f.writeFile(".devzone/config/modules", "argocd=off\n")
 	if code := f.run("install"); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
 	}
@@ -185,7 +185,7 @@ func TestInstallGitOpsWriteFailureStops(t *testing.T) {
 func TestInstallUsesEnvRepoWithoutConfigFile(t *testing.T) {
 	f := newFixture(t)
 	f.programInstallFull()
-	if _, err := os.Stat(f.root + "/.argocd.conf"); !os.IsNotExist(err) {
+	if _, err := os.Stat(f.root + "/.devzone/config/argocd.conf"); !os.IsNotExist(err) {
 		t.Fatalf("an Argo CD config file exists: %v", err)
 	}
 	if code := f.run("install"); code != 0 {

@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034 # shared variables, read by the sourced devzone-*.sh
 # devzone help (devzone --help): the Go command of the pod, below.
 #
-# Per-instance state: $RACINE/.devzone.modules (a folder mounted from the host,
+# Per-instance state: $RACINE/.devzone/config/modules (a folder mounted from the host,
 # survives rebuilds), one line "module=on|off"; the chosen platform is kept
 # there too (platform=, gitlab_url=), and the services cluster (cluster=, see
 # cluster.sh); the old global state (~/.config/devzone/modules) is read once
@@ -50,8 +50,9 @@ VERSIONS="$ICI/../manage/scripts/ci/versions.sh"
 # devzone folder (/workspaces/devzone); DEVZONE_ROOT for the tests
 RACINE="${DEVZONE_ROOT:-$(dirname "$ICI")}"
 # Default state of the instance; DEVZONE_STATE takes precedence (tests, CI)
-ETAT="${DEVZONE_STATE:-$RACINE/.devzone.modules}"
+ETAT="${DEVZONE_STATE:-$RACINE/.devzone/config/modules}"
 export DEVZONE_STATE="$ETAT"
+mkdir -p "$(dirname "$ETAT")" 2>/dev/null || true
 MODULES=(ai kubernetes gitlab postgres argocd mysql)
 INSTANCE_SUFFIX=""
 [ "${DEVZONE_INSTANCE:-devzone}" = devzone ] || INSTANCE_SUFFIX="-${DEVZONE_INSTANCE}"

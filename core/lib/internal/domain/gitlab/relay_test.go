@@ -16,6 +16,7 @@ func (f *fixture) putPid(name, pid string) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		f.tb.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(dir+"/relais.pid"), 0o755)
 	if err := os.WriteFile(dir+"/relais.pid", []byte(pid+"\n"), 0o644); err != nil {
 		f.tb.Fatal(err)
 	}

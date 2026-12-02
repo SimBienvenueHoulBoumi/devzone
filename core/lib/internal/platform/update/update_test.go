@@ -1,12 +1,11 @@
 package update
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/platform/manifest"
 )
 
 // TestUpToDateTouchesNothing checks that the same version with every file present
@@ -14,14 +13,14 @@ import (
 func TestUpToDateTouchesNothing(t *testing.T) {
 	v1 := newPackage(t, "0.0.1", "ancien")
 	f := newFixture(t, v1, v1)
-	before := f.read(f.folder, ".devzone.version")
+	before := f.read(f.folder, ".devzone/state/version")
 	if code := Run(f.options(false, false, false)); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
 	}
 	if !strings.Contains(f.out.String(), "already up to date") || !strings.Contains(f.out.String(), "npx devzone@latest update") {
 		t.Errorf("output = %q", f.out.String())
 	}
-	if f.read(f.folder, ".devzone.version") != before || exists(filepath.Join(f.folder, ".devzone.backup")) || len(f.calls) != 0 {
+	if f.read(f.folder, ".devzone/state/version") != before || exists(config.Backup(f.folder)) || len(f.calls) != 0 {
 		t.Error("an up-to-date folder was changed")
 	}
 }
@@ -55,10 +54,10 @@ func TestUpgradeReplacesRemovesAndBacksUp(t *testing.T) {
 	write(t, v2, ".devcontainer/nouveau.txt", "nouveau\n")
 	f := newFixture(t, v1, v2)
 	write(t, f.folder, "src/projet/file", "projet\n")
-	write(t, f.folder, ".devzone.modules", "ai=on\n")
-	write(t, f.folder, ".password", "secret\n")
+	write(t, f.folder, ".devzone/config/modules", "ai=on\n")
+	write(t, f.folder, ".devzone/secrets/password", "secret\n")
 	write(t, f.folder, ".app", "app\n")
-	write(t, f.folder, ".devzone.log", "journal\n")
+	write(t, f.folder, ".devzone/state/log", "journal\n")
 	if code := Run(f.options(false, true, false)); code != 0 {
 		t.Fatalf("code = %d, stderr = %q", code, f.errOut.String())
 	}
@@ -74,8 +73,8 @@ func TestUpgradeReplacesRemovesAndBacksUp(t *testing.T) {
 	if f.read(f.backupDir(), "Makefile") != "# makefile ancien\n" || f.read(f.backupDir(), "core/manage/scripts/ancien.sh") != "echo ancien\n" {
 		t.Error("replaced or removed files not backed up")
 	}
-	for rel, want := range map[string]string{"src/projet/file": "projet\n", ".devzone.modules": "ai=on\n",
-		".password": "secret\n", ".app": "app\n", ".devzone.log": "journal\n"} {
+	for rel, want := range map[string]string{"src/projet/file": "projet\n", ".devzone/config/modules": "ai=on\n",
+		".devzone/secrets/password": "secret\n", ".app": "app\n", ".devzone/state/log": "journal\n"} {
 		if got := f.read(f.folder, rel); got != want {
 			t.Errorf("%s = %q, want %q", rel, got, want)
 		}
@@ -99,7 +98,7 @@ func TestModifiedRefusedWithoutYesAndTerminal(t *testing.T) {
 	if !strings.Contains(f.out.String(), "Makefile") || !strings.Contains(f.errOut.String(), "--yes") {
 		t.Errorf("out = %q, err = %q", f.out.String(), f.errOut.String())
 	}
-	if f.read(f.folder, "Makefile") != "modifie a la main\n" || f.version() != "0.0.1" || exists(filepath.Join(f.folder, ".devzone.backup")) {
+	if f.read(f.folder, "Makefile") != "modifie a la main\n" || f.version() != "0.0.1" || exists(config.Backup(f.folder)) {
 		t.Error("a refused update changed the folder")
 	}
 }
@@ -148,12 +147,12 @@ func TestModifiedAnsweredYes(t *testing.T) {
 func TestLocalArgoConfigNeverTouched(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
 	conf := "[argocd]\n    repo = https://github.com/tester/devzone-argocd.git\n"
-	write(t, f.folder, ".argocd.conf", conf)
+	write(t, f.folder, ".devzone/config/argocd.conf", conf)
 	if code := Run(f.options(true, true, false)); code != 0 {
 		t.Fatalf("code = %d", code)
 	}
-	if f.read(f.folder, ".argocd.conf") != conf || exists(filepath.Join(f.backupDir(), ".argocd.conf")) {
-		t.Error(".argocd.conf was changed or backed up")
+	if f.read(f.folder, ".devzone/config/argocd.conf") != conf || exists(config.ArgoCDConf(f.backupDir())) {
+		t.Error(".devzone/config/argocd.conf was changed or backed up")
 	}
 }
 
@@ -177,7 +176,7 @@ func TestUserScriptsKeptWithManifest(t *testing.T) {
 // file of the package differs, and the user's script is still kept.
 func TestUserScriptsKeptWithoutManifest(t *testing.T) {
 	f := newFixture(t, newPackage(t, "0.0.1", "ancien"), newPackage(t, "0.0.2", "nouveau"))
-	if err := os.Remove(filepath.Join(f.folder, manifest.FileName)); err != nil {
+	if err := os.Remove(config.Version(f.folder)); err != nil {
 		t.Fatal(err)
 	}
 	write(t, f.folder, "scripts/mon-outil.sh", "mon outil\n")

@@ -28,6 +28,7 @@ func TestAgentPodFetchLogs(t *testing.T) {
 		return dzexec.Result{}
 	}}
 	journal := filepath.Join(t.TempDir(), "j.log")
+	_ = os.MkdirAll(filepath.Dir(journal), 0o755)
 	os.WriteFile(journal, nil, 0o644)
 	AgentPodFetchLogs(context.Background(), k, "p", journal)
 	data := readFileString(journal)
@@ -41,6 +42,7 @@ func TestAgentPodFetchLogs(t *testing.T) {
 		t.Fatalf("init log missing: %s", data)
 	}
 	clean := filepath.Join(t.TempDir(), "clean.log")
+	_ = os.MkdirAll(filepath.Dir(clean), 0o755)
 	os.WriteFile(clean, nil, 0o644)
 	none := &kubectlFake{resp: func(args []string) dzexec.Result {
 		if strings.Contains(strings.Join(args, " "), "logs ") {

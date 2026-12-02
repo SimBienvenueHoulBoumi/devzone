@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -73,6 +74,7 @@ func TestWatcherLockStealsDead(t *testing.T) {
 // deduced from the shell entry point, two levels above the catalog folder.
 func TestWatcherRootsFromCodeFolder(t *testing.T) {
 	devzoneRoot := t.TempDir()
+	_ = config.EnsureDirs(devzoneRoot)
 	code := filepath.Join(devzoneRoot, ".devcontainer")
 	if err := os.MkdirAll(filepath.Join(code, "catalog"), 0o755); err != nil {
 		t.Fatal(err)
@@ -85,11 +87,11 @@ func TestWatcherRootsFromCodeFolder(t *testing.T) {
 	if e.root != devzoneRoot {
 		t.Fatalf("root = %q, want %q", e.root, devzoneRoot)
 	}
-	wantState := filepath.Join(devzoneRoot, ".devzone.modules")
+	wantState := config.Modules(devzoneRoot)
 	if e.statePath != wantState {
 		t.Fatalf("state = %q, want %q", e.statePath, wantState)
 	}
-	wantBase := filepath.Join(devzoneRoot, ".devzone.catalog-watcher")
+	wantBase := config.CatalogWatcher(devzoneRoot)
 	if e.watcher != wantBase {
 		t.Fatalf("watcher dir = %q, want %q", e.watcher, wantBase)
 	}

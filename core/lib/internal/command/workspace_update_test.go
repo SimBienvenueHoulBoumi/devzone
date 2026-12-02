@@ -49,7 +49,8 @@ func stubUpdate(t *testing.T, installed bool) {
 // writeModules writes the state file of the temporary devzone folder.
 func writeModules(t *testing.T, content string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(".", ".devzone.modules"), []byte(content), 0o644); err != nil {
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(".", ".devzone/config/modules")), 0o755)
+	if err := os.WriteFile(filepath.Join(".", ".devzone/config/modules"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

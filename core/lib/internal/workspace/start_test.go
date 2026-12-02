@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,11 +25,13 @@ func newStartHarness(t *testing.T) *startHarness {
 	t.Helper()
 	h := &startHarness{t: t, status: 0}
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, "package.json")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "package.json"), []byte(`{"version":"0.0.0"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	h.env = StartEnv{
-		Modules: filepath.Join(t.TempDir(), ".devzone.modules"), Root: root,
+		Modules: config.Modules(tempDevzone(t)), Root: root,
 		Out: &h.out, ErrOut: &h.errOut,
 		Ready: func() (string, bool) { return "", true },
 		Deploy: func(repository, tag string, withImage bool) int {
@@ -120,13 +123,14 @@ func TestStartStopsOnFailure(t *testing.T) {
 // TestArgoCDWantedAndInstalled checks the two conditions that keep the
 // Argo CD forms of start and services delegated to the shell.
 func TestArgoCDWantedAndInstalled(t *testing.T) {
-	path := filepath.Join(t.TempDir(), ".devzone.modules")
+	path := config.Modules(tempDevzone(t))
 	for _, tc := range []struct {
 		content string
 		want    bool
 	}{
 		{"", true}, {"argocd=on\n", true}, {"argocd=off\n", false}, {"argocd=Off\n", true},
 	} {
+		_ = os.MkdirAll(filepath.Dir(path), 0o755)
 		if err := os.WriteFile(path, []byte(tc.content), 0o644); err != nil {
 			t.Fatal(err)
 		}

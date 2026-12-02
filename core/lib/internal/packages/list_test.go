@@ -1,6 +1,7 @@
 package packages
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -129,11 +130,13 @@ func TestListIgnoresPresentMark(t *testing.T) {
 // previous list and no temporary fragment in the folder.
 func TestWriteListAtomicFailure(t *testing.T) {
 	dir := t.TempDir()
+	_ = config.EnsureDirs(dir)
 	blocked := filepath.Join(dir, "blocked")
+	_ = os.MkdirAll(filepath.Dir(blocked), 0o755)
 	if err := os.WriteFile(blocked, []byte("not a folder\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(blocked, ".devzone.packages")
+	path := config.Packages(blocked)
 	if err := writeList(path, []string{"tree"}); err == nil {
 		t.Fatal("expected a write failure")
 	}
@@ -142,7 +145,7 @@ func TestWriteListAtomicFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, item := range items {
-		if strings.HasPrefix(item.Name(), ".devzone.packages.") {
+		if strings.HasPrefix(item.Name(), ".devzone/config/packages.") {
 			t.Fatalf("temporary fragment left: %s", item.Name())
 		}
 	}

@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// writeManifest writes .devzone.version in folder: `version <version>`, then
+// writeManifest writes .devzone/state/version in folder: `version <version>`, then
 // one `<sha256>  <relative path>` per package file, sorted, as write_manifest
 // the former devzone-manifest.sh did; the checksums are of the copied files in folder.
 func writeManifest(pkg, folder, version string) error {
@@ -29,6 +29,9 @@ func writeManifest(pkg, folder, version string) error {
 		b.WriteString("  ")
 		b.WriteString(rel)
 		b.WriteByte('\n')
+	}
+	if err := os.MkdirAll(filepath.Dir(config.Version(folder)), 0o755); err != nil {
+		return err
 	}
 	return os.WriteFile(config.Version(folder), []byte(b.String()), 0o644)
 }

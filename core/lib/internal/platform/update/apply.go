@@ -23,7 +23,7 @@ func backupFolderName(now func() string) string {
 }
 
 // backup copies every file the update replaces or removes into a new folder of
-// .devzone.backup/. Why: a replaced or removed file can always be recovered. A
+// .devzone/state/backup/. Why: a replaced or removed file can always be recovered. A
 // file already backed up under the same time name gets a numbered folder, so an
 // earlier backup is never overwritten.
 func backup(o Options, p plan) error {

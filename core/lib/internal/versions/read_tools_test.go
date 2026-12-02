@@ -33,6 +33,7 @@ RUN set -eu; \
 `, amd, arm, karm, strings.Repeat("e", 64), strings.Repeat("f", 64),
 		strings.Repeat("1", 64), kamd, strings.Repeat("2", 64),
 		strings.Repeat("3", 64), strings.Repeat("4", 64))
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -115,6 +116,7 @@ func TestToolPinnedAndSHAs(t *testing.T) {
 func TestToolReadErrors(t *testing.T) {
 	dir := t.TempDir()
 	empty := filepath.Join(dir, "empty")
+	_ = os.MkdirAll(filepath.Dir(empty), 0o755)
 	if err := os.WriteFile(empty, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -126,6 +128,7 @@ func TestToolReadErrors(t *testing.T) {
 	}
 	duplicated := filepath.Join(dir, "duplicated")
 	data := "ARG GO_VERSION=1.27.4\nARG GO_VERSION=1.28.0\n"
+	_ = os.MkdirAll(filepath.Dir(duplicated), 0o755)
 	if err := os.WriteFile(duplicated, []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -133,6 +136,7 @@ func TestToolReadErrors(t *testing.T) {
 		t.Error("ToolPinned accepted two ARG lines")
 	}
 	short := filepath.Join(dir, "short")
+	_ = os.MkdirAll(filepath.Dir(short), 0o755)
 	if err := os.WriteFile(short, []byte("ARG GO_VERSION=1.27.4\nGO_SHA256_AMD64=abc\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -56,6 +56,7 @@ type launchCall struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	home := filepath.Join(root, "home")
 	codeRoot := filepath.Join(root, "code")
 	if err := os.MkdirAll(codeRoot, 0o755); err != nil {
@@ -67,10 +68,11 @@ func newFixture(t *testing.T) *fixture {
 	if err := os.MkdirAll(filepath.Join(root, "charts", "devzone-mysql"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, "charts", "devzone-mysql", "Chart.yaml")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "charts", "devzone-mysql", "Chart.yaml"), []byte("name: devzone-mysql\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	statePath := filepath.Join(root, ".devzone.modules")
+	statePath := config.Modules(root)
 	t.Setenv("HOME", home)
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_STATE", statePath)
@@ -103,9 +105,10 @@ func newFixture(t *testing.T) *fixture {
 	return f
 }
 
-// saveState writes the lines of .devzone.modules used by the tests.
+// saveState writes the lines of .devzone/config/modules used by the tests.
 func (f *fixture) saveState(lines ...string) {
 	f.t.Helper()
+	_ = os.MkdirAll(filepath.Dir(f.statePath), 0o755)
 	if err := os.WriteFile(f.statePath, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
 		f.t.Fatal(err)
 	}
@@ -206,6 +209,7 @@ func (f *fixture) rootReady(password string) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		f.t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "admin-password")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "admin-password"), []byte(password), 0o600); err != nil {
 		f.t.Fatal(err)
 	}

@@ -30,6 +30,7 @@ func (f *fixture) writePID(t *testing.T, pid int) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, "relais.pid")), 0o755)
 	if err := os.WriteFile(filepath.Join(dir, "relais.pid"), []byte(strings.TrimSpace(strconv.Itoa(pid))+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -144,6 +145,7 @@ func TestDelete(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("DB_PASSWORD=pwsecret1\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

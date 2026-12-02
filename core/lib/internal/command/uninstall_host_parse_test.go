@@ -2,6 +2,7 @@ package command
 
 import (
 	"encoding/json"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"testing"
@@ -91,7 +92,8 @@ func TestNetworkEmptyRule(t *testing.T) {
 // TestStateImageAndDindFirstMatch reads IMAGE and DIND of the state file, the
 // first line of each, and nothing from a missing file.
 func TestStateImageAndDindFirstMatch(t *testing.T) {
-	path := filepath.Join(t.TempDir(), ".devzone.state")
+	path := config.State(tempDevzone(t))
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte("IMAGE=vsc-x:1\nother=1\nIMAGE=second\r\nDIND=dind-x\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -108,9 +110,11 @@ func TestStateImageAndDindFirstMatch(t *testing.T) {
 // version pinned in versions.env.
 func TestMetricsManifestFromVersions(t *testing.T) {
 	root := t.TempDir()
+	_ = config.EnsureDirs(root)
 	if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, ".devcontainer", "versions.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, ".devcontainer", "versions.env"), []byte("X=1\nMETRICS_SERVER_VERSION=v0.9.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

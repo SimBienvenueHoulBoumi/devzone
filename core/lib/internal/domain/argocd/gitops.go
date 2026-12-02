@@ -26,10 +26,10 @@ func gitopsRepoNameValue() string {
 	return gitopsRepoName
 }
 
-// conf returns the .argocd.conf handle for this module.
+// conf returns the .devzone/config/argocd.conf handle for this module.
 func (m *module) conf() Conf { return Conf{Path: m.confPath()} }
 
-// confPath returns the path to .argocd.conf.
+// confPath returns the path to .devzone/config/argocd.conf.
 func (m *module) confPath() string {
 	if p := os.Getenv("DEVZONE_ARGOCD_CONF"); p != "" {
 		return p
@@ -38,7 +38,7 @@ func (m *module) confPath() string {
 }
 
 // gitopsRepo returns the configured GitOps repository URL through the shared
-// resolution rule (environment, then .argocd.conf, then empty).
+// resolution rule (environment, then .devzone/config/argocd.conf, then empty).
 func (m *module) gitopsRepo() string { return config.GitOpsRepo(m.root) }
 
 // gitopsEnabled reports whether a GitOps repository is designated.

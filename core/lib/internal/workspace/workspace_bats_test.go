@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -54,7 +55,7 @@ func TestWorkspaceBatsStartClusterStopped(t *testing.T) {
 // the exact refusal is printed and helm is never called.
 func TestWorkspaceBatsStartArgoCDRequired(t *testing.T) {
 	f := newFakeWorkspace(t)
-	scripttest.Write(t, filepath.Join(f.dir, ".devzone.modules"), "workspace=kubernetes\nargocd=off\n")
+	scripttest.Write(t, config.Modules(f.dir), "workspace=kubernetes\nargocd=off\n")
 	res := f.run(t, nil, "workspace", "start")
 	if res.Code != 1 {
 		t.Fatalf("code=%d output=%q", res.Code, res.Output())

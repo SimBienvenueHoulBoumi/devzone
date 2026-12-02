@@ -27,6 +27,7 @@ func requireBash(t *testing.T) {
 func writeScript(t *testing.T, body string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "entry.sh")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -58,6 +59,7 @@ func TestRunExitStatus(t *testing.T) {
 func TestRunNotExecutable(t *testing.T) {
 	requireBash(t)
 	noexec := filepath.Join(t.TempDir(), "noexec")
+	_ = os.MkdirAll(filepath.Dir(noexec), 0o755)
 	if err := os.WriteFile(noexec, []byte("echo never\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

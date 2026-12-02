@@ -32,7 +32,7 @@ devzone avoids them: the same environment on every workstation, on your machine.
 devzone prepares an Ubuntu environment with pinned tool versions, and runs it in one of these two places:
 
 - **inside the Kubernetes cluster** of your machine, by default, as soon as a cluster answers at creation: the workstation is a pod `devzone-workspace-0` (namespace `devzone-workspace`);
-Nothing is hosted: everything runs on your machine. `src/` is kept across rebuilds, and the projects of the workstation stay in the pod's volume. The mode of each workstation is written in `.devzone.modules` (`workspace=kubernetes`); the details are in the [reference](core/lib/manage/docs/reference.md#kubernetes-workspace).
+Nothing is hosted: everything runs on your machine. `src/` is kept across rebuilds, and the projects of the workstation stay in the pod's volume. The mode of each workstation is written in `.devzone/config/modules` (`workspace=kubernetes`); the details are in the [reference](core/lib/manage/docs/reference.md#kubernetes-workspace).
 
 ## Quick start
 
@@ -186,7 +186,7 @@ devzone packages apply
 - `devzone packages remove <nom>` removes it from the list and uninstalls it;
 - `devzone packages apply` installs the missing packages after a rebuild.
 
-The list lives in `.devzone.packages` at the root of the devzone folder, outside the repository. A package that fails is reported in the summary (⚠ packages: …); `devzone packages apply` can then be run again.
+The list lives in `.devzone/config/packages` at the root of the devzone folder, outside the repository. A package that fails is reported in the summary (⚠ packages: …); `devzone packages apply` can then be run again.
 
 ## Day to day
 
@@ -198,7 +198,7 @@ The list lives in `.devzone.packages` at the root of the devzone folder, outside
 | Status | — | `devzone workspace status` |
 | **Uninstall** (Kubernetes objects of this devzone instance, after confirmation) | — | `devzone uninstall` (in a devzone folder) |
 
-In Kubernetes mode, the same commands apply to the pod `devzone-workspace-0`. The GitLab, PostgreSQL and Argo CD services are installed from the workstation: `devzone workspace services enable postgres` (see [the reference](core/lib/manage/docs/reference.md#devzone-services-in-the-kubernetes-workspace)). You can also develop there: `devzone workspace clone <url>` makes a working clone in the pod, `devzone ticket <n>` creates the worktree of a ticket there and `devzone agent` launches opencode there without a copy ([developing in the pod](core/lib/manage/docs/reference.md#developing-devzone-and-repowarden-in-the-pod)). Argo CD is installed by default there and keeps the deployments: interface at https://localhost:8443 (password `admin` in `.password`), GitOps repository `<login>/devzone-argocd` created on your GitHub, projects declared in `.argocd.conf` (`devzone workspace argocd app add <repo>`); see [Argo CD in the Kubernetes workspace](core/lib/manage/docs/reference.md#argo-cd-in-the-kubernetes-workspace).
+In Kubernetes mode, the same commands apply to the pod `devzone-workspace-0`. The GitLab, PostgreSQL and Argo CD services are installed from the workstation: `devzone workspace services enable postgres` (see [the reference](core/lib/manage/docs/reference.md#devzone-services-in-the-kubernetes-workspace)). You can also develop there: `devzone workspace clone <url>` makes a working clone in the pod, `devzone ticket <n>` creates the worktree of a ticket there and `devzone agent` launches opencode there without a copy ([developing in the pod](core/lib/manage/docs/reference.md#developing-devzone-and-repowarden-in-the-pod)). Argo CD is installed by default there and keeps the deployments: interface at https://localhost:8443 (password `admin` in `.devzone/secrets/password`), GitOps repository `<login>/devzone-argocd` created on your GitHub, projects declared in `.devzone/config/argocd.conf` (`devzone workspace argocd app add <repo>`); see [Argo CD in the Kubernetes workspace](core/lib/manage/docs/reference.md#argo-cd-in-the-kubernetes-workspace).
 
 In the container, `devzone --version` shows the version of the workspace image, and `devzone --help` lists all the commands. Extract:
 
@@ -210,7 +210,7 @@ In the container, `devzone --version` shows the version of the workspace image, 
 
 ### Updating devzone
 
-At creation, the folder keeps its version in `.devzone.version`: the version, then the sha256 fingerprint of each file copied from the package. To bring an existing folder to the package version:
+At creation, the folder keeps its version in `.devzone/state/version`: the version, then the sha256 fingerprint of each file copied from the package. To bring an existing folder to the package version:
 
 ```bash
 cd mon-devzone
@@ -224,9 +224,9 @@ cd mon-devzone
 npx devzone@latest update
 ```
 
-The command shows the folder's version and the package's, and does nothing if they are equal. Otherwise, it backs up the replaced or deleted files to `.devzone.backup/<date>/`, lists the locally modified files and asks for confirmation (`--yes` for a script; without a terminal, `--yes` is required), replaces the package files, removes the old trees (`core/`, `scripts/`), completes `.gitignore` without overwriting it, then proposes `--no-rebuild` skips the rebuild proposal; without a terminal, the rebuild is never launched.
+The command shows the folder's version and the package's, and does nothing if they are equal. Otherwise, it backs up the replaced or deleted files to `.devzone/state/backup/<date>/`, lists the locally modified files and asks for confirmation (`--yes` for a script; without a terminal, `--yes` is required), replaces the package files, removes the old trees (`core/`, `scripts/`), completes `.gitignore` without overwriting it, then proposes `--no-rebuild` skips the rebuild proposal; without a terminal, the rebuild is never launched.
 
-`src/`, `.devzone.modules`, `.devzone.packages`, `.password`, `.app`, `.devzone.log` and the Docker volumes are never touched.
+`src/`, `.devzone/config/modules`, `.devzone/config/packages`, `.devzone/secrets/password`, `.app`, `.devzone/state/log` and the Docker volumes are never touched.
 
 The Kubernetes workspace is updated separately: `devzone workspace update` moves it to the latest stable release (or `--version X.Y.Z`), image, charts and Argo CD at the same tag. **The pod `devzone-workspace-0` is recreated**: the VS Code windows attached to the pod are disconnected. The image is checked on ghcr.io before any write, and nothing changes if it does not exist yet. Details in the [reference](core/lib/manage/docs/reference.md#updating-the-workspace).
 
@@ -256,7 +256,7 @@ The `devzone` command is written in English, subcommands and options included (`
 
 ## Where are my credentials?
 
-The accounts created by devzone are grouped in `.password`, at the root of devzone (next to `.devzone.modules`). One line per account, columns separated by tabs:
+The accounts created by devzone are grouped in `.devzone/secrets/password`, at the root of devzone (next to `.devzone/config/modules`). One line per account, columns separated by tabs:
 
 ```text
 # service	address	user	password
@@ -357,7 +357,7 @@ A project's user owns **its** database (it creates tables, indexes, data in it) 
 
 ## See my application in the browser
 
-On the Kubernetes workstation, `devzone workspace start` starts a port watcher: each TCP port ≥ 1024 that listens in the pod is relayed to `127.0.0.1` of the workstation, at the same number, by `kubectl port-forward`. A server started in the pod (`npm run dev`, port 5173) therefore answers at `http://localhost:5173`, without a command. The enabled services (PostgreSQL, MySQL, Argo CD) are relayed too, on their usual port. The Services of applications deployed in the cluster are relayed the same way, each on a local port (80 → 8080; a port already taken elsewhere becomes another port): `devzone workspace ports status` shows their URL `http://127.0.0.1:<port>`. A Service can be excluded with the annotation `devzone.io/relay: "false"`. The watcher is driven with `devzone workspace ports start|stop|status`; details in the [reference](core/lib/manage/docs/reference.md#applications-and-services-on-the-workstations-localhost). Its automatic start needs no command: the Go program installs or repairs it after a folder creation, an update or any successful devzone command from a devzone folder, silently once it is current. `devzone workspace ports disable` and `devzone uninstall` remember the refusal in `.devzone.ports-disabled` in that folder; `devzone workspace ports enable` removes the marker. On Windows, the automatic start is a scheduled task of the user (#903); it has not yet been tried on a real Windows workstation, only with Go tests.
+On the Kubernetes workstation, `devzone workspace start` starts a port watcher: each TCP port ≥ 1024 that listens in the pod is relayed to `127.0.0.1` of the workstation, at the same number, by `kubectl port-forward`. A server started in the pod (`npm run dev`, port 5173) therefore answers at `http://localhost:5173`, without a command. The enabled services (PostgreSQL, MySQL, Argo CD) are relayed too, on their usual port. The Services of applications deployed in the cluster are relayed the same way, each on a local port (80 → 8080; a port already taken elsewhere becomes another port): `devzone workspace ports status` shows their URL `http://127.0.0.1:<port>`. A Service can be excluded with the annotation `devzone.io/relay: "false"`. The watcher is driven with `devzone workspace ports start|stop|status`; details in the [reference](core/lib/manage/docs/reference.md#applications-and-services-on-the-workstations-localhost). Its automatic start needs no command: the Go program installs or repairs it after a folder creation, an update or any successful devzone command from a devzone folder, silently once it is current. `devzone workspace ports disable` and `devzone uninstall` remember the refusal in `.devzone/state/ports-disabled` in that folder; `devzone workspace ports enable` removes the marker. On Windows, the automatic start is a scheduled task of the user (#903); it has not yet been tried on a real Windows workstation, only with Go tests.
 
 The relays kept in the state of a workstation instance are listed and closed with `devzone port`:
 
@@ -439,5 +439,5 @@ Limits the outbound network of sessions launched with `devzone agent --pod` thro
 - **Reading the contacts**: `kubectl logs deploy/devzone-workspace-egress-proxy -c access-log -n <namespace>`.
 - **Guard (strict)**: a window of 1 to 2 s exists at startup before the restriction is scheduled; an init container waits for direct access to be closed (20 tries, 1 s) and refuses the session if the restriction never becomes effective.
 - **Limits**: the workspace itself remains open; only `devzone agent --pod` sessions are filtered; tools that ignore `HTTPS_PROXY` are blocked in strict mode.
-- **Commands** (#633): `devzone workspace egress observation|strict|off`, `egress status` (domains contacted and their state), `egress allow|deny <domaine>`. The setting is kept in `.devzone.modules` and replayed at each `workspace start` and `workspace update`; the pod is not recreated.
+- **Commands** (#633): `devzone workspace egress observation|strict|off`, `egress status` (domains contacted and their state), `egress allow|deny <domaine>`. The setting is kept in `.devzone/config/modules` and replayed at each `workspace start` and `workspace update`; the pod is not recreated.
 - **Path**: `devzone workspace egress observation`, then `egress status` to see the domains contacted, `egress allow <domaine>` for those missing, and finally `devzone workspace egress strict`.

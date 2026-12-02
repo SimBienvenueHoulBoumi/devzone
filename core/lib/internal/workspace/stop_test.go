@@ -145,7 +145,7 @@ func TestStopKubectlNotStartedUninstalls(t *testing.T) {
 
 // Replaces the parity case of manage/test/go-parity.bats (Argo CD holds the
 // workspace): the bash entry point only delegates now, so the behaviour is
-// pinned here. The folder is empty: no GitOps repository (.argocd.conf) is read.
+// pinned here. The folder is empty: no GitOps repository (.devzone/config/argocd.conf) is read.
 func TestStopArgocdHoldsWorkspaceExactCallsAndOutput(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("DEVZONE_PORTS_WORKSPACE_DIR", t.TempDir())

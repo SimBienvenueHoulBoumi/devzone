@@ -12,9 +12,11 @@ import (
 func TestOutdatedInstalledAllCurrent(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -34,9 +36,11 @@ func TestOutdatedInstalledAllCurrent(t *testing.T) {
 func TestOutdatedInstalledSkipsMissingTool(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -56,9 +60,11 @@ func TestOutdatedInstalledSkipsMissingTool(t *testing.T) {
 func TestOutdatedInstalledOneLine(t *testing.T) {
 	env := filepath.Join(t.TempDir(), "versions.env")
 	devzone := filepath.Join(t.TempDir(), "devzone")
+	_ = os.MkdirAll(filepath.Dir(env), 0o755)
 	if err := os.WriteFile(env, []byte("REPOWARDEN_VERSION=4.12.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(devzone), 0o755)
 	if err := os.WriteFile(devzone, []byte("IA_OPENCODE=opencode-ai@1.18.34\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

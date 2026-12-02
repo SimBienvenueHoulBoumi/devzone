@@ -15,6 +15,7 @@ func writePackage(t *testing.T, folder, body string) {
 	if err := os.MkdirAll(folder, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(folder, "package.json")), 0o755)
 	if err := os.WriteFile(filepath.Join(folder, "package.json"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -30,6 +31,7 @@ func setupPackage(t *testing.T, version string) string {
 	if err := os.MkdirAll(filepath.Dir(entryPoint), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(entryPoint), 0o755)
 	if err := os.WriteFile(entryPoint, []byte("exit 0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

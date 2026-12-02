@@ -34,7 +34,7 @@ func TestPortsAgentPlistTextExact(t *testing.T) {
 		"\t<key>WorkingDirectory</key>\n\t<string>/Users/me/Dev &amp; Ops&apos; &quot;Zone&quot; &lt;x&gt;</string>\n" +
 		"\t<key>EnvironmentVariables</key>\n\t<dict>\n" +
 		"\t\t<key>DEVZONE_PORTS_WORKSPACE_DIR</key>\n" +
-		"\t\t<string>/Users/me/Dev &amp; Ops&apos; &quot;Zone&quot; &lt;x&gt;/.devzone.workspace-ports</string>\n" +
+		"\t\t<string>/Users/me/Dev &amp; Ops&apos; &quot;Zone&quot; &lt;x&gt;/.devzone/state/workspace-ports</string>\n" +
 		"\t\t<key>PATH</key>\n\t\t<string>/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin" + string(os.PathListSeparator) + "/opt/kube bin</string>\n" +
 		"\t\t<key>KUBECONFIG</key>\n\t\t<string>/home/me/My Kube%config</string>\n" +
 		"\t</dict>\n" +
@@ -61,7 +61,7 @@ func TestPortsAgentUnitTextExact(t *testing.T) {
 		"[Service]\nType=simple\n" +
 		"ExecStart=\"" + unitFolder + "/bin/devzone\" workspace ports agent\n" +
 		"WorkingDirectory=" + unitFolder + "\n" +
-		"Environment=\"DEVZONE_PORTS_WORKSPACE_DIR=" + unitFolder + "/.devzone.workspace-ports\"\n" +
+		"Environment=\"DEVZONE_PORTS_WORKSPACE_DIR=" + unitFolder + "/.devzone/state/workspace-ports\"\n" +
 		"Environment=\"PATH=/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin" + separator + "/opt/kube bin\"\n" +
 		"Environment=\"KUBECONFIG=/home/me/My Kube%%config\"\n" +
 		"Restart=on-failure\n\n" +

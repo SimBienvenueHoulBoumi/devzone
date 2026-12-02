@@ -78,12 +78,12 @@ func TestNewPasswordDevNeverInArguments(t *testing.T) {
 	if mode := f.modeOf(".devzone/secrets/gitlab/dev-password"); mode != "600" {
 		t.Errorf("dev-password mode = %q, want 600", mode)
 	}
-	if f.outStr() != f.root+"/.password\n" {
+	if f.outStr() != f.root+"/.devzone/secrets/password\n" {
 		t.Errorf("output = %q", f.outStr())
 	}
 	pass := f.readFile(".devzone/secrets/gitlab/dev-password")
-	if !strings.Contains(f.readFile(".password"), "\tdev\t"+pass) {
-		t.Errorf(".password = %q", f.readFile(".password"))
+	if !strings.Contains(f.readFile(".devzone/secrets/password"), "\tdev\t"+pass) {
+		t.Errorf(".password = %q", f.readFile(".devzone/secrets/password"))
 	}
 	for _, call := range f.calls() {
 		if strings.Contains(call, pass) {

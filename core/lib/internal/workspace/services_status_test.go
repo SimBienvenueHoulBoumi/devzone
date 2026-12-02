@@ -136,7 +136,7 @@ func TestServicesStatusKubectlNotStarted(t *testing.T) {
 	}
 }
 
-// TestServicesModulesFile checks the .devzone.modules effects of disable and
+// TestServicesModulesFile checks the .devzone/config/modules effects of disable and
 // enable (#605): postgres=off is written, other lines are kept, an absent
 // file is created, a failing installer leaves the file intact.
 func TestServicesModulesFile(t *testing.T) {
@@ -210,7 +210,7 @@ func TestServicesModulesFile(t *testing.T) {
 }
 
 // TestServicesSeedAndStatusLeaveModulesFile checks seed and status never
-// touch .devzone.modules (#605).
+// touch .devzone/config/modules (#605).
 func TestServicesSeedAndStatusLeaveModulesFile(t *testing.T) {
 	h := newServicesHarness(t)
 	original := "workspace=kubernetes\nargocd=off\n"

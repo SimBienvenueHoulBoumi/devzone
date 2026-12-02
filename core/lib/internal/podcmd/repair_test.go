@@ -18,7 +18,7 @@ func repairFixture(t *testing.T) (root, script, stateFile string) {
 	t.Helper()
 	root = t.TempDir()
 	script = writeRepairFile(t, root+"/.devcontainer/devzone", "")
-	stateFile = writeRepairFile(t, root+"/.devzone.modules", "")
+	stateFile = writeRepairFile(t, root+"/.devzone/config/modules", "")
 	t.Setenv("DEVZONE_ROOT", root)
 	t.Setenv("DEVZONE_STATE", stateFile)
 	t.Setenv("DEVZONE_POD_SCRIPT", script)
@@ -31,6 +31,7 @@ func writeRepairFile(t *testing.T, path, content string) string {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -21,7 +21,7 @@ func decodeB64(s string) (string, bool) {
 	return string(b), true
 }
 
-// regenerateCredentials refreshes the grouped .password view in Go; a failure
+// regenerateCredentials refreshes the grouped .devzone/secrets/password view in Go; a failure
 // is reported but never blocks the module operation.
 func (m *module) regenerateCredentials() {
 	if err := passwords.Regenerate(m.root); err != nil {

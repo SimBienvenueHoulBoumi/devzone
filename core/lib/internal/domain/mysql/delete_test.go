@@ -19,10 +19,12 @@ func TestDeleteData(t *testing.T) {
 	if err := os.MkdirAll(secrets, 0o700); err != nil {
 		t.Fatal(err)
 	}
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(secrets, "root.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(secrets, "root.env"), []byte("MYSQL_PASSWORD=mdproot\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	marker := f.statePath + "-failed-mysql"
+	_ = os.MkdirAll(filepath.Dir(marker), 0o755)
 	if err := os.WriteFile(marker, []byte("mysql\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

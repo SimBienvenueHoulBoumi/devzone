@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -110,7 +111,7 @@ func TestWorkspaceStopWithArgocdDeletesApplication(t *testing.T) {
 }
 
 // TestWorkspaceStopRefusedGitHubRemovalKeepsApplication checks the end-to-end
-// order: a GitHub repository designated in .argocd.conf refuses the DELETE of the
+// order: a GitHub repository designated in .devzone/config/argocd.conf refuses the DELETE of the
 // Application file, so the command fails with 1 and the cluster keeps the
 // Application (the bash stop returned 1 here, and ignored no failure of gh).
 func TestWorkspaceStopRefusedGitHubRemovalKeepsApplication(t *testing.T) {
@@ -120,7 +121,9 @@ func TestWorkspaceStopRefusedGitHubRemovalKeepsApplication(t *testing.T) {
 	useStopTools(t, r, gitops)
 	root := os.Getenv("DEVZONE_ROOT")
 	conf := "[argocd]\nrepo = https://github.com/tester/devzone-argocd.git\n"
-	if err := os.WriteFile(filepath.Join(root, ".argocd.conf"), []byte(conf), 0o644); err != nil {
+	_ = config.EnsureDirs(root)
+	_ = os.MkdirAll(filepath.Dir(config.ArgoCDConf(root)), 0o755)
+	if err := os.WriteFile(config.ArgoCDConf(root), []byte(conf), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	file := "repos/tester/devzone-argocd/contents/apps/devzone-workspace.yaml"

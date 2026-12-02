@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"bytes"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,7 +14,8 @@ import (
 // TestHelmDeployArgs checks the helm call of a direct deployment: the devzone
 // context, the image tag and the egress parameters with escaped commas.
 func TestHelmDeployArgs(t *testing.T) {
-	modules := filepath.Join(t.TempDir(), ".devzone.modules")
+	modules := config.Modules(tempDevzone(t))
+	_ = os.MkdirAll(filepath.Dir(modules), 0o755)
 	if err := os.WriteFile(modules, []byte("egress=strict\negress_domains=a.example.com,b.example.org\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +77,7 @@ type servicesHarness struct {
 // token, without any cluster or real token.
 func newServicesHarness(t *testing.T) *servicesHarness {
 	t.Helper()
-	h := &servicesHarness{t: t, modules: filepath.Join(t.TempDir(), ".devzone.modules")}
+	h := &servicesHarness{t: t, modules: config.Modules(tempDevzone(t))}
 	r := &fakeRunner{replies: []reply{
 		{match: "config get-contexts", stdout: fexec.ContextName() + "\n"},
 		{match: "get pod", stdout: "Running"},

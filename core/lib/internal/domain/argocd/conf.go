@@ -6,14 +6,14 @@ import (
 	"strings"
 )
 
-// ConfEntry is one key=value line of a section in .argocd.conf.
+// ConfEntry is one key=value line of a section in .devzone/config/argocd.conf.
 type ConfEntry struct {
 	Section string
 	Key     string
 	Value   string
 }
 
-// Conf reads and writes the .argocd.conf file: the declaration of the Argo CD
+// Conf reads and writes the .devzone/config/argocd.conf file: the declaration of the Argo CD
 // of devzone, versioned with the devzone folder. Tokens never go in it, only
 // paths to them.
 type Conf struct {

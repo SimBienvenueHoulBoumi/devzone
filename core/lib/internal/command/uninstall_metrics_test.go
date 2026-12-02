@@ -2,6 +2,7 @@ package command
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,6 +28,7 @@ func withKubectl(t *testing.T) {
 // A third context (other) is not a local cluster and is never asked.
 func metricsRunner(t *testing.T, root string) *fake.Runner {
 	t.Helper()
+	_ = os.MkdirAll(filepath.Dir(filepath.Join(root, ".devcontainer", "versions.env")), 0o755)
 	if err := os.WriteFile(filepath.Join(root, ".devcontainer", "versions.env"), []byte("METRICS_SERVER_VERSION=v0.9.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +76,7 @@ func TestMetricsServerDeleteFailureKeepsFiles(t *testing.T) {
 	if code != 1 || !strings.Contains(errOut, "✖ metrics-server kind-x: unauthorized") {
 		t.Fatalf("code = %d, err = %q", code, errOut)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".devzone.modules")); err != nil {
+	if _, err := os.Stat(config.Modules(root)); err != nil {
 		t.Fatalf("state file removed after a failed deletion: %v", err)
 	}
 }

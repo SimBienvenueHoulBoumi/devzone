@@ -31,6 +31,7 @@ func copyDir(src, dst string) error {
 		if err != nil {
 			return err
 		}
+		_ = os.MkdirAll(filepath.Dir(target), 0o755)
 		return os.WriteFile(target, data, info.Mode())
 	})
 }

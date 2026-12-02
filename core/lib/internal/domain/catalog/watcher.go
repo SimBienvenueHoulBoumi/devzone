@@ -94,7 +94,7 @@ func (e *env) tick() error {
 	if err := os.WriteFile(e.lastFile(), []byte(now), 0o644); err != nil {
 		return err
 	}
-	e.warn("devzone : catalog-watcher : .devzone.modules changed, applying")
+	e.warn("devzone : catalog-watcher : .devzone/config/modules changed, applying")
 	res, err := e.exec("bash", []string{e.script, "catalog", "apply"}, "DEVZONE_STATE="+e.statePath)
 	if err != nil {
 		return err
