@@ -388,7 +388,7 @@ KUBE
     folder="$BATS_TEST_TMPDIR/git"
     mkdir -p "$folder" && cd "$folder" || return 1
     git init -q
-    cp "$BATS_TEST_DIRNAME/../../.gitignore" ./.gitignore
+    cp "$BATS_TEST_DIRNAME/../../../.gitignore" ./.gitignore
     printf "ai=on\nkubernetes=on\n" >.devzone.modules
     printf "gitlab\n" >.devzone.modules-failed-gitlab
     run git status --porcelain
