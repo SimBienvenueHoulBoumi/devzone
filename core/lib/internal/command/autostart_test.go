@@ -139,3 +139,10 @@ func TestEnsureDoesNothingOnGuardedHosts(t *testing.T) {
 		})
 	}
 }
+
+func TestNoStartNeverInstallsWatcher(t *testing.T) {
+	t.Setenv("DEVZONE_NO_START", "1")
+	if !autoStartExcluded([]string{"create", "folder"}) {
+		t.Fatal("DEVZONE_NO_START must exclude the automatic start of the watcher")
+	}
+}
