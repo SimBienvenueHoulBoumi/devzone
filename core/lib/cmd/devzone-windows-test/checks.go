@@ -95,7 +95,7 @@ func checkWindowsPath(s *suite, tmp, version string) {
 		return
 	}
 	npmScript := filepath.Join(tmp, "npm", "node_modules", "devzone", "lib", "manage", "devzone")
-	winScript, err := exec.Command(cygpath, "-w", npmScript).Output()
+	winScript, err := exec.Command(cygpath, "-u", npmScript).Output()
 	if err != nil {
 		s.ko("Windows path: cygpath", string(winScript))
 		return
@@ -135,7 +135,7 @@ func checkNonEmptyFolder(s *suite, tmp string) {
 	plein := filepath.Join(tmp, "plein")
 	_ = os.MkdirAll(plein, 0o755)
 	_ = os.WriteFile(filepath.Join(plein, "file"), []byte("important"), 0o644)
-	out, _ := bz(fmt.Sprintf("DEVZONE_NO_START=1 devzone %s", plein))
+	out, _ := bz(fmt.Sprintf("DEVZONE_NO_START=1 devzone %s", toPosixPath(plein)))
 	if strings.Contains(out, "not empty") {
 		s.ok("non-empty folder refused")
 	} else {
@@ -155,7 +155,7 @@ func checkNonEmptyFolder(s *suite, tmp string) {
 }
 
 func checkUninstall(s *suite, tmp string) {
-	out, _ := bz(fmt.Sprintf("cd %s && devzone uninstall", tmp))
+	out, _ := bz(fmt.Sprintf("cd %s && devzone uninstall", toPosixPath(tmp)))
 	if strings.Contains(out, "Not a devzone folder") {
 		s.ok("uninstall refused outside devzone")
 	} else {

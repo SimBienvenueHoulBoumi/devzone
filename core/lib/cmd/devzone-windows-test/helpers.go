@@ -65,6 +65,16 @@ func trackedScripts(coreRoot string) []string {
 	return list
 }
 
+// toPosixPath converts a Windows path to POSIX for use inside bash commands.
+// On non-Windows systems, the path is returned unchanged.
+func toPosixPath(p string) string {
+	out, err := exec.Command("cygpath", "-u", p).Output()
+	if err != nil {
+		return p
+	}
+	return strings.TrimSpace(string(out))
+}
+
 func addToPath(tmp, npmPrefix string) {
 	extra := filepath.Join(npmPrefix, "bin") + string(os.PathListSeparator) +
 		npmPrefix + string(os.PathListSeparator)
