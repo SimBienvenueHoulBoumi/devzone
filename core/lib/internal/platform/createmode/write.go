@@ -2,8 +2,8 @@ package createmode
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 	"strings"
 )
 
@@ -11,7 +11,7 @@ import (
 // workspace line is replaced and the other lines are kept; a temporary file
 // keeps a failed write from leaving a half-written module file.
 func Write(folder, mode string) error {
-	path := filepath.Join(folder, ".devzone.modules")
+	path := config.Modules(folder)
 	var kept strings.Builder
 	data, err := os.ReadFile(path)
 	if err == nil {

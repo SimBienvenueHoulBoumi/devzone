@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/domain/argocd"
@@ -33,7 +32,7 @@ func metricsHeldByArgoCD(ctx *cli.Context) bool {
 	root := devzoneRoot()
 	state := os.Getenv("DEVZONE_STATE")
 	if state == "" {
-		state = filepath.Join(root, ".devzone.modules")
+		state = config.Modules(root)
 	}
 	data, err := os.ReadFile(state)
 	if err != nil {

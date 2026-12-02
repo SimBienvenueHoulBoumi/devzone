@@ -76,7 +76,7 @@ func newEnv(ctx context.Context, opts Options) *env {
 		if path := os.Getenv("DEVZONE_STATE"); path != "" {
 			statePath = path
 		} else {
-			statePath = filepath.Join(root, ".devzone.modules")
+			statePath = config.Modules(root)
 		}
 	}
 	return &env{

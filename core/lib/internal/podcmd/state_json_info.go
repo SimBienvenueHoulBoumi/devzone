@@ -2,6 +2,7 @@ package podcmd
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,7 +14,7 @@ import (
 
 // folderVersion reads the version written in the instance manifest.
 func folderVersion(root string) (string, error) {
-	data, err := os.ReadFile(filepath.Join(root, ".devzone.version"))
+	data, err := os.ReadFile(config.Version(root))
 	if err != nil {
 		return "", err
 	}
@@ -170,7 +171,7 @@ func toolsJSON(d jsonDeps, errs jsonObject) (jsonObject, jsonObject) {
 
 // argocdRepo returns the GitOps repository declared for the argocd section.
 func argocdRepo(root string) any {
-	data, err := os.ReadFile(filepath.Join(root, ".argocd.conf"))
+	data, err := os.ReadFile(config.ArgoCDConf(root))
 	if err != nil {
 		return nil
 	}
@@ -198,7 +199,7 @@ func argocdRepo(root string) any {
 
 // credentialsJSON returns the path of the grouped credentials, never their content.
 func credentialsJSON(root string) any {
-	path := filepath.Join(root, ".password")
+	path := config.Password(root)
 	if _, err := os.Stat(path); err == nil {
 		return path
 	}

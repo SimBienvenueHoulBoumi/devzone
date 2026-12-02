@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -10,7 +11,7 @@ import (
 
 // portsStateName is the state folder of the port watcher, in the folder of the
 // workstation shell (pw_dir in manage/scripts/workspace/ports-workspace.sh).
-const portsStateName = ".devzone.workspace-ports"
+const portsStateName = config.NamePortsState
 
 // The watcher is waited for during stopPoll steps, stopPolls at most (ports_stop).
 const (

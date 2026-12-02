@@ -10,6 +10,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -158,7 +159,7 @@ func ask(o Options, prompt string) bool {
 // the watcher folder; it is removed before the start, so a watcher the user stopped
 // is never started here.
 func restartPortsWatcher(o Options) {
-	marker := filepath.Join(o.Folder, ".devzone.workspace-ports", "restart")
+	marker := filepath.Join(config.PortsState(o.Folder), "restart")
 	if !isRegular(marker) {
 		return
 	}
@@ -203,7 +204,7 @@ func offerRebuild(o Options) int {
 // is workspace=kubernetes. Why: the update never changes the workstation mode, and
 // a Kubernetes workstation has no container to rebuild.
 func workspaceIsKubernetes(folder string) bool {
-	data, err := os.ReadFile(filepath.Join(folder, ".devzone.modules"))
+	data, err := os.ReadFile(config.Modules(folder))
 	if err != nil {
 		return false
 	}

@@ -51,5 +51,5 @@ func argocdStatus(r Runner, confPath, modules string, out io.Writer) int {
 // ArgoCDStatus is argocdStatus with the default configuration file of the
 // workstation devzone folder, used by the command router.
 func ArgoCDStatus(r Runner, modules string, out io.Writer) int {
-	return argocdStatus(r, ".argocd.conf", modules, out)
+	return argocdStatus(r, config.NameArgoCDConf, modules, out)
 }

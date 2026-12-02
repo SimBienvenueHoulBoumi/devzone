@@ -2,6 +2,7 @@ package command
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -9,12 +10,12 @@ import (
 
 // stateFileName is the state file of the folder: one line per module, the
 // instance cluster and the image and volume of the host.
-const stateFileName = ".devzone.state"
+const stateFileName = config.NameState
 
 // devzoneStateFiles are the files of the folder the uninstall removes once the
 // removal succeeded: the log, the state and the module state. The manifest
 // (.devzone.version) and the backups (.devzone.backup/) are kept.
-var devzoneStateFiles = []string{".devzone.log", stateFileName, ".devzone.modules"}
+var devzoneStateFiles = []string{config.NameLog, stateFileName, config.NameModules}
 
 // listDevzoneFiles returns the state files of the folder that exist. src/
 // is never in the list.

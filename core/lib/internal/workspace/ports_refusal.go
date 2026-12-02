@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 )
@@ -8,7 +9,7 @@ import (
 // portsRefusalName is the marker of a user who refused the automatic start in
 // this devzone folder. It lives in the folder so two devzone folders keep their
 // own choice and an update never carries the choice from one to the other.
-const portsRefusalName = ".devzone.ports-disabled"
+const portsRefusalName = config.NamePortsDisabled
 
 // portsRefusalFile returns the marker of the refusal of the current devzone
 // folder, as portsDevzoneFolder resolves it for the automatic start.

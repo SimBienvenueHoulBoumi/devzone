@@ -3,6 +3,7 @@ package argocd
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -134,7 +135,7 @@ func newModule(ctx context.Context, opts Options, out, errOut io.Writer) (*modul
 		statePath = os.Getenv("DEVZONE_STATE")
 	}
 	if statePath == "" {
-		statePath = filepath.Join(root, ".devzone.modules")
+		statePath = config.Modules(root)
 	}
 	host := opts.KubeHost
 	if host == "" {

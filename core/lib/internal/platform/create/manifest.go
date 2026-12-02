@@ -3,6 +3,7 @@ package create
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"io/fs"
 	"os"
@@ -29,7 +30,7 @@ func writeManifest(pkg, folder, version string) error {
 		b.WriteString(rel)
 		b.WriteByte('\n')
 	}
-	return os.WriteFile(filepath.Join(folder, ".devzone.version"), []byte(b.String()), 0o644)
+	return os.WriteFile(config.Version(folder), []byte(b.String()), 0o644)
 }
 
 // relativePackageFiles lists the package files relative to their install

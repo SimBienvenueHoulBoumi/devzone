@@ -3,7 +3,6 @@ package argocd
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
@@ -35,7 +34,7 @@ func (m *module) confPath() string {
 	if p := os.Getenv("DEVZONE_ARGOCD_CONF"); p != "" {
 		return p
 	}
-	return filepath.Join(m.root, ".argocd.conf")
+	return config.ArgoCDConf(m.root)
 }
 
 // gitopsRepo returns the configured GitOps repository URL through the shared

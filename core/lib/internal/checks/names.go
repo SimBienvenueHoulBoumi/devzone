@@ -3,6 +3,7 @@ package checks
 import (
 	"embed"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"strings"
 )
@@ -11,7 +12,7 @@ import (
 var nameWords embed.FS
 
 // userDataNames are the user data paths kept under their existing names.
-var userDataNames = []string{".devzone.modules", ".devzone.version"}
+var userDataNames = []string{config.NameModules, config.NameVersion}
 
 // NameReport is the result of the path name check.
 type NameReport struct {

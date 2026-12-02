@@ -8,6 +8,7 @@ package catalog
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -77,7 +78,7 @@ func newEnv(ctx context.Context, opts Options) *env {
 		path = os.Getenv("DEVZONE_STATE")
 	}
 	if path == "" {
-		path = filepath.Join(root, ".devzone.modules")
+		path = config.Modules(root)
 	}
 	dir := os.Getenv("DEVZONE_CATALOG")
 	if dir == "" {
@@ -85,7 +86,7 @@ func newEnv(ctx context.Context, opts Options) *env {
 	}
 	base := os.Getenv("DEVZONE_CATALOG_WATCHER_DIR")
 	if base == "" {
-		base = filepath.Join(root, ".devzone.catalog-watcher")
+		base = config.CatalogWatcher(root)
 	}
 	return &env{
 		ctx:       ctx,
