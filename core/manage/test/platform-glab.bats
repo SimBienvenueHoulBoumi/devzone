@@ -11,7 +11,7 @@ setup() {
     devzone_pod_pret
     kube_isole
     kind_vide
-    DEVZONE="$BATS_TEST_DIRNAME/../../.devcontainer/devzone"
+    DEVZONE="$BATS_TEST_DIRNAME/../../../.devcontainer/devzone"
     export HOME="$BATS_TEST_TMPDIR/home"
     export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
     export GIT_CONFIG_NOSYSTEM=1

@@ -9,7 +9,7 @@ setup() {
     devzone_pod_pret
     kind_vide
     kube_isole
-    DEVZONE="$BATS_TEST_DIRNAME/../../.devcontainer/devzone"
+    DEVZONE="$BATS_TEST_DIRNAME/../../../.devcontainer/devzone"
     export HOME="$BATS_TEST_TMPDIR/home"
     mkdir -p "$HOME" "$BATS_TEST_TMPDIR/bin"
     export DEVZONE_ROOT="$BATS_TEST_TMPDIR/racine"

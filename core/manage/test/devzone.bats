@@ -65,13 +65,13 @@ setup() {
     load commun
     kube_isole
     kind_vide
-    export DEVZONE="$BATS_TEST_DIRNAME/../../.devcontainer/devzone"
+    export DEVZONE="$BATS_TEST_DIRNAME/../../../.devcontainer/devzone"
     # Go binary of the pod, built outside the image: the launcher uses it for
     # the commands ported to Go (help, repair, state helpers). Built once per file.
     devzone_go_pret ./cmd/devzone-pod
     # Pinned versions read from the files: an automatic bump (versions
     # workflow) does not break these tests
-    REPOWARDEN_FIGE="$(sed -nE 's/^REPOWARDEN_VERSION=([^[:space:]]+)$/\1/p' "$BATS_TEST_DIRNAME/../../.devcontainer/versions.env" | head -1)"
+    REPOWARDEN_FIGE="$(sed -nE 's/^REPOWARDEN_VERSION=([^[:space:]]+)$/\1/p' "$BATS_TEST_DIRNAME/../../../.devcontainer/versions.env" | head -1)"
     IA_FIGES="$(sed -nE 's/^IA_[A-Z0-9_]+=([^[:space:]()"]+)@([^@[:space:]()"]+)$/\1 \2/p' "$DEVZONE")"
     export HOME="$BATS_TEST_TMPDIR/home"
     mkdir -p "$HOME" "$BATS_TEST_TMPDIR/bin"
@@ -360,7 +360,7 @@ KUBE
 }
 
 @test "opencode template: hardened defaults (bash ask, secrets and curl denied)" {
-    modele="$BATS_TEST_DIRNAME/../../.devcontainer/opencode.jsonc"
+    modele="$BATS_TEST_DIRNAME/../../../.devcontainer/opencode.jsonc"
     grep -q '"edit": "allow"' "$modele"
     grep -q '"webfetch": "ask"' "$modele"
     grep -q '"\*": "ask"' "$modele"
@@ -377,7 +377,7 @@ KUBE
 }
 
 @test "opencode template: deny rules come after allow rules (last pattern wins)" {
-    modele="$BATS_TEST_DIRNAME/../../.devcontainer/opencode.jsonc"
+    modele="$BATS_TEST_DIRNAME/../../../.devcontainer/opencode.jsonc"
     dernier_allow="$(grep -n '": "allow"' "$modele" | tail -1 | cut -d: -f1)"
     premier_deny="$(grep -n '": "deny"' "$modele" | head -1 | cut -d: -f1)"
     [ -n "$dernier_allow" ] && [ -n "$premier_deny" ]

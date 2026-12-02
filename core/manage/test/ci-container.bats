@@ -23,7 +23,7 @@ setup() {
 }
 
 @test "a-tester : conteneur, tests, CLI, .gitattributes, package.json, workflow → true" {
-    for f in .devcontainer/devzone manage/test/cli.bats manage/devzone Makefile .gitattributes package.json .github/workflows/fonctionnel.yml cmd/devzone/main.go internal/framework/cli/cli.go go.mod go.sum; do
+    for f in .devcontainer/devzone core/manage/test/cli.bats core/manage/devzone Makefile .gitattributes core/package.json .github/workflows/fonctionnel.yml core/cmd/devzone/main.go core/internal/framework/cli/cli.go core/go.mod core/go.sum; do
         run bash "$SCRIPT" a-tester <<<$'README.md\n'"$f"
         [ "$status" -eq 0 ]
         [ "$output" = true ] || { echo "not detected: $f"; false; }
@@ -136,13 +136,13 @@ setup() {
     [[ "$bloc" != *"needs.changements"* ]] || { echo "bats must run on each PR"; false; }
     [[ "$bloc" == *"bats@"* ]] || false
     # ubuntu: the whole suite in four shards (#522); macOS: /bin/bash (3.2) first in PATH, checked
-    [[ "$bloc" == *'manage/test/shard.sh "$SHARD" "$TOTAL"'* ]] || false
+    [[ "$bloc" == *'core/manage/test/shard.sh "$SHARD" "$TOTAL"'* ]] || false
     [[ "$bloc" == *"ln -s /bin/bash"* ]] || false
     [[ "$bloc" == *'BASH_VERSINFO[0]}" = 3'* ]] || false
     for f in cli.bats ci-container.bats; do
-        [[ "$bloc" == *"manage/test/$f"* ]] || { echo "not run on macOS: $f"; false; }
+        [[ "$bloc" == *"core/manage/test/$f"* ]] || { echo "not run on macOS: $f"; false; }
     done
-    [[ "$bloc" != *"manage/test/agent"* ]] || { echo "agent bats ported to Go must not be cited"; false; }
+    [[ "$bloc" != *"core/manage/test/agent"* ]] || { echo "agent bats ported to Go must not be cited"; false; }
 }
 
 @test "fonctionnel.yml: also run on each push of develop and main (bats only)" {
@@ -157,7 +157,7 @@ setup() {
     [ -n "$bloc" ]
     [[ "$bloc" == *"if: always()"* ]] || false
     [[ "$bloc" == *"needs: [changements, fonctionnel, cli, windows, ia-arm64, bats]"* ]] || false
-    [[ "$bloc" == *"bash manage/test/ci-container.sh synthese"* ]] || false
+    [[ "$bloc" == *"bash core/manage/test/ci-container.sh synthese"* ]] || false
     [[ "$bloc" == *'"$WINDOWS" "$IA_ARM64" "$BATS"'* ]] || false
     [[ "$bloc" == *'BATS: ${{ needs.bats.result }}'* ]] || false
     for job in fonctionnel cli windows ia-arm64; do
@@ -205,7 +205,7 @@ DOCKER
     run bash "$SCRIPT"
     [ "$status" -eq 0 ]
     grep -q "bash:3.2" "$BATS_TEST_TMPDIR/docker.log"
-    grep -q "manage/test/cli.bats manage/test/ci-container.bats" "$BATS_TEST_TMPDIR"/*.log || false
+    grep -q "core/manage/test/cli.bats core/manage/test/ci-container.bats" "$BATS_TEST_TMPDIR"/*.log || false
 }
 
 @test "bash32.sh: without the engine -> code 2 and message" {
@@ -253,6 +253,6 @@ DOCKER
     run bash "$SCRIPT"
     [ "$status" -eq 0 ]
     grep -q "bash:3.2" "$BATS_TEST_TMPDIR/docker.log"
-    grep -q "manage/test/cli.bats manage/test/ci-container.bats" "$BATS_TEST_TMPDIR"/*.log || false
+    grep -q "core/manage/test/cli.bats core/manage/test/ci-container.bats" "$BATS_TEST_TMPDIR"/*.log || false
     grep -q "v1.10.0" "$BATS_TEST_TMPDIR/docker.log" || false
 }

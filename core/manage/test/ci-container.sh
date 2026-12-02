@@ -28,7 +28,7 @@ set -euo pipefail
 
 # Paths that trigger the CI tests: same as the former paths filter
 # (+ Go code of the distributed binary, #856: cmd/, internal/, go.mod, go.sum)
-CHEMINS='^(\.devcontainer/|manage/(devzone|scripts|test)|Makefile$|\.gitattributes$|package\.json$|\.github/workflows/fonctionnel\.yml$|cmd/|internal/|go\.(mod|sum)$)'
+CHEMINS='^(\.devcontainer/|core/(manage/(devzone|scripts|test)|cmd/|internal/|package\.json$|go\.(mod|sum)$)|Makefile$|\.gitattributes$|\.github/workflows/fonctionnel\.yml$)'
 
 # Reads the changed files on stdin: true if one of them touches a tracked
 # path, false otherwise

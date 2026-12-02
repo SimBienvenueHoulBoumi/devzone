@@ -3,7 +3,7 @@
 # tests resolve « devzone » to the launcher of the repository under test (and its
 # Go binary in .devcontainer/bin, built by the CI), never to a devzone installed on
 # the machine (#864). A fake devzone put in PATH by a test still comes first.
-PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.devcontainer" && pwd):$PATH"
+PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.devcontainer" && pwd):$PATH"
 export PATH
 
 # Common Kubernetes helper (#341): the kubeconfig, the HOME and the copy of the
@@ -94,7 +94,7 @@ KIND
 # network, short delays. The fake opencode is driven by FAKE_OP_* (see below).
 agent_isole() {
     kube_isole
-    DEVZONE="$BATS_TEST_DIRNAME/../../.devcontainer/devzone"
+    DEVZONE="$BATS_TEST_DIRNAME/../../../.devcontainer/devzone"
     export DEVZONE
     export HOME="$BATS_TEST_TMPDIR/home"
     mkdir -p "$HOME" "$BATS_TEST_TMPDIR/bin"

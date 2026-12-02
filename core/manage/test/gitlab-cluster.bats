@@ -10,8 +10,8 @@ setup() {
     devzone_pod_pret
     kind_vide
     kube_isole
-    DEVZONE="$BATS_TEST_DIRNAME/../../.devcontainer/devzone"
-    GITLAB="$BATS_TEST_DIRNAME/../../.devcontainer/gitlab/gitlab.sh"
+    DEVZONE="$BATS_TEST_DIRNAME/../../../.devcontainer/devzone"
+    GITLAB="$BATS_TEST_DIRNAME/../../../.devcontainer/gitlab/gitlab.sh"
     export DEVZONE_ROOT="$BATS_TEST_TMPDIR/racine"
     export DEVZONE_STATE="$BATS_TEST_TMPDIR/modules"
     export DEVZONE_HOSTS="$BATS_TEST_TMPDIR/hosts"
