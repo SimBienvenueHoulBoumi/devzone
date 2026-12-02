@@ -121,33 +121,44 @@ func (m *module) gitopsInit(args []string) int {
 	return 0
 }
 
-// gitopsInitRepo handles init with an explicit --repo URL.
-func (m *module) gitopsInitRepo(repo string) int {
-	if !strings.HasPrefix(repo, "https://github.com/") || strings.Count(strings.TrimPrefix(repo, "https://github.com/"), "/") < 1 {
-		fmt.Fprintf(m.errOut, "✖ GitHub repository URL expected (https://github.com/<owner>/<name>.git): %s\n", repo)
+// gitopsInitRepo handles init with an explicit --repo address: any HTTPS or SSH
+// repository, a browser address included. The repository is created on GitHub
+// only when gh is connected and the address points at github.com.
+func (m *module) gitopsInitRepo(raw string) int {
+	addr, err := normalizeRepoAddress(raw)
+	if err != nil {
+		fmt.Fprintf(m.errOut, "✖ %v\n", err)
 		return 2
 	}
-	slug := strings.TrimSuffix(strings.TrimPrefix(repo, "https://github.com/"), ".git")
-	if m.ghAuthOK() && !m.ghRepoExists(slug) {
+	slug, onGitHub := githubSlug(addr.URL)
+	if onGitHub && m.ghAuthOK() && !m.ghRepoExists(slug) {
 		if !m.ghRepoCreate(slug) {
 			fmt.Fprintf(m.errOut, "✖ cannot create the GitOps repository %s\n", slug)
 			return 1
 		}
 		fmt.Fprintf(m.out, "✔ GitOps repository created: https://github.com/%s (private)\n", slug)
-		if err := m.conf().Set("argocd", "repo="+repo); err != nil {
-			fmt.Fprintln(m.errOut, err)
-			return 1
-		}
 		m.gitopsPutText("README.md", "# devzone-argocd\n\nGitOps repository of devzone, written by the devzone commands (never by hand): the Argo CD of devzone follows the apps/ folder, one Application per file (the workspace, the services, the projects added with argocd app add). Removing a file removes the Application and its resources.\n", "devzone: GitOps repository")
 		m.gitopsPutText("apps/.gitkeep", "", "devzone: apps folder")
-		return 0
 	}
-	if err := m.conf().Set("argocd", "repo="+repo); err != nil {
+	pairs := []string{"repo=" + addr.URL}
+	if addr.Branch != "" {
+		pairs = append(pairs, "revision="+addr.Branch)
+	}
+	if err := m.conf().Set("argocd", pairs...); err != nil {
 		fmt.Fprintln(m.errOut, err)
 		return 1
 	}
-	fmt.Fprintf(m.out, "✔ GitOps repository: %s (%s)\n", repo, m.confPath())
+	fmt.Fprintf(m.out, "✔ GitOps repository: %s (%s)\n", addr.URL, m.confPath())
 	return 0
+}
+
+// githubSlug returns owner/name and true when the address is a github.com repository.
+func githubSlug(url string) (string, bool) {
+	rest, ok := strings.CutPrefix(url, "https://github.com/")
+	if !ok {
+		return "", false
+	}
+	return strings.TrimSuffix(rest, ".git"), true
 }
 
 // ghAuthOK reports whether gh is authenticated.
