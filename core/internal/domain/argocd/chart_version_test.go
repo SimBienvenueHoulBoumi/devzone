@@ -39,7 +39,7 @@ func TestArgoCDChartVersionIsInSync(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(root, "charts", "devzone-argocd", "Chart.yaml")
+	file := filepath.Join(root, "core", "charts", "devzone-argocd", "Chart.yaml")
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

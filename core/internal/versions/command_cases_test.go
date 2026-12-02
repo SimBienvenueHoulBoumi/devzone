@@ -70,7 +70,7 @@ func repoPath(t *testing.T, parts ...string) string {
 	if !ok {
 		t.Fatal("cannot locate the test source")
 	}
-	return filepath.Join(append([]string{filepath.Dir(source), "..", ".."}, parts...)...)
+	return filepath.Join(append([]string{filepath.Dir(source), "..", "..", ".."}, parts...)...)
 }
 
 // TestRunListOutdatedAllUpToDate checks that no argument prints nothing when

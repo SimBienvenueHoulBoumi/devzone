@@ -76,7 +76,7 @@ func pluginEnv(bin, mode string) []string {
 // TestPluginTimeoutDefaultIsTenSeconds checks that the two plugins keep a
 // ten-second guard deadline while accepting the short test override.
 func TestPluginTimeoutDefaultIsTenSeconds(t *testing.T) {
-	sourceDir := filepath.Join("..", "..", "..", "..", ".devcontainer", "ai", "plugins")
+	sourceDir := filepath.Join("..", "..", "..", "..", "..", ".devcontainer", "ai", "plugins")
 	for _, name := range []string{"devzone-guard.js", "devzone-guard-v2.js"} {
 		t.Run(name, func(t *testing.T) {
 			source, err := os.ReadFile(filepath.Join(sourceDir, name))
@@ -100,7 +100,7 @@ func TestOpencodePluginsFailClosed(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node is not on PATH")
 	}
-	sourceDir := filepath.Join("..", "..", "..", "..", ".devcontainer", "ai", "plugins")
+	sourceDir := filepath.Join("..", "..", "..", "..", "..", ".devcontainer", "ai", "plugins")
 	refusal := "devzone guard unavailable: command refused"
 	cases := []struct {
 		name    string

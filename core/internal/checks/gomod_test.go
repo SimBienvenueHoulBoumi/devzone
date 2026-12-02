@@ -14,7 +14,7 @@ func TestGoModDeclaresNoDependency(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	data, err := os.ReadFile(filepath.Join(root, "core", "go.mod"))
 	if err != nil {
 		t.Fatal(err)
 	}

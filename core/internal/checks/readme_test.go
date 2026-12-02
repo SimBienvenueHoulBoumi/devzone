@@ -156,7 +156,7 @@ func TestDocumentationCitesKnownCLICommands(t *testing.T) {
 	}
 	addMakefileWords(string(makefile), authorized)
 	var unknown []string
-	for _, rel := range []string{"README.md", "manage/docs/reference.md"} {
+	for _, rel := range []string{"README.md", "core/manage/docs/reference.md"} {
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 		if err != nil {
 			t.Fatal(err)

@@ -94,7 +94,7 @@ exit 0
 func repoDevcontainer(t *testing.T) string {
 	t.Helper()
 	wd, _ := os.Getwd()
-	return filepath.Join(wd, "..", "..", "..", ".devcontainer")
+	return filepath.Join(wd, "..", "..", "..", "..", ".devcontainer")
 }
 
 func (s *sandbox) opts() Options {

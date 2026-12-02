@@ -57,7 +57,7 @@ func TestStatusDisabled(t *testing.T) {
 func TestStatusReadyOffline(t *testing.T) {
 	f := newFixture(t)
 	f.onNamespace(true)
-	f.writeFile("src/.gitlab/root-token", "token-root-secret\n")
+	f.writeFile(".devzone/secrets/gitlab/root-token", "token-root-secret\n")
 	testBaseURL = serverOf(t, nil).URL
 	t.Cleanup(func() { testBaseURL = "" })
 	if code := f.run("status"); code != 0 {
@@ -73,7 +73,7 @@ func TestStatusReadyOffline(t *testing.T) {
 func TestStatusReadyOnline(t *testing.T) {
 	f := newFixture(t)
 	f.onNamespace(true)
-	f.writeFile("src/.gitlab/root-token", "token-root-secret\n")
+	f.writeFile(".devzone/secrets/gitlab/root-token", "token-root-secret\n")
 	testBaseURL = serverOf(t, map[string]string{"/api/v4/runners/all": "[{\"id\":1}]"}).URL
 	t.Cleanup(func() { testBaseURL = "" })
 	if code := f.run("status"); code != 0 {

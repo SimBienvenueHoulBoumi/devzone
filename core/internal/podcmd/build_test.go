@@ -174,7 +174,7 @@ func TestBuildTagImageOutput(t *testing.T) {
 // TestBuildKitVersionConsistency checks that the pinned version of the BuildKit
 // client agrees between the Dockerfile, versions.env and the workspace chart.
 func TestBuildKitVersionConsistency(t *testing.T) {
-	dockerfile, err := os.ReadFile("../../.devcontainer/Dockerfile")
+	dockerfile, err := os.ReadFile("../../../.devcontainer/Dockerfile")
 	if err != nil {
 		t.Fatalf("read the Dockerfile: %v", err)
 	}
@@ -184,7 +184,7 @@ func TestBuildKitVersionConsistency(t *testing.T) {
 			t.Fatalf("Dockerfile misses %q", fragment)
 		}
 	}
-	envData, err := os.ReadFile("../../.devcontainer/versions.env")
+	envData, err := os.ReadFile("../../../.devcontainer/versions.env")
 	if err != nil {
 		t.Fatalf("read versions.env: %v", err)
 	}

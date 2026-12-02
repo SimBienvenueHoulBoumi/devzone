@@ -125,7 +125,7 @@ func TestHelpListsPort(t *testing.T) {
 	if !strings.Contains(podHelpText, "devzone port [--close <n>]") {
 		t.Fatal("pod help text misses the port command")
 	}
-	data, err := os.ReadFile("../../README.md")
+	data, err := os.ReadFile("../../../README.md")
 	if err != nil {
 		t.Fatal(err)
 	}

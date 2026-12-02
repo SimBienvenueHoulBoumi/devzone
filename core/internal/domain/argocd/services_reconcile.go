@@ -179,7 +179,7 @@ func (m *module) servicesSecret(svc string) int {
 
 // servicesSecretAdmin creates or mirrors the admin secret for a service.
 func (m *module) servicesSecretAdmin(svc, ns, secret string) int {
-	dir := filepath.Join(m.root, "src", "."+svc)
+	dir := filepath.Join(m.root, ".devzone", "secrets", svc)
 	file := filepath.Join(dir, "admin-password")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return 1

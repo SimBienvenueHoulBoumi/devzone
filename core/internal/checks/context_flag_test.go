@@ -23,17 +23,17 @@ var contextNamePattern = regexp.MustCompile(
 // of the name; rebuild.go reads the host kubeconfig of another lot. The GitLab
 // end-to-end tests are skipped by prefix, below.
 var contextNameExcept = map[string]bool{
-	"internal/checks/patterns.go":               true,
-	"internal/command/uninstall_filter.go":      true,
-	"internal/command/uninstall_host_engine.go": true,
-	"internal/domain/agent/state.go":            true,
-	"internal/domain/argocd/apps.go":            true,
-	"internal/domain/gitlab/gitlab.go":          true,
-	"internal/framework/exec/context.go":        true,
-	"internal/framework/state/rebuild.go":       true,
-	"internal/platform/kube/cluster.go":         true,
-	"internal/podcmd/state_json_cluster.go":     true,
-	"internal/podcmd/status_details.go":         true,
+	"core/internal/checks/patterns.go":               true,
+	"core/internal/command/uninstall_filter.go":      true,
+	"core/internal/command/uninstall_host_engine.go": true,
+	"core/internal/domain/agent/state.go":            true,
+	"core/internal/domain/argocd/apps.go":            true,
+	"core/internal/domain/gitlab/gitlab.go":          true,
+	"core/internal/framework/exec/context.go":        true,
+	"core/internal/framework/state/rebuild.go":       true,
+	"core/internal/platform/kube/cluster.go":         true,
+	"core/internal/podcmd/state_json_cluster.go":     true,
+	"core/internal/podcmd/status_details.go":         true,
 }
 
 // checkContextForm fails when the pattern misses the example that writes the
@@ -107,7 +107,7 @@ func TestNoHardcodedDevzoneContext(t *testing.T) {
 		if contextNameExcept[rel] {
 			return nil
 		}
-		if strings.HasPrefix(rel, "internal/domain/gitlab/e2e/") {
+		if strings.HasPrefix(rel, "core/internal/domain/gitlab/e2e/") {
 			return nil
 		}
 		data, err := os.ReadFile(path)

@@ -166,7 +166,7 @@ func shellLog(t *testing.T, path, want string) string {
 // TestShellDocsHideDirectScripts checks that the contributor docs no longer
 // expose direct scripts or variables; the help list belongs to the Go pod.
 func TestShellDocsHideDirectScripts(t *testing.T) {
-	for _, name := range []string{"README.md", "manage/docs/reference.md"} {
+	for _, name := range []string{"README.md", "core/manage/docs/reference.md"} {
 		data, err := os.ReadFile(repoPath(name))
 		if err != nil {
 			t.Fatal(err)

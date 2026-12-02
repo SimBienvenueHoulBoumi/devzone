@@ -111,7 +111,7 @@ func TestRegenerateRemovesFileWithoutAccount(t *testing.T) {
 	if err := Regenerate(root); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.RemoveAll(filepath.Join(root, "src")); err != nil {
+	if err := os.RemoveAll(filepath.Join(root, ".devzone", "secrets")); err != nil {
 		t.Fatal(err)
 	}
 	if err := Regenerate(root); err != nil {
@@ -181,7 +181,7 @@ func TestGitignoreIgnoresPassword(t *testing.T) {
 	if !ok {
 		t.Fatal("cannot locate the test file")
 	}
-	path := filepath.Join(filepath.Dir(file), "..", "..", ".gitignore")
+	path := filepath.Join(filepath.Dir(file), "..", "..", "..", ".gitignore")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

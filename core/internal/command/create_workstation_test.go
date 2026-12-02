@@ -70,18 +70,20 @@ func TestCreateWorkstationNoTerminalNotice(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	t.Setenv("DEVZONE_TERMINAL", "")
 	pkg := t.TempDir()
-	for _, d := range []string{".devcontainer", "manage/scripts"} {
+	for _, d := range []string{".devcontainer", "core/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	files := map[string]string{
-		"manage/scripts/uninstall.sh": "#!/usr/bin/env bash\n",
-		"Makefile":                    "all:\n",
-		".gitattributes":              "*\n",
-		"README.md":                   "#\n",
-		"LICENSE":                     "l\n",
-		"package.json":                `{"version":"1.2.3"}`,
+		"core/manage/scripts/uninstall.sh":         "#!/usr/bin/env bash\n",
+		"core/charts/devzone-workspace/Chart.yaml": "name: devzone-workspace\n",
+		"core/package.json":                        `{"version":"1.2.3"}`,
+		"Makefile":                                 "all:\n",
+		".gitattributes":                           "*\n",
+		"README.md":                                "#\n",
+		"LICENSE":                                  "l\n",
+		"package.json":                             `{"version":"1.2.3"}`,
 	}
 	for name, body := range files {
 		if err := os.WriteFile(filepath.Join(pkg, filepath.FromSlash(name)), []byte(body), 0o755); err != nil {
@@ -114,12 +116,12 @@ func TestCreateWorkstationNoTerminalNotice(t *testing.T) {
 func TestCreateWorkstationCreates(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	pkg := t.TempDir()
-	for _, d := range []string{".devcontainer", "manage/scripts"} {
+	for _, d := range []string{".devcontainer", "core/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(pkg, "manage", "scripts", "uninstall.sh"), []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(pkg, "core", "manage", "scripts", "uninstall.sh"), []byte("#!/usr/bin/env bash\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	for name, body := range map[string]string{"Makefile": "all:\n", ".gitattributes": "*\n", "README.md": "#\n", "LICENSE": "l\n"} {
@@ -127,7 +129,7 @@ func TestCreateWorkstationCreates(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(pkg, "package.json"), []byte(`{"version":"1.2.3"}`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(pkg, "core", "package.json"), []byte(`{"version":"1.2.3"}`+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DEVZONE_PAQUET", pkg)
@@ -155,18 +157,20 @@ func TestCreateWorkstationDevNullStdinNoPrompt(t *testing.T) {
 	t.Setenv("DEVZONE_NO_START", "1")
 	t.Setenv("DEVZONE_TERMINAL", "")
 	pkg := t.TempDir()
-	for _, d := range []string{".devcontainer", "manage/scripts"} {
+	for _, d := range []string{".devcontainer", "core/manage/scripts", "core/charts/devzone-workspace"} {
 		if err := os.MkdirAll(filepath.Join(pkg, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	for name, body := range map[string]string{
-		"manage/scripts/uninstall.sh": "#!/usr/bin/env bash\n",
-		"Makefile":                    "all:\n",
-		".gitattributes":              "*\n",
-		"README.md":                   "#\n",
-		"LICENSE":                     "l\n",
-		"package.json":                `{"version":"1.2.3"}`,
+		"core/manage/scripts/uninstall.sh":         "#!/usr/bin/env bash\n",
+		"core/charts/devzone-workspace/Chart.yaml": "name: devzone-workspace\n",
+		"core/package.json":                        `{"version":"1.2.3"}`,
+		"Makefile":                                 "all:\n",
+		".gitattributes":                           "*\n",
+		"README.md":                                "#\n",
+		"LICENSE":                                  "l\n",
+		"package.json":                             `{"version":"1.2.3"}`,
 	} {
 		if err := os.WriteFile(filepath.Join(pkg, filepath.FromSlash(name)), []byte(body), 0o755); err != nil {
 			t.Fatal(err)

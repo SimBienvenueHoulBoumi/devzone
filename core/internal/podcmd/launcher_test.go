@@ -16,7 +16,7 @@ func launcherSetup(t *testing.T, withBinary bool) string {
 	t.Helper()
 	dir := t.TempDir()
 
-	src, err := os.ReadFile("../../.devcontainer/devzone")
+	src, err := os.ReadFile("../../../.devcontainer/devzone")
 	if err != nil {
 		t.Fatal(err)
 	}

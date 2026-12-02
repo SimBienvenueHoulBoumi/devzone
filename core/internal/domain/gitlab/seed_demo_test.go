@@ -15,7 +15,7 @@ import (
 // realDemoDir returns the real demo folder of the repository, as the seed of
 // the installation pushes it to the demo project of the instance.
 func realDemoDir() string {
-	return "../../../.devcontainer/gitlab/demo"
+	return "../../../../.devcontainer/gitlab/demo"
 }
 
 // demoEntries are the files of the real demo folder, checked for presence and

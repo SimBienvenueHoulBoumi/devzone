@@ -18,7 +18,7 @@ func TestServiceChartNamesMatchChartFolders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	chartsDir := filepath.Join(root, "charts")
+	chartsDir := filepath.Join(root, "core", "charts")
 	table := ServiceCharts()
 	if len(table) == 0 {
 		t.Fatal("service to chart table is empty")

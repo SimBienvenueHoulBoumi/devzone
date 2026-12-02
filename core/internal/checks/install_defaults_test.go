@@ -19,8 +19,8 @@ var forbiddenInstallDefaults = []string{
 // installDefaultExceptions are the definition files and the few remaining
 // surfaces of this lot; each value states why its literal is still allowed.
 var installDefaultExceptions = map[string]string{
-	"internal/framework/config/image.go":  "image definition",
-	"internal/framework/config/gitlab.go": "GitLab definition",
+	"core/internal/framework/config/image.go":  "image definition",
+	"core/internal/framework/config/gitlab.go": "GitLab definition",
 }
 
 // TestNoHardcodedInstallDefaults fails when a GitLab address or the workspace

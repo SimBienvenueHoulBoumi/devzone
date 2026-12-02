@@ -34,7 +34,7 @@ func migrateWorkspaceLayout(folder string) error {
 // migrateWorkspaceSecrets moves known secret paths from src/ into .devzone/secrets/.
 func migrateWorkspaceSecrets(src, secrets string) error {
 	moves := [][2]string{
-		{filepath.Join(src, ".gitlab", "root-token"), filepath.Join(secrets, "gitlab-token")},
+		{filepath.Join(src, ".gitlab", "root-token"), filepath.Join(secrets, "gitlab", "root-token")},
 		{filepath.Join(src, ".argocd", "tokens"), filepath.Join(secrets, "argocd-tokens")},
 		{filepath.Join(src, ".postgres"), filepath.Join(secrets, "postgres")},
 	}

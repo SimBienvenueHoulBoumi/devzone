@@ -48,7 +48,7 @@ func lfRuleMatches(pattern, path string) bool {
 // core.autocrlf writes CRLF bytes in golden files and embedded data, which the
 // golden comparison and the binaries built there then see.
 func TestGitattributesKeepsReferencesLF(t *testing.T) {
-	root := filepath.Join("..", "..")
+	root := filepath.Join("..", "..", "..")
 	data, err := os.ReadFile(filepath.Join(root, ".gitattributes"))
 	if err != nil {
 		t.Fatal(err)

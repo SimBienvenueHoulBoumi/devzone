@@ -35,7 +35,7 @@ func TestLauncherAgentWithoutPodBinary(t *testing.T) {
 // TestCIWorkflowBatsFilesExist checks that every bats file named by the CI
 // workflow is still in the tree: the agent tests were ported to Go (#878).
 func TestCIWorkflowBatsFilesExist(t *testing.T) {
-	data, err := os.ReadFile("../../.github/workflows/fonctionnel.yml")
+	data, err := os.ReadFile("../../../.github/workflows/fonctionnel.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestCIWorkflowBatsFilesExist(t *testing.T) {
 // TestDevcontainerCommentNamesGoAgent checks that the state volume comment
 // names the Go command, not the removed agent script (#878).
 func TestDevcontainerCommentNamesGoAgent(t *testing.T) {
-	data, err := os.ReadFile("../../.devcontainer/devcontainer.json")
+	data, err := os.ReadFile("../../../.devcontainer/devcontainer.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestAgentCommandListsKeepAgent(t *testing.T) {
 		file  string
 		names []string
 	}{
-		{"../../.devcontainer/devzone", []string{"agent", "build", "postgres", "mysql", "gitlab", "test-gitlab", "catalog", "catalog-watcher"}},
+		{"../../../.devcontainer/devzone", []string{"agent", "build", "postgres", "mysql", "gitlab", "test-gitlab", "catalog", "catalog-watcher"}},
 		{"../../manage/devzone", []string{"agent", "catalog", "catalog-watcher", "ai", "apply"}},
 	} {
 		data, err := os.ReadFile(tc.file)

@@ -109,7 +109,7 @@ func (m *module) appsTokenOf(tokenFile, repo string) string {
 	if !appsIsDevzoneGitLab(repo) {
 		return ""
 	}
-	data, err := os.ReadFile(filepath.Join(m.root, ".devzone", "secrets", "gitlab-token"))
+	data, err := os.ReadFile(filepath.Join(m.root, ".devzone", "secrets", "gitlab", "root-token"))
 	if err == nil {
 		return strings.TrimSpace(string(data))
 	}
@@ -174,7 +174,7 @@ func (m *module) appsAdd(args []string) int {
 		return 2
 	}
 	if appsIsDevzoneGitLab(repo) && token == "" && m.appsTokenOf("", repo) == "" {
-		fmt.Fprintf(m.errOut, "✖ %s add: token of the devzone GitLab not found (.devzone/secrets/gitlab-token): --token T\n", cmd)
+		fmt.Fprintf(m.errOut, "✖ %s add: token of the devzone GitLab not found (.devzone/secrets/gitlab/root-token): --token T\n", cmd)
 		return 2
 	}
 	if path == "" {

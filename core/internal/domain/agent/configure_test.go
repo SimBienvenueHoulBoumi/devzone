@@ -10,7 +10,7 @@ import (
 func devcontainerDir(t *testing.T) string {
 	t.Helper()
 	wd, _ := os.Getwd()
-	d := filepath.Join(wd, "..", "..", "..", ".devcontainer")
+	d := filepath.Join(wd, "..", "..", "..", "..", ".devcontainer")
 	if _, err := os.Stat(filepath.Join(d, "opencode", "agent.json")); err != nil {
 		t.Fatal("no agent.json", err)
 	}

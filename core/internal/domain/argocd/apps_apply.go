@@ -37,7 +37,7 @@ func (m *module) appsApplyOne(name string) int {
 	token := m.appsTokenOf(tokenFile, repo)
 	if appsIsDevzoneGitLab(repo) {
 		if token == "" {
-			fmt.Fprintf(m.errOut, "✖ [app %s]: token of the devzone GitLab not found (.devzone/secrets/gitlab-token or token-file)\n", name)
+			fmt.Fprintf(m.errOut, "✖ [app %s]: token of the devzone GitLab not found (.devzone/secrets/gitlab/root-token or token-file)\n", name)
 			return 1
 		}
 		m.appsGitLabAllowArgoCD()

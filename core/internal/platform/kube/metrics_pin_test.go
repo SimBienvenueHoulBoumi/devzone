@@ -12,7 +12,7 @@ import (
 // so the workstation installer and the pod cannot drift apart. The pin is
 // read from the shipped file, never from a copy kept here.
 func TestMetricsVersionMatchesVersionsEnv(t *testing.T) {
-	devcontainer := filepath.Join("..", "..", "..", ".devcontainer")
+	devcontainer := filepath.Join("..", "..", "..", "..", ".devcontainer")
 	data, err := os.ReadFile(filepath.Join(devcontainer, "versions.env"))
 	if err != nil {
 		t.Fatal(err)

@@ -10,7 +10,7 @@ import (
 // uses the proposed design heading of the ticket protocol and never writes the
 // retained one, as the versions.bats workflow case requires.
 func TestVersionsWorkflowKeepsProposedDesignOnly(t *testing.T) {
-	protocol := commandFile(t, repoPath(t, "manage", "scripts", "ci", "ticket-protocol.txt"))
+	protocol := commandFile(t, repoPath(t, "core", "manage", "scripts", "ci", "ticket-protocol.txt"))
 	workflow := commandFile(t, repoPath(t, ".github", "workflows", "versions.yml"))
 	if !strings.Contains(protocol, "## Conception propos") {
 		t.Fatal("ticket protocol no longer holds the proposed design heading")
@@ -68,7 +68,7 @@ func TestVersionsWorkflowHourlyCronAndConditionalRepowardenInstall(t *testing.T)
 func TestRepositoryWorkflowFilesAreReadable(t *testing.T) {
 	for _, parts := range [][]string{
 		{".github", "workflows", "versions.yml"},
-		{"manage", "scripts", "ci", "ticket-protocol.txt"},
+		{"core", "manage", "scripts", "ci", "ticket-protocol.txt"},
 		{".devcontainer", "devzone"},
 	} {
 		path := repoPath(t, parts...)

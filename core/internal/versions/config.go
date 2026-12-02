@@ -28,7 +28,7 @@ func DiscoverConfig(start string) (Config, bool) {
 			Devzone:     filepath.Join(devDir, "devzone"),
 			ImageDef:    filepath.Join(devDir, ImageFileName),
 		}
-		anchor := filepath.Join(dir, "manage", "scripts", "ci", "ticket-protocol.txt")
+		anchor := filepath.Join(dir, "core", "manage", "scripts", "ci", "ticket-protocol.txt")
 		if isRegularFile(candidate.VersionsEnv) && isRegularFile(candidate.Devzone) &&
 			isRegularFile(candidate.ImageDef) && isRegularFile(anchor) {
 			return candidate, true

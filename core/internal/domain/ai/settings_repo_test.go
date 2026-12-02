@@ -16,7 +16,7 @@ func TestRepositoryClaudeHookIsFailClosed(t *testing.T) {
 	if !ok {
 		t.Fatal("cannot locate the test source")
 	}
-	path := filepath.Join(filepath.Dir(source), "..", "..", "..", ".claude", "settings.json")
+	path := filepath.Join(filepath.Dir(source), "..", "..", "..", "..", ".claude", "settings.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

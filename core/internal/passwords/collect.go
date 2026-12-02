@@ -75,11 +75,11 @@ func firstNonEmpty(values ...string) string {
 // collect reads every module and catalogue folder and returns the unsorted
 // credentials entries in the same order as the former shell library.
 func collect(root string) []string {
-	workspace := filepath.Join(root, "src")
-	gl := filepath.Join(workspace, ".gitlab")
-	pg := filepath.Join(workspace, ".postgres")
-	ar := filepath.Join(workspace, ".argocd")
-	my := filepath.Join(workspace, ".mysql")
+	secrets := filepath.Join(root, ".devzone", "secrets")
+	gl := filepath.Join(secrets, "gitlab")
+	pg := filepath.Join(secrets, "postgres")
+	ar := filepath.Join(secrets, "argocd")
+	my := filepath.Join(secrets, "mysql")
 	var entries []string
 	glURL := config.GitLab().WebURL()
 	appendEntry(&entries, "gitlab", glURL, "root", readFileNoNl(filepath.Join(gl, "root-password")))
@@ -90,7 +90,7 @@ func collect(root string) []string {
 		readEnvKey(filepath.Join(ar, "admin.env"), "ARGOCD_USER"),
 		readEnvKey(filepath.Join(ar, "admin.env"), "ARGOCD_PASSWORD"))
 	collectPostgres(&entries, pg)
-	collectApps(&entries, workspace)
+	collectApps(&entries, secrets)
 	return entries
 }
 
@@ -114,16 +114,16 @@ func collectPostgres(entries *[]string, pg string) {
 
 // collectApps adds the entries of the hidden catalogue folders other than the
 // four modules handled above, accepting <APP>_*, DB_* and MYSQL_* keys.
-func collectApps(entries *[]string, workspace string) {
-	for _, name := range listNames(workspace) {
-		if !strings.HasPrefix(name, ".") || name == ".gitlab" || name == ".postgres" || name == ".argocd" {
+func collectApps(entries *[]string, secrets string) {
+	for _, name := range listNames(secrets) {
+		if name == "gitlab" || name == "postgres" || name == "argocd" {
 			continue
 		}
-		dir := filepath.Join(workspace, name)
+		dir := filepath.Join(secrets, name)
 		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
 			continue
 		}
-		upper := strings.ToUpper(strings.TrimPrefix(name, "."))
+		upper := strings.ToUpper(name)
 		for _, file := range listNames(dir) {
 			if !strings.HasSuffix(file, ".env") {
 				continue
@@ -137,7 +137,7 @@ func collectApps(entries *[]string, workspace string) {
 			}
 			host := firstNonEmpty(readEnvKey(path, upper+"_HOST"), readEnvKey(path, "DB_HOST"), readEnvKey(path, "MYSQL_HOST"), "127.0.0.1")
 			port := firstNonEmpty(readEnvKey(path, upper+"_PORT"), readEnvKey(path, "DB_PORT"), readEnvKey(path, "MYSQL_PORT"), "3306")
-			appendEntry(entries, strings.TrimPrefix(name, ".")+":"+base, host+":"+port, user, secret)
+			appendEntry(entries, name+":"+base, host+":"+port, user, secret)
 		}
 	}
 }

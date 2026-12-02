@@ -8,7 +8,7 @@ import (
 )
 
 // The agent package tests describe pod worktree paths by design, with fictional names.
-const agentTestPrefix = "internal/domain/agent/"
+const agentTestPrefix = "core/internal/domain/agent/"
 
 // skipWorktreeCheck reports whether a Go file lives in the exempt agent folder.
 func skipWorktreeCheck(path string) bool {
@@ -21,10 +21,10 @@ func TestSkipWorktreeCheck(t *testing.T) {
 		path string
 		want bool
 	}{
-		{path: "internal/domain/agent/pod_test.go", want: true},
-		{path: "internal/domain/agent/nested/workspace_test.go", want: true},
-		{path: "internal/charts/x_test.go", want: false},
-		{path: "internal/domain/agent_helper.go", want: false},
+		{path: "core/internal/domain/agent/pod_test.go", want: true},
+		{path: "core/internal/domain/agent/nested/workspace_test.go", want: true},
+		{path: "core/internal/charts/x_test.go", want: false},
+		{path: "core/internal/domain/agent_helper.go", want: false},
 	}
 	for _, test := range tests {
 		if got := skipWorktreeCheck(test.path); got != test.want {

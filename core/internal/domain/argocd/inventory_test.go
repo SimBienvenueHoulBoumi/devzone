@@ -62,7 +62,7 @@ var allowedDirectInstalls = map[string]string{
 func TestNoNewDirectInstallPath(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
 	found := map[string]bool{}
-	for _, dir := range []string{"internal", "manage", ".devcontainer"} {
+	for _, dir := range []string{"internal", "manage", filepath.Join("..", ".devcontainer")} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, entry os.DirEntry, err error) error {
 			if err != nil {
 				return err

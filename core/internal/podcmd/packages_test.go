@@ -171,7 +171,7 @@ func TestHelpListsPackages(t *testing.T) {
 	if !strings.Contains(podHelpText, "devzone packages") {
 		t.Fatal("pod help text misses the packages command")
 	}
-	data, err := os.ReadFile("../../README.md")
+	data, err := os.ReadFile("../../../README.md")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -97,7 +97,7 @@ func TestDependencyNoPinNoApply(t *testing.T) {
 // TestRepositoryPinsMetricsServer checks the shipped declaration: chart 3.14.0
 // carries application v0.9.0, the version the local script also installs.
 func TestRepositoryPinsMetricsServer(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "..", ".devcontainer", "versions.env"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "..", ".devcontainer", "versions.env"))
 	if err != nil {
 		t.Fatal(err)
 	}

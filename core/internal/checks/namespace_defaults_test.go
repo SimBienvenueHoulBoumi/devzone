@@ -96,12 +96,12 @@ func namespaceLiteralAllowed(line, name string) (string, bool) {
 // namespace definition, the GitLab end-to-end tests, the AI guard and its
 // command are handled by other lots and are not touched here.
 func namespaceLiteralSkipped(rel string) bool {
-	if rel == "internal/framework/config/namespaces.go" {
+	if rel == "core/internal/framework/config/namespaces.go" {
 		return true
 	}
-	return strings.HasPrefix(rel, "internal/domain/gitlab/e2e/") ||
-		strings.HasPrefix(rel, "internal/domain/ai/guard/") ||
-		rel == "internal/podcmd/ai.go"
+	return strings.HasPrefix(rel, "core/internal/domain/gitlab/e2e/") ||
+		strings.HasPrefix(rel, "core/internal/domain/ai/guard/") ||
+		rel == "core/internal/podcmd/ai.go"
 }
 
 // TestNoHardcodedNamespaces fails when a namespace name is written as the whole

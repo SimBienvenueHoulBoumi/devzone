@@ -222,7 +222,7 @@ func shellRun(t *testing.T, program, stdin string, args ...string) (string, int)
 
 // repoPath returns a path of this checkout, relative to the package folder.
 func repoPath(parts ...string) string {
-	all := append([]string{"..", "..", ".."}, parts...)
+	all := append([]string{"..", "..", "..", ".."}, parts...)
 	return filepath.Join(all...)
 }
 
