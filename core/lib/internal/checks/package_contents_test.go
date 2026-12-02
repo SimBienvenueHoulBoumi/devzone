@@ -204,7 +204,8 @@ func TestPackageBinHoldsOnlyBuiltBinaries(t *testing.T) {
 			shipped = append(shipped, path)
 		}
 	}
-	if info, err := os.Stat(filepath.Join(root, "bin")); err != nil || !info.IsDir() {
+	coreDir := filepath.Join(root, "core")
+	if info, err := os.Stat(filepath.Join(coreDir, "bin")); err != nil || !info.IsDir() {
 		if len(shipped) > 0 {
 			t.Fatalf("bin/ shipped without being built:\n%s", strings.Join(shipped, "\n"))
 		}
