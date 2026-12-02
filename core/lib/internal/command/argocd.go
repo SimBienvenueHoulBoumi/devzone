@@ -3,6 +3,7 @@ package command
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -35,7 +36,7 @@ func argocdOptions(ctx *cli.Context) argocd.Options {
 		Runner: fexec.ExecRunner{}, Out: ctx.Out, Err: ctx.Err,
 		Root:       root,
 		CodeRoot:   filepath.Join(workspace.PackageRoot(), ".devcontainer"),
-		StatePath:  filepath.Join(root, ".devzone.modules"),
+		StatePath:  config.Modules(root),
 		KubeHost:   os.Getenv("DEVZONE_KUBE_HOST"),
 		KubeConfig: os.Getenv("DEVZONE_KUBE_CONFIG"),
 	}
@@ -50,7 +51,7 @@ func runWorkstationArgoCD(ctx *cli.Context, args ...string) int {
 // noteStateKey writes one key=value line of .devzone.modules, keeping the
 // other lines. The shell state_note wrote the line at the end of the file.
 func noteStateKey(root, key, value string) error {
-	path := filepath.Join(root, ".devzone.modules")
+	path := config.Modules(root)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		data = nil

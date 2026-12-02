@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"os/exec"
@@ -29,9 +30,9 @@ var GitignoreLines = []string{
 	"src/*",
 	"!src/.gitkeep",
 	".DS_Store",
-	".devzone.log",
-	".devzone.state",
-	".password",
+	config.NameLog,
+	config.NameState,
+	config.NamePassword,
 	".devzone.backup/",
 }
 
@@ -164,7 +165,7 @@ func Create(opts Options) error {
 	}
 
 	value := gitopsValue(gitops, opts)
-	confPath := filepath.Join(target, ".argocd.conf")
+	confPath := config.ArgoCDConf(target)
 	if err := confSet(confPath, "argocd", "repo", value); err != nil {
 		return err
 	}

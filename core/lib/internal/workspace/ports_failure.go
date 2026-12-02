@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -13,7 +14,7 @@ import (
 // refused in this devzone folder. It is not a user refusal (see ports_refusal):
 // it records that enable failed with this program, so no automatic attempt
 // repeats until the program changes or ports enable runs explicitly.
-const portsFailureName = ".devzone.ports-autostart-failed"
+const portsFailureName = config.NamePortsFailure
 
 // portsWatcherLauncher starts the watcher by hand in a state folder and returns
 // its pid. It is a variable so that a test can start a sleep process instead.

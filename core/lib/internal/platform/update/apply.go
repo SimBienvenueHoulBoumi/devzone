@@ -2,6 +2,7 @@ package update
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -29,7 +30,7 @@ func backup(o Options, p plan) error {
 	if len(p.toSave) == 0 {
 		return nil
 	}
-	base := filepath.Join(o.Folder, ".devzone.backup", backupFolderName(o.Now))
+	base := filepath.Join(config.Backup(o.Folder), backupFolderName(o.Now))
 	dir := base
 	for n := 2; exists(dir); n++ {
 		dir = fmt.Sprintf("%s-%d", base, n)

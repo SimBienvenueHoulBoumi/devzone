@@ -3,6 +3,7 @@ package command
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
 	"path/filepath"
@@ -20,7 +21,7 @@ import (
 // and --yes on disable removes the namespace and data mirrors.
 func servicesArgocdToggle(ctx *cli.Context, service, action string, args []string) int {
 	root := workspaceRoot()
-	conf := argocd.Conf{Path: filepath.Join(root, ".argocd.conf")}
+	conf := argocd.Conf{Path: config.ArgoCDConf(root)}
 	switch action {
 	case "enable":
 		if len(args) != 0 {

@@ -2,8 +2,8 @@ package podcmd
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 	"strconv"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/cli"
@@ -28,7 +28,7 @@ func portEnvironment(ctx *cli.Context) *relays.Env {
 		if root == "" {
 			return nil
 		}
-		stateFile = filepath.Join(root, ".devzone.modules")
+		stateFile = config.Modules(root)
 	}
 	return relays.New(stateFile, relays.Instance(), ctx.Out, ctx.Err)
 }

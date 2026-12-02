@@ -138,7 +138,7 @@ func printPortsLine(ctx *cli.Context, d jsonDeps) {
 // printCredentialsLine prints the path of the grouped credentials, never their
 // content.
 func printCredentialsLine(ctx *cli.Context, d jsonDeps) {
-	path := filepath.Join(d.root, ".password")
+	path := config.Password(d.root)
 	if _, err := os.Stat(path); err == nil {
 		fmt.Fprintf(ctx.Out, "  ○ credentials: %s\n", path)
 	}

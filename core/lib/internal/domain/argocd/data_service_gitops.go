@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"path/filepath"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	fexec "github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/exec"
@@ -62,7 +61,7 @@ func DataServiceRevision(ctx context.Context, runner fexec.Runner, root, codeRoo
 		Runner:   runner,
 		Root:     root,
 		CodeRoot: codeRoot,
-		ConfPath: filepath.Join(root, ".argocd.conf"),
+		ConfPath: config.ArgoCDConf(root),
 		Repo:     chartrepo.RepoURL(),
 		Chart:    chart,
 	})

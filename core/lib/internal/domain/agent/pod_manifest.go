@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -22,7 +23,7 @@ func AgentPodRoot() string {
 
 // AgentPodModulesFile module state file on workspace volume.
 func AgentPodModulesFile() string {
-	return envStr("DEVZONE_AGENT_POD_MODULES_FILE", filepath.Join(AgentPodRoot(), ".devzone.modules"))
+	return envStr("DEVZONE_AGENT_POD_MODULES_FILE", config.Modules(AgentPodRoot()))
 }
 
 // AgentPodActiveDeadlineSeconds default 1800.

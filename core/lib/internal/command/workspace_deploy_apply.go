@@ -29,7 +29,7 @@ func workspaceChartRequire(root string) int {
 // repository when one is designated, or applies it directly. A helm release
 // already in place is left as it is: nothing is deleted during adoption.
 func workspaceApplyApplication(ctx *cli.Context, root, repo, revision string, params []string) int {
-	conf := filepath.Join(root, ".argocd.conf")
+	conf := config.ArgoCDConf(root)
 	gitops := confValue(conf, "argocd", "repo")
 	var b bytes.Buffer
 	if err := rule.RenderApplication(&b, "devzone-workspace", "workspace", config.NamespaceWorkspace,

@@ -3,8 +3,8 @@ package podcmd
 import (
 	"errors"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/cli"
 	fexec "github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/exec"
@@ -38,7 +38,7 @@ func packagesEnvironment(ctx *cli.Context) *packages.Env {
 		return nil
 	}
 	return &packages.Env{
-		List:      filepath.Join(root, ".devzone.packages"),
+		List:      config.Packages(root),
 		Marker:    packageEnvOr("DEVZONE_PACKAGES_MARKER", "/tmp/devzone-packages.failed"),
 		Updated:   packageEnvOr("DEVZONE_PACKAGES_UPDATE", "/tmp/devzone-packages.updated"),
 		Installer: packages.SystemFromEnvironment(fexec.ExecRunner{}),

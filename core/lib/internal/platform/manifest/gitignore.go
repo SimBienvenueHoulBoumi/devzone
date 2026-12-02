@@ -2,6 +2,7 @@ package manifest
 
 import (
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -14,9 +15,9 @@ var GitignoreLines = []string{
 	"src/*",
 	"!src/.gitkeep",
 	".DS_Store",
-	".devzone.log",
-	".devzone.state",
-	".password",
+	config.NameLog,
+	config.NameState,
+	config.NamePassword,
 	".devzone.backup/",
 }
 

@@ -2,6 +2,7 @@ package argocd
 
 import (
 	"context"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -104,7 +105,7 @@ func ResolveRevision(ctx context.Context, in RevisionInputs) (string, error) {
 	}
 	confPath := in.ConfPath
 	if confPath == "" && in.Root != "" {
-		confPath = filepath.Join(in.Root, ".argocd.conf")
+		confPath = config.ArgoCDConf(in.Root)
 	}
 	if v := confRevision(confPath); v != "" {
 		return v, nil

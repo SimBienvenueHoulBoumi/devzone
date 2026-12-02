@@ -5,8 +5,8 @@
 package relays
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -87,7 +87,7 @@ func StatePath(root string) string {
 	if named := os.Getenv("DEVZONE_STATE"); named != "" {
 		return named
 	}
-	return filepath.Join(root, ".devzone.modules")
+	return config.Modules(root)
 }
 
 // Instance returns the devzone instance name used in relay labels.
