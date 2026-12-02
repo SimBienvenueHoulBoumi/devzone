@@ -31,7 +31,7 @@ jobs:
           go-version: '1.27'
       - name: go vet
         working-directory: core
-        run: go vet ./cmd/... ./internal/...
+        run: go vet ./lib/cmd/... ./internal/...
       - name: gofmt (a listed file fails the job)
         working-directory: core
         run: |
@@ -42,18 +42,18 @@ jobs:
           fi
       - name: unit tests
         working-directory: core
-        run: go test ./cmd/... ./internal/... -count=1
+        run: go test ./lib/cmd/... ./internal/... -count=1
       - name: cross build of the binary
         working-directory: core
         run: |
           for goos in linux darwin windows; do
             for goarch in amd64 arm64; do
-              GOOS="$goos" GOARCH="$goarch" go build -o "$RUNNER_TEMP/devzone-$goos-$goarch" ./cmd/devzone
+              GOOS="$goos" GOARCH="$goarch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone
             done
           done
       - name: line limit of the Go files
         working-directory: core
-        run: go run ./cmd/devzone-checks layout
+        run: go run ./lib/cmd/devzone-checks layout
 
   go-windows:
     runs-on: windows-latest
@@ -68,7 +68,7 @@ jobs:
       # platform. The fake tools of the shell parity tests are skipped there.
       - name: workspace commands on Windows
         working-directory: core
-        run: go test ./internal/workspace/ ./internal/command/ -count=1 -timeout 90s
+        run: go test ./lib/internal/workspace/ ./internal/command/ -count=1 -timeout 90s
 
   package:
     runs-on: ubuntu-latest
@@ -86,7 +86,7 @@ jobs:
         with:
           node-version: lts/*
       - name: build the six binaries (prepack script)
-        run: bash core/manage/scripts/ci/build-binaries.sh
+        run: bash core/lib/manage/scripts/ci/build-binaries.sh
       - name: package contents and size (npm pack --dry-run)
         working-directory: core
         run: |

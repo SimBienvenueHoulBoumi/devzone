@@ -1,0 +1,154 @@
+package gitlab
+
+import (
+	"errors"
+	"strings"
+	"testing"
+
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/exec"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/platform/kube"
+)
+
+// TestInstallArgoCDUnknownRevisionFails checks that a development clone with
+// no usable revision fails before installing anything.
+func TestInstallArgoCDUnknownRevisionFails(t *testing.T) {
+	f := newFixture(t)
+	f.programInstallFull()
+	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
+	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
+		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
+	f.r.OnError("git", []string{"ls-remote", "--tags", "--refs", "https://github.com/SimBienvenueHoulBoumi/devzone.git"},
+		exec.Result{}, errors.New("network unreachable"))
+	if code := f.run("install"); code == 0 {
+		t.Fatalf("install succeeded without a revision: %v / %q", f.calls(), f.outStr())
+	}
+	if !strings.Contains(f.errStr(), "cannot list the tags") || !strings.Contains(f.errStr(), "DEVZONE_ARGOCD_REVISION") {
+		t.Fatalf("unclear failure: %q", f.errStr())
+	}
+	if f.hasCall("apply -f -") {
+		t.Errorf("partial installation after a revision failure: %v", f.calls())
+	}
+}
+
+// TestInstallArgoCDPublishedTag checks that a development clone adopts the
+// newest published tag containing the chart.
+func TestInstallArgoCDPublishedTag(t *testing.T) {
+	f := newFixture(t)
+	f.programInstallFull()
+	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
+	f.r.On("kubectl", []string{"--kubeconfig=" + kube.AdminKubeconfig("devzone-services"),
+		"--context", "devzone-services", "get", "namespace", "devzone-argocd"}, exec.Result{})
+	repo := "https://github.com/SimBienvenueHoulBoumi/devzone.git"
+	f.r.On("git", []string{"ls-remote", "--tags", "--refs", repo}, exec.Result{
+		Stdout: []byte("sha\trefs/tags/v9.0.0\nsha\trefs/tags/v2.1.0\n"),
+	})
+	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab/Chart.yaml?ref=v9.0.0", "--jq", ".type"}, exec.Result{
+		Stderr: []byte("gh: Not Found (HTTP 404)\n"),
+		Code:   1,
+	})
+	f.r.On("gh", []string{"api", "repos/SimBienvenueHoulBoumi/devzone/contents/charts/devzone-gitlab/Chart.yaml?ref=v2.1.0", "--jq", ".type"}, exec.Result{Stdout: []byte("file\n")})
+	f.r.On("kubectl", []string{"--context", "devzone", "-n", "devzone-argocd",
+		"get", "application.argoproj.io", "devzone-gitlab", "-o", "jsonpath={.spec.source.targetRevision}"},
+		exec.Result{Stdout: []byte("v2.1.0\n")})
+	if code := f.run("install"); code != 0 {
+		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
+	}
+	assertNoApplicationApply(t, f)
+	manifest := writtenApplicationManifest(t, f)
+	if !strings.Contains(manifest, "targetRevision: v2.1.0") {
+		t.Errorf("the published tag was not written: %s / %v", manifest, f.calls())
+	}
+}
+
+// TestApplicationManifest checks the Application manifest of the gitlab
+// service, generated as application.sh of the devzone repository does.
+func TestApplicationManifest(t *testing.T) {
+	manifest := applicationManifest("devzone-gitlab", "https://github.com/SimBienvenueHoulBoumi/devzone.git", "v1.2.3",
+		"gitlab-runner.gitlabUrl=http://gitlab-webservice-default.devzone-gitlab.svc:8181")
+	for _, want := range []string{
+		"apiVersion: argoproj.io/v1alpha1",
+		"kind: Application",
+		"  name: devzone-gitlab",
+		"  namespace: devzone-argocd",
+		"devzone.io/kind: service",
+		"repoURL: https://github.com/SimBienvenueHoulBoumi/devzone.git",
+		"targetRevision: v1.2.3",
+		"path: charts/devzone-gitlab",
+		"        - name: gitlab-runner.gitlabUrl",
+		`          value: "http://gitlab-webservice-default.devzone-gitlab.svc:8181"`,
+		"namespace: devzone-gitlab",
+	} {
+		if !strings.Contains(manifest, want) {
+			t.Errorf("manifest lacks %q:\n%s", want, manifest)
+		}
+	}
+}
+
+// TestGitopsRepo checks the GitOps repository designated in .argocd.conf
+// ([argocd] repo, gitops_repo of gitops.sh).
+func TestGitopsRepo(t *testing.T) {
+	f := newFixture(t)
+	f.writeFile(".argocd.conf", "# Argo CD\n[argocd]\nrepo = https://github.com/x/devzone-argocd.git  # none: direct apply\nprovider = gitlab\n[app other]\nrepo = https://github.com/other.git\n")
+	f.writeFile("package.json", `{"version": "0.0.0"}`+"\n")
+	r := newRun(nil, f.opts())
+	if got := r.gitopsRepo(); got != "https://github.com/x/devzone-argocd.git" {
+		t.Errorf("gitopsRepo = %q", got)
+	}
+	if got := r.gitopsProvider(); got != "gitlab" {
+		t.Errorf("gitopsProvider = %q", got)
+	}
+	f.writeFile(".argocd.conf", "[argocd]\nrepo = none\n")
+	if got := r.gitopsRepo(); got != "" {
+		t.Errorf("gitopsRepo with none = %q", got)
+	}
+}
+
+// TestApplicationApplyGitOpsRepo checks that the Application is written into
+// the GitOps repository, that the root Application is hard-refreshed and that
+// no direct apply of the service Application reaches the cluster.
+func TestApplicationApplyGitOpsRepo(t *testing.T) {
+	f := newFixture(t)
+	f.programInstallFull()
+	f.writeFile("package.json", `{"version": "1.2.3"}`+"\n")
+	f.writeFile(".argocd.conf", "[argocd]\nrepo=https://github.com/x/devzone-argocd.git\n")
+	if code := f.run("install"); code != 0 {
+		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
+	}
+	if !f.hasCall("repos/x/devzone-argocd/contents/apps%2Fdevzone-gitlab.yaml") {
+		t.Errorf("no write to the GitOps repository in calls: %v", f.calls())
+	}
+	if !f.hasCall("annotate application.argoproj.io devzone argocd.argoproj.io/refresh=hard --overwrite") {
+		t.Errorf("the root Application was not hard-refreshed: %v", f.calls())
+	}
+	assertNoApplicationApply(t, f)
+	manifest := writtenApplicationManifest(t, f)
+	if !strings.Contains(manifest, "targetRevision: v1.2.3") {
+		t.Errorf("written manifest lacks the revision:\n%s", manifest)
+	}
+}
+
+// TestSeedWritesRunnerSecret checks the call writing the Secret of the chart
+// out of Git (gitlab-argocd.bats "seed → Secret gitlab-runner-secret
+// written").
+func TestSeedWritesRunnerSecret(t *testing.T) {
+	f := newFixture(t)
+	f.programSeedBase()
+	f.r.On("kubectl", nil, exec.Result{})
+	testBaseURL = serverOf(t, map[string]string{
+		"/api/v4/runners/verify": "200",
+		"/api/v4/user/runners":   `{"token":"token-runner"}`,
+	}).URL
+	t.Cleanup(func() { testBaseURL = "" })
+	if code := f.run("seed"); code != 0 {
+		t.Fatalf("code = %d, stderr = %q", code, f.errStr())
+	}
+	if !f.hasCall("create secret generic gitlab-runner-secret") {
+		t.Errorf("no secret creation in calls: %v", f.calls())
+	}
+	if !f.hasCall("--from-literal=runner-registration-token=") {
+		t.Errorf("no empty runner-registration-token in calls: %v", f.calls())
+	}
+	if got := f.readFile(".devzone/secrets/gitlab/runner-token"); got != "token-runner" {
+		t.Errorf("runner-token = %q", got)
+	}
+}
