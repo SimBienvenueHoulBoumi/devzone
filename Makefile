@@ -19,13 +19,13 @@ help: ## Lists the commands
 	@echo "✖ make $@ does not exist (make up, shell, stop, down, rebuild and status were removed): use devzone workspace start|shell|stop|status" >&2; exit 1
 
 test-fonctionnel: hors-conteneur ## Functional tests: isolated devzone, built then removed (5 to 10 min)
-	@bash core/manage/test/functional.sh
+	@bash core/lib/manage/test/functional.sh
 
 test-cli: hors-conteneur ## CLI tests in a real terminal: isolated devzone, then removed (10 to 15 min)
-	@bash core/manage/test/cli-terminal.sh
+	@bash core/lib/manage/test/cli-terminal.sh
 
 desinstaller: hors-conteneur ## Removes Kubernetes objects of this devzone instance, after confirmation
-	@bash core/manage/devzone uninstall
+	@bash core/lib/manage/devzone uninstall
 
 uninstall: hors-conteneur ## Removes Kubernetes objects of this devzone instance, after confirmation (alias of the remove target)
-	@bash core/manage/devzone uninstall
+	@bash core/lib/manage/devzone uninstall
