@@ -31,38 +31,60 @@ func migrateWorkspaceLayout(folder string) error {
 	return migrateWorkspaceSecrets(src, filepath.Join(folder, ".devzone", "secrets"))
 }
 
-// migrateWorkspaceSecrets moves known secret paths from src/ into .devzone/secrets/.
-func migrateWorkspaceSecrets(src, secrets string) error {
-	moves := [][2]string{
-		{filepath.Join(src, ".gitlab", "root-token"), filepath.Join(secrets, "gitlab", "root-token")},
-		{filepath.Join(src, ".argocd", "tokens"), filepath.Join(secrets, "argocd-tokens")},
-		{filepath.Join(src, ".postgres"), filepath.Join(secrets, "postgres")},
+type secretMove struct{ from, to string }
+
+// secretMoves is checked entirely before the first rename: a conflict refuses
+// the whole migration, nothing is left half-moved.
+func secretMoves(src, secrets string) ([]secretMove, error) {
+	dirs := [][2]string{
+		{".gitlab", "gitlab"},
+		{".postgres", "postgres"},
+		{".mysql", "mysql"},
+		{filepath.Join(".argocd", "tokens"), "argocd-tokens"},
+		{".argocd", "argocd"},
 	}
-	created := false
-	for _, m := range moves {
-		if _, err := os.Stat(m[0]); err != nil {
-			if os.IsNotExist(err) {
+	var moves []secretMove
+	for _, d := range dirs {
+		from := filepath.Join(src, d[0])
+		entries, err := os.ReadDir(from)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range entries {
+			if e.Name() == "tokens" && d[1] == "argocd" {
 				continue
 			}
-			return err
+			moves = append(moves, secretMove{filepath.Join(from, e.Name()), filepath.Join(secrets, d[1], e.Name())})
 		}
-		if !created {
-			if err := os.MkdirAll(secrets, 0o700); err != nil {
-				return err
-			}
-			created = true
-		}
-		if err := os.MkdirAll(filepath.Dir(m[1]), 0o700); err != nil {
-			return err
-		}
-		if _, err := os.Stat(m[1]); err == nil {
-			return fmt.Errorf("cannot migrate %s: destination exists", m[1])
+	}
+	for _, m := range moves {
+		if _, err := os.Lstat(m.to); err == nil {
+			return nil, fmt.Errorf("cannot migrate %s: destination exists", m.to)
 		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
+	}
+	return moves, nil
+}
+
+func migrateWorkspaceSecrets(src, secrets string) error {
+	moves, err := secretMoves(src, secrets)
+	if err != nil {
+		return err
+	}
+	for _, m := range moves {
+		if err := os.MkdirAll(filepath.Dir(m.to), 0o700); err != nil {
 			return err
 		}
-		if err := os.Rename(m[0], m[1]); err != nil {
+		if err := os.Rename(m.from, m.to); err != nil {
 			return err
 		}
+	}
+	for _, d := range []string{filepath.Join(src, ".argocd", "tokens"), filepath.Join(src, ".argocd"), filepath.Join(src, ".postgres"), filepath.Join(src, ".mysql"), filepath.Join(src, ".gitlab")} {
+		_ = os.Remove(d)
 	}
 	return nil
 }

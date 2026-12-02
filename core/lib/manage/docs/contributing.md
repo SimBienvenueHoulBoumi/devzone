@@ -21,7 +21,7 @@ Run these from the repository root: `go run ./cmd/devzone-checks english`, `go r
 
 In CI, the `fonctionnel` workflow runs pod-workspace scenarios on a kind cluster for jobs `fonctionnel`, `cli` and `ia-arm64` (Linux runners with kind/kubectl/helm). The `windows` job keeps line-ending and npm shim checks; Windows GitHub runners cannot run the Linux kind pod scenario, so pod coverage is provided by the Linux jobs and the limit is reported in the workflow/log. The summary check **`tests-conteneur`** remains required.
 
-**Developing devzone in the pod.** The pod is the only supported devzone mode. Use `devzone workspace start|shell|vscode` to work in the workspace pod, keep worktrees under `workspace/wt/`, and run Go checks in that environment (`export GOTOOLCHAIN=local`, `gofmt -l`, `go vet ./...`, `go test ./... -count=1 -timeout 90s`). Do not run host container-engine commands; disposable cluster tests use kind/kubectl/helm in CI or a disposable namespace/pod when explicitly appropriate.
+**Developing devzone in the pod.** The pod is the only supported devzone mode. Use `devzone workspace start|shell|vscode` to work in the workspace pod, keep worktrees under `src/wt/`, and run Go checks in that environment (`export GOTOOLCHAIN=local`, `gofmt -l`, `go vet ./...`, `go test ./... -count=1 -timeout 90s`). Do not run host container-engine commands; disposable cluster tests use kind/kubectl/helm in CI or a disposable namespace/pod when explicitly appropriate.
 
 **Go tests that run Git.** The pre-push hook runs `go test` with the `GIT_*` variables of the repository: a test that runs `git` without clearing them writes to the real repository, even with `git -C`. Use the shared helpers of `internal/framework/testhygiene`; a guard test fails otherwise.
 
@@ -97,7 +97,7 @@ devzone/
 │       ├── functional.sh      # functional tests (make test-fonctionnel)
 │       ├── cli-terminal.sh     # CLI tests in a real terminal (make test-cli)
 │       └── terminal.py         # runs a command under a pseudo-terminal, with a maximum delay
-└── workspace/                  # your projects (ignored by git, each with its own repository)
+└── src/                  # your projects (ignored by git, each with its own repository)
 ```
 
 ## Architecture Go
@@ -119,4 +119,4 @@ Register it in the registry built in `internal/command` (workstation) or `intern
 
 ### Scope
 
-Go checks run on `./cmd/... ./internal/...` only, never `./...` (which would descend into `workspace/`).
+Go checks run on `./lib/cmd/... ./lib/internal/...` only, never `./...` (which would descend into `src/`).

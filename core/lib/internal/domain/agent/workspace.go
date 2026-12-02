@@ -90,7 +90,7 @@ func AgentWorkspace(ctx context.Context, r Runner, out io.Writer, errOut io.Writ
 	code := res.Code
 	journal := JournalOf(racine, name)
 	os.MkdirAll(filepath.Dir(journal), 0o755)
-	resCat := AgentKC(ctx, r, "exec", "devzone-workspace-0", "-c", "workspace", "--", "cat", podRoot+"/workspace/.agents/"+name+".log")
+	resCat := AgentKC(ctx, r, "exec", "devzone-workspace-0", "-c", "workspace", "--", "cat", podRoot+"/src/.agents/"+name+".log")
 	if resCat.Code != 0 {
 		appendLine(journal, "=== pod journal not found")
 	} else {
