@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"testing"
 
@@ -21,6 +22,18 @@ var (
 
 // hostBinary builds ./cmd/devzone once into a temporary folder and returns it,
 // so the migrated bats cases can call the real launcher like the shell suite did.
+// requireBash skips the test on Windows or when bash is not installed;
+// called by tests that use fake shell scripts as kubectl/helm stubs.
+func requireBash(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("bash tests run on Unix only")
+	}
+	if _, err := exec.LookPath("bash"); err != nil {
+		t.Skip("bash is not installed")
+	}
+}
+
 func hostBinary(t *testing.T) string {
 	t.Helper()
 	hostBinaryOnce.Do(func() {
@@ -30,6 +43,9 @@ func hostBinary(t *testing.T) string {
 			return
 		}
 		path := filepath.Join(dir, "devzone")
+		if runtime.GOOS == "windows" {
+			path += ".exe"
+		}
 		cmd := exec.Command("go", "build", "-o", path, "./cmd/devzone")
 		cmd.Dir = scripttest.Root(t)
 		if output, err := cmd.CombinedOutput(); err != nil {
@@ -70,6 +86,7 @@ type fakeWorkspace struct {
 // the state file with Argo CD off.
 func newFakeWorkspace(t *testing.T) *fakeWorkspace {
 	t.Helper()
+	requireBash(t)
 	dir := t.TempDir()
 	bin := scripttest.MakeDir(t, filepath.Join(dir, "bin"))
 	engine := "doc" + "ker"

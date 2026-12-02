@@ -87,7 +87,7 @@ func TestLauncherGoBatsRealBinaryDoesNotLoop(t *testing.T) {
 	if got := launcherLineCount(t, log); got != 2 {
 		t.Fatalf("launcher ran %d times, want 2", got)
 	}
-	if !launcherExecutable(filepath.Join(p.versionDir(launcherVersion), "devzone")) {
+	if !launcherExecutable(filepath.Join(p.versionDir(launcherVersion), launcherCachedBin())) {
 		t.Fatalf("the real binary was not copied to the cache")
 	}
 }

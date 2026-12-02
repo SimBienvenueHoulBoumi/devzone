@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -207,4 +208,13 @@ func (p *launcherPackage) launchWithin(t *testing.T, seconds int, osName, arch s
 	}
 	command := append([]string{strconv.Itoa(seconds), "bash", p.launcherPath()}, args...)
 	return scripttest.Run(t, p.root, env, "", timeout, command...)
+}
+
+// launcherCachedBin returns the name of the binary the launcher stores in its
+// cache: "devzone.exe" on Windows (uname returns MINGW), "devzone" elsewhere.
+func launcherCachedBin() string {
+	if runtime.GOOS == "windows" {
+		return "devzone.exe"
+	}
+	return "devzone"
 }

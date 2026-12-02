@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -37,6 +38,9 @@ func parityBinary(t *testing.T) string {
 			return
 		}
 		out := filepath.Join(dir, "devzone")
+		if runtime.GOOS == "windows" {
+			out += ".exe"
+		}
 		cmd := exec.Command("go", "build", "-o", out, "./cmd/devzone")
 		cmd.Dir = scripttest.Root(t)
 		if combined, err := cmd.CombinedOutput(); err != nil {

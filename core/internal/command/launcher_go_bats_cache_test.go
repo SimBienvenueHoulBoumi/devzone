@@ -15,7 +15,7 @@ func TestLauncherGoBatsReusesCache(t *testing.T) {
 	if res := p.launch(t, "Linux", "x86_64", nil, "--version"); res.Code != 0 {
 		t.Fatalf("first launch: code=%d output=%q", res.Code, res.Output())
 	}
-	cached := filepath.Join(p.versionDir(launcherVersion), "devzone")
+	cached := filepath.Join(p.versionDir(launcherVersion), launcherCachedBin())
 	launcherAppend(t, cached, "echo cached-copy-kept\n")
 	res := p.launch(t, "Linux", "x86_64", nil, "--version")
 	if res.Code != 0 {
@@ -33,7 +33,7 @@ func TestLauncherGoBatsReplacesStaleCopy(t *testing.T) {
 	if res := p.launch(t, "Linux", "x86_64", nil, "--version"); res.Code != 0 {
 		t.Fatalf("first launch: code=%d output=%q", res.Code, res.Output())
 	}
-	cached := filepath.Join(p.versionDir(launcherVersion), "devzone")
+	cached := filepath.Join(p.versionDir(launcherVersion), launcherCachedBin())
 	launcherAppend(t, cached, "echo stale\n")
 	scripttest.Write(t, cached+".sha256", "other\n")
 	res := p.launch(t, "Linux", "x86_64", nil, "--version")
@@ -59,7 +59,7 @@ func TestLauncherGoBatsAnotherVersionFolder(t *testing.T) {
 		t.Fatalf("second launch: code=%d output=%q", res.Code, res.Output())
 	}
 	for _, version := range []string{"1.2.3", "1.2.4"} {
-		if !launcherExecutable(filepath.Join(p.versionDir(version), "devzone")) {
+		if !launcherExecutable(filepath.Join(p.versionDir(version), launcherCachedBin())) {
 			t.Fatalf("version %s has no executable copy", version)
 		}
 	}
