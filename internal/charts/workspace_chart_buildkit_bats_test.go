@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-// TestWorkspaceBuildkitBats ports the BuildKit sidecar cases of
-// manage/test/workspace-without-docker.bats.
+// TestWorkspaceBuildkitBats ports the BuildKit sidecar cases of the former
+// workspace-without-docker suite.
 func TestWorkspaceBuildkitBats(t *testing.T) {
 	buildkit := func(t *testing.T, args ...string) string {
 		t.Helper()
