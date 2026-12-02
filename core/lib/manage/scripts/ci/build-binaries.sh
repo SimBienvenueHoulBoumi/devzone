@@ -23,7 +23,7 @@
 set -euo pipefail
 
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CORE_ROOT="$(cd "$ICI/../../.." && pwd)"
+CORE_ROOT="$(cd "$ICI/../../../.." && pwd)"
 REPO_ROOT="$(cd "$CORE_ROOT/.." && pwd)"
 OUT="$CORE_ROOT/bin"
 IMAGE_FILE="$REPO_ROOT/.devcontainer/Dockerfile"
@@ -100,7 +100,7 @@ build_all() {
         [ "$goos" != windows ] || name="$name.exe"
         echo "build-binaries: $name" >&2
         (cd "$CORE_ROOT" && CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
-            go build -trimpath -ldflags "-s -w" -o "$OUT/$name" ./cmd/devzone) \
+            go build -trimpath -ldflags "-s -w" -o "$OUT/$name" ./lib/cmd/devzone) \
             || die "build of $name failed"
     done
 }

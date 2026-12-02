@@ -6,7 +6,7 @@
 # Same style as manage/test/functional.sh (✔/✖, counters).
 set -euo pipefail
 
-RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 TESTDIR="$TMP/testdz"
 # Path passed as an argument to node, never written in the JavaScript of -p:
@@ -72,14 +72,14 @@ echo "▶ devzone run through the npm .cmd shortcut (Windows path of the script)
 # script (backslashes, drive letter): reproduced here from Git Bash by passing
 # that same path to bash; skipped outside Windows (no cygpath)
 if command -v cygpath >/dev/null 2>&1; then
-    WINSCRIPT="$(cygpath -w "$TMP/npm/node_modules/devzone/manage/devzone")"
+    WINSCRIPT="$(cygpath -w "$TMP/npm/node_modules/devzone/lib/manage/devzone")"
     reussit "Windows path: --version gives the version" "bash '$WINSCRIPT' --version" "^$VERSION$"
     reussit "Windows path: --help gives the help" "bash '$WINSCRIPT' --help" "devzone <folder>"
 else
     echo "  ○ skipped (outside Windows: no cygpath)"
 fi
 
-REMOVED_OPTION="$(cat "$RACINE/manage/test/removed-option.txt")"
+REMOVED_OPTION="$(cat "$RACINE/lib/manage/test/removed-option.txt")"
 echo "▶ removed image option (#735): refused as an unknown option, nothing created"
 echoue "removed option refused as unknown" "DEVZONE_NO_START=1 devzone '$TESTDIR' $REMOVED_OPTION" "unknown option: $REMOVED_OPTION"
 reussit "folder not created" "[ ! -e '$TESTDIR' ]"
