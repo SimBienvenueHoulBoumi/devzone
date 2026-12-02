@@ -33,4 +33,5 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-        run: bash manage/test/ci-container.sh relancer "$REPO" "$RUN_ID" "$ATTEMPT"
+        working-directory: core
+        run: go run ./lib/cmd/devzone-checks/... relancer "$REPO" "$RUN_ID" "$ATTEMPT"
