@@ -901,7 +901,7 @@ The `fonctionnel` job builds the container with the devcontainers CLI. SDKMAN (J
 The `bats (macos-latest)` job sometimes gets no runner: it stays queued for about fifteen minutes, then is cancelled without a single step (“never started”), and `tests-conteneur` then fails, deliberately (#522). The workflow `.github/workflows/relance-ci.yml` reruns this case **only once**, without intervention.
 
 - **Trigger**: the `fonctionnel` run ends in failure (`workflow_run`).
-- **Decision** (`bash manage/test/ci-container.sh relancer <repo> <run> <attempt>`): rerun (`gh run rerun --failed`) only if at least one job never started (cancelled, without runner, without step) **and** no other job, except `tests-conteneur`, failed, expired or was cancelled during its run. A real test failure is never hidden, nor a job cancelled by a more recent run.
+- **Decision** (`(cd core && go run ./lib/cmd/devzone-checks/... relancer <repo> <run> <attempt>)`): rerun (`gh run rerun --failed`) only if at least one job never started (cancelled, without runner, without step) **and** no other job, except `tests-conteneur`, failed, expired or was cancelled during its run. A real test failure is never hidden, nor a job cancelled by a more recent run.
 - **A single rerun**: the workflow only runs at attempt 1; the rerun is attempt 2, so there is no loop. The job log says what was decided.
 - **Minimal rights**: `actions: write` on this workflow alone. It fetches the default branch (never the PR's code) and only uses the run identifier.
 - **Limit**: a `workflow_run` workflow only runs from the default branch: it acts only after the first delivery that contains it in `main`. The repowarden repository has the same default, to be handled there.

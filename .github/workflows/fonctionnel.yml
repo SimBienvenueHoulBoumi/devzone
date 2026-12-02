@@ -54,7 +54,7 @@ jobs:
             pull_request)
               git diff --name-only "$BASE...$TETE" >changes.txt
               cat changes.txt
-              tester="$(bash core/lib/manage/test/ci-container.sh a-tester <changes.txt)"
+              tester="$(cd core && go run ./lib/cmd/devzone-checks/... a-tester <../changes.txt)"
               ;;
             push) tester=false ;; # develop and main: already tested by the PR, bats only
             *) tester=true ;;     # by hand: everything runs
@@ -366,7 +366,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-        run: bash core/lib/manage/test/ci-container.sh diagnostic "$REPO" "$RUN_ID"
+        working-directory: core
+        run: go run ./lib/cmd/devzone-checks/... diagnostic "$REPO" "$RUN_ID"
       - name: Container tests passed, or not needed
         env:
           TESTER: ${{ needs.changements.outputs.tester }}
@@ -376,4 +377,5 @@ jobs:
           WINDOWS: ${{ needs.windows.result }}
           IA_ARM64: ${{ needs.ia-arm64.result }}
           BATS: ${{ needs.bats.result }}
-        run: bash core/lib/manage/test/ci-container.sh synthese "$TESTER" "$CHANGEMENTS" "$FONCTIONNEL" "$CLI" "$WINDOWS" "$IA_ARM64" "$BATS"
+        working-directory: core
+        run: go run ./lib/cmd/devzone-checks/... synthese "$TESTER" "$CHANGEMENTS" "$FONCTIONNEL" "$CLI" "$WINDOWS" "$IA_ARM64" "$BATS"

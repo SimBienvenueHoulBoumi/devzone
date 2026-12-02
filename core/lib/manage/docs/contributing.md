@@ -96,7 +96,6 @@ devzone/
 │       ├── cli.bats            # npm command and package contents
 │       ├── functional.sh      # functional tests (make test-fonctionnel)
 │       ├── cli-terminal.sh     # CLI tests in a real terminal (make test-cli)
-│       ├── ci-container.sh     # CI: container tests to run (by path) and tests-conteneur summary
 │       └── terminal.py         # runs a command under a pseudo-terminal, with a maximum delay
 └── workspace/                  # your projects (ignored by git, each with its own repository)
 ```
