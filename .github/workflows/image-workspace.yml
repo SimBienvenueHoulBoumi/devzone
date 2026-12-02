@@ -40,11 +40,11 @@ jobs:
       - name: Build devzone-pod
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -o ".devcontainer/bin/devzone-pod-linux-$arch" ./cmd/devzone-pod
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -o ".devcontainer/bin/devzone-pod-linux-$arch" ./lib/cmd/devzone-pod
           done
       # Public DNS for the runner Docker: its DNS sometimes fails on archive.ubuntu.com (#468)
       - name: Runner Docker DNS
-        run: go run ./cmd/devzone-checks ci-dns
+        run: go run ./lib/cmd/devzone-checks ci-dns
       # One retry of the build (#758), as in the publish job below: a corrupt SDKMAN
       # download fails the first attempt now and then, even with a pinned Maven.
       # The retry runs only after a failure, after a pause; its failure fails the job.
@@ -93,7 +93,7 @@ jobs:
       - name: Build devzone-pod
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -o ".devcontainer/bin/devzone-pod-linux-$arch" ./cmd/devzone-pod
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -o ".devcontainer/bin/devzone-pod-linux-$arch" ./lib/cmd/devzone-pod
           done
       - name: Image version
         id: version

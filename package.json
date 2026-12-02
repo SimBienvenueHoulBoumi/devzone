@@ -10,19 +10,19 @@
   "homepage": "https://github.com/SimBienvenueHoulBoumi/devzone#readme",
   "bugs": "https://github.com/SimBienvenueHoulBoumi/devzone/issues",
   "keywords": ["devcontainer", "docker", "kubernetes", "repowarden", "environnement"],
-  "bin": {
-    "devzone": "manage/devzone"
-  },
+"bin": {
+    "devzone": "lib/manage/devzone"
+},
   "scripts": {
-    "prepack": "bash manage/scripts/ci/build-binaries.sh"
+    "prepack": "bash lib/manage/scripts/ci/build-binaries.sh"
   },
   "files": [
     "bin/",
-    "manage/devzone",
+    "lib/manage/devzone",
     ".devcontainer/",
     "Makefile",
     ".gitattributes",
-    "manage/scripts/",
+    "lib/manage/scripts/",
     "README.md",
     "LICENSE",
     "charts/"

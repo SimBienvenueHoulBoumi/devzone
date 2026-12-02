@@ -25,7 +25,7 @@
 # The posted design uses the proposed heading of the ticket protocol, never the
 # validated one: the ticket check only accepts a design from the maintainer, who
 # takes it over on the ticket, then marks the PR ready. The exact headings are
-# read from manage/scripts/ci/ticket-protocol.txt (data).
+# read from lib/manage/scripts/ci/ticket-protocol.txt (data).
 #
 # Accepted exception (version bumps only, packages and image tools): the workflow
 # validates the ticket it creates, so that the ticket branch can be created; the
@@ -76,7 +76,7 @@ jobs:
       - name: Compare the pinned versions with npm
         id: retards
         run: |
-          go run ./cmd/devzone-versions > retards.txt
+          go run ./lib/cmd/devzone-versions > retards.txt
           cat retards.txt
           if [ -s retards.txt ]; then
             echo "present=true" >>"$GITHUB_OUTPUT"
@@ -87,7 +87,7 @@ jobs:
         id: outils
         run: |
           # An unreadable upstream must not block the packages: no tool is planned then
-          if go run ./cmd/devzone-versions --tools >outils.txt; then
+          if go run ./lib/cmd/devzone-versions --tools >outils.txt; then
             :
           else
             echo "::warning::versions: upstream of the image tools unreadable, no tool planned"
@@ -139,7 +139,7 @@ jobs:
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
           set -euo pipefail
-          protocol() { sed -n "${1}p" manage/scripts/ci/ticket-protocol.txt; }
+          protocol() { sed -n "${1}p" lib/manage/scripts/ci/ticket-protocol.txt; }
           label="$(protocol 2)"
           need_heading="$(protocol 3)"
           notes_heading="$(protocol 4)"
@@ -151,7 +151,7 @@ jobs:
             titre="$paquet $nouvelle in the pod image"
             # A ticket opened by the App already exists for this package (title "package ...");
             # same title opened by someone else: ignored, it does not block the bump.
-            existant="$(go run ./cmd/devzone-versions --ticket-existant "$paquet" "app/${APP_SLUG}")"
+            existant="$(go run ./lib/cmd/devzone-versions --ticket-existant "$paquet" "app/${APP_SLUG}")"
             if [ -n "$existant" ]; then
               n="${existant%%$'\t'*}"
               titre_existant="${existant#*$'\t'}"
@@ -181,7 +181,7 @@ jobs:
           To be confirmed by the maintainer ("$validated_heading"): the PR \`ticket\` check waits for it.
 
           - Bump \`$paquet\` from \`$ancienne\` to \`$nouvelle\` (latest npm version).
-          - \`manage/scripts/ci/versions.sh --appliquer $paquet $nouvelle\` replaces the single pinned version, in its file.
+          - \`lib/manage/scripts/ci/versions.sh --appliquer $paquet $nouvelle\` replaces the single pinned version, in its file.
           - Commit \`chore(devcontainer): $paquet $nouvelle\`, then push: the draft PR opens and the CI tests the pod.
           EOF
             )"
@@ -189,7 +189,7 @@ jobs:
             # Validated automatically so that the ticket branch can be created
             repowarden ticket label "$n" "$label"
             repowarden ticket "$n"
-            go run ./cmd/devzone-versions --appliquer "$paquet" "$nouvelle"
+            go run ./lib/cmd/devzone-versions --appliquer "$paquet" "$nouvelle"
             # versions.env holds the repowarden version since #503
             git add -- .devcontainer/versions.env .devcontainer/devzone
             repowarden cc -m "$paquet $nouvelle" \
@@ -207,7 +207,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
-          go run ./cmd/versions-plan "app/${APP_SLUG}" <outils.txt >plan.txt
+          go run ./lib/cmd/versions-plan "app/${APP_SLUG}" <outils.txt >plan.txt
           cat plan.txt
           if awk -F'\t' '$1 != "majeure" { found = 1 } END { exit found ? 0 : 1 }' plan.txt; then
             echo "present=true" >>"$GITHUB_OUTPUT"
@@ -225,7 +225,7 @@ jobs:
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
           set -euo pipefail
-          protocol() { sed -n "${1}p" manage/scripts/ci/ticket-protocol.txt; }
+          protocol() { sed -n "${1}p" lib/manage/scripts/ci/ticket-protocol.txt; }
           label="$(protocol 2)"
           need_heading="$(protocol 3)"
           notes_heading="$(protocol 4)"
@@ -261,7 +261,7 @@ jobs:
           To be confirmed by the maintainer ("$validated_heading"): the PR \`ticket\` check waits for it.
 
           - Bump \`$outil\` from \`$ancienne\` to \`$nouvelle\` (latest upstream version).
-          - \`manage/scripts/ci/versions.sh --apply $outil $nouvelle\` replaces the version and recomputes both sha256 checksums of the tool in the image build file, nothing else.
+          - \`lib/manage/scripts/ci/versions.sh --apply $outil $nouvelle\` replaces the version and recomputes both sha256 checksums of the tool in the image build file, nothing else.
           - Commit \`chore(devcontainer): $outil $nouvelle in the image\`, then push: the draft PR opens and the CI tests the pod.
           EOF
             )"
@@ -269,7 +269,7 @@ jobs:
             # Validated automatically so that the ticket branch can be created
             repowarden ticket label "$n" "$label"
             repowarden ticket "$n"
-            go run ./cmd/devzone-versions --apply "$outil" "$nouvelle"
+            go run ./lib/cmd/devzone-versions --apply "$outil" "$nouvelle"
             git add -- .devcontainer/Dockerfile
             repowarden cc -m "$outil $nouvelle in the image" \
               --type chore --scope devcontainer \
