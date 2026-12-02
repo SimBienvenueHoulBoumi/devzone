@@ -86,7 +86,8 @@ jobs:
         with:
           node-version: lts/*
       - name: build the six binaries (prepack script)
-        run: bash core/lib/manage/scripts/ci/build-binaries.sh
+        working-directory: core
+        run: go run ./lib/cmd/devzone-build/...
       - name: package contents and size (npm pack --dry-run)
         working-directory: core
         run: |
