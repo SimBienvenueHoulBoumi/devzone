@@ -2,6 +2,7 @@ package command
 
 import (
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/internal/framework/scripttest"
@@ -105,6 +106,9 @@ exit 0
 // helper in the case tools folder, so no real cluster is touched.
 func (f *parityFixture) useFakeCluster(t *testing.T) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("requires bash stubs: skip on Windows")
+	}
 	scripttest.WriteExec(t, filepath.Join(f.bin, "helm"), fakeParityHelm)
 	scripttest.WriteExec(t, filepath.Join(f.bin, "kubectl"), fakeParityKubectl)
 }
@@ -113,5 +117,8 @@ func (f *parityFixture) useFakeCluster(t *testing.T) {
 // helper, with the two installed services the ported cases assert.
 func (f *parityFixture) useFakeServices(t *testing.T) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("requires bash stubs: skip on Windows")
+	}
 	scripttest.WriteExec(t, filepath.Join(f.bin, "kubectl"), fakeParityServicesKubectl)
 }

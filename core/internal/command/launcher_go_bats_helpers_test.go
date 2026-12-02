@@ -64,6 +64,9 @@ type launcherPackage struct {
 // SHA256SUMS.
 func newLauncherPackage(t *testing.T) *launcherPackage {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("launcher tests require bash: skip on Windows")
+	}
 	root := t.TempDir()
 	p := &launcherPackage{
 		t:       t,
