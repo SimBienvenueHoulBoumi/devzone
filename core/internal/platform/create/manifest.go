@@ -33,13 +33,29 @@ func writeManifest(pkg, folder, version string) error {
 }
 
 // relativePackageFiles lists the package files relative to pkg, sorted in C
-// order, as relative_package_files does.
+// order, as relative_package_files does. Files that come from filepath.Dir(pkg)
+// via the fallback are listed relative to that parent, so the path never starts
+// with "..".
 func relativePackageFiles(pkg string) []string {
+	pkgAbs, _ := filepath.Abs(pkg)
+	pkgDir := filepath.Dir(pkgAbs)
 	var rels []string
 	for _, abs := range packageFiles(pkg) {
-		rel, err := filepath.Rel(pkg, abs)
+		absFile := abs
+		if !filepath.IsAbs(abs) {
+			if a, err := filepath.Abs(abs); err == nil {
+				absFile = a
+			}
+		}
+		rel, err := filepath.Rel(pkgAbs, absFile)
 		if err != nil {
 			continue
+		}
+		if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			rel, err = filepath.Rel(pkgDir, absFile)
+			if err != nil {
+				continue
+			}
 		}
 		rels = append(rels, filepath.ToSlash(rel))
 	}
