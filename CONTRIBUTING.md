@@ -16,4 +16,4 @@ The check `devzone-checks charts` verifies it.
 
 ## Shell script variables
 
-In shell scripts, a variable followed by a non-ASCII character is written `${NAME}` (on macOS, `$NAME…` reads the character as part of the name). The check `bash manage/scripts/ci/check-utf8-vars.sh` verifies it (#591).
+In shell scripts, a variable followed by a non-ASCII character is written `${NAME}` (on macOS, `$NAME…` reads the character as part of the name). The check `cd core && go run ./lib/cmd/devzone-checks/... utf8` verifies it (#591).
