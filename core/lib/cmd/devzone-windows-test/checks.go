@@ -50,7 +50,9 @@ func packNpm(s *suite, coreRoot, tmp string) string {
 
 func installNpm(s *suite, archive, npmPrefix string) {
 	archiveName := filepath.Base(archive)
-	cmd := exec.Command("bash", "-c", "npm install -g --no-audit --no-fund ./"+archiveName)
+	prefixPosix := toPosixPath(npmPrefix)
+	cmd := exec.Command("bash", "-c",
+		fmt.Sprintf("npm install -g --prefix '%s' --no-audit --no-fund ./%s", prefixPosix, archiveName))
 	cmd.Dir = filepath.Dir(archive)
 	out, err := cmd.CombinedOutput()
 	result := strings.ReplaceAll(string(out), "\r", "")
