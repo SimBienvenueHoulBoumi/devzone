@@ -20,7 +20,7 @@
     "devzone": "lib/manage/devzone"
   },
   "scripts": {
-    "prepack": "bash lib/manage/scripts/ci/build-binaries.sh"
+    "prepack": "go run ./lib/cmd/devzone-build/..."
   },
   "files": [
     "bin/",

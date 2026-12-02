@@ -14,8 +14,6 @@ set -uo pipefail
 RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RACINE_GIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 REMOVED_OPTION="$(cat "$RACINE/manage/test/removed-option.txt")"
-# shellcheck source=SCRIPTDIR/journal-error.sh
-. "$(dirname "${BASH_SOURCE[0]}")/journal-error.sh"
 export DEVZONE_VOLUMES="devzone-test-cli-$$"
 # Uninstall: no host cluster inspected
 export KUBECONFIG=/nexiste/pas
@@ -45,7 +43,8 @@ ko() {
         /*) ;;
         *) journal="$COPIE/$journal" ;;
     esac
-    print_log_errors "$journal"
+    grep -iE "\bERROR\b|\bFAIL\b|\bFATAL\b" "$journal" 2>/dev/null | tail -5
+    tail -5 "$journal" 2>/dev/null
     return 0
 }
 
