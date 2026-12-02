@@ -12,6 +12,7 @@
 set -uo pipefail
 
 RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+RACINE_GIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 REMOVED_OPTION="$(cat "$RACINE/manage/test/removed-option.txt")"
 # shellcheck source=SCRIPTDIR/journal-error.sh
 . "$(dirname "${BASH_SOURCE[0]}")/journal-error.sh"
@@ -80,7 +81,7 @@ verifier() {
 }
 
 echo "▶ Without a host container mode (volumes $DEVZONE_VOLUMES-*)"
-humain "make help" 30 0 "make uninstall" -- make -C "$RACINE" help
+humain "make help" 30 0 "make uninstall" -- make -C "$RACINE_GIT" help
 humain "devzone --version" 30 0 "^$(node -p "require('$RACINE/package.json').version")$" -- bash "$RACINE/manage/devzone" --version
 humain "devzone --help" 30 0 "devzone <folder>" -- bash "$RACINE/manage/devzone" --help
 cd "$TMP" || exit 1

@@ -9,8 +9,9 @@ setup() {
     devzone_pod_pret
     kube_isole
     RACINE="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
-    DEVZONE="$RACINE/.devcontainer/devzone"
-    ADMIN="$RACINE/.devcontainer/services-admin.sh"
+    RACINE_GIT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
+    DEVZONE="$RACINE_GIT/.devcontainer/devzone"
+    ADMIN="$RACINE_GIT/.devcontainer/services-admin.sh"
     T="$BATS_TEST_TMPDIR"
     export HOME="$T/home"
     export DEVZONE_ROOT="$T/racine"

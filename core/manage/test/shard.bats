@@ -3,14 +3,15 @@
 
 setup() {
     ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+    ROOT_GIT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
     SHARD="$ROOT/manage/test/shard.sh"
 }
 
 @test "shard: the four shards together list every bats file once" {
-    cd "$ROOT"
+    cd "$ROOT_GIT"
     local all
     all="$(for i in 1 2 3 4; do bash "$SHARD" "$i" 4; done | LC_ALL=C sort)"
-    [ "$all" = "$(LC_ALL=C ls -1 manage/test/*.bats | LC_ALL=C sort)" ]
+    [ "$all" = "$(LC_ALL=C ls -1 core/manage/test/*.bats | LC_ALL=C sort)" ]
     [ -z "$(printf '%s\n' "$all" | uniq -d)" ]
 }
 

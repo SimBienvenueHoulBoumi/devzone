@@ -8,6 +8,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT_GIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CLUSTER="${DEVZONE_KIND_CLUSTER:-devzone-ci}"
 IMAGE="${DEVZONE_WORKSPACE_IMAGE:-devzone-workspace:ci}"
 TMP="$(mktemp -d)"
@@ -49,15 +50,15 @@ kubectl cluster-info --context "kind-$CLUSTER" >/dev/null
 ok "kind cluster ready"
 
 echo "▶ build workspace image"
-df="$ROOT/.devcontainer/Dockerfile"
-"$ENGINE" image build -f "$df" -t "$IMAGE" "$ROOT/.devcontainer"
+df="$ROOT_GIT/.devcontainer/Dockerfile"
+"$ENGINE" image build -f "$df" -t "$IMAGE" "$ROOT_GIT/.devcontainer"
 kind load "${ENGINE}-image" "$IMAGE" --name "$CLUSTER"
 ok "image built and loaded: $IMAGE"
 
 echo "▶ devzone folder"
 mkdir -p "$DEVZONE_DIR/workspace"
 cp "$ROOT/.gitignore" "$DEVZONE_DIR/.gitignore" 2>/dev/null || true
-cp -R "$ROOT/.devcontainer" "$DEVZONE_DIR/.devcontainer"
+cp -R "$ROOT_GIT/.devcontainer" "$DEVZONE_DIR/.devcontainer"
 cp -R "$ROOT/charts" "$DEVZONE_DIR/charts"
 cp -R "$ROOT/manage" "$DEVZONE_DIR/manage"
 cp "$ROOT/package.json" "$DEVZONE_DIR/package.json"

@@ -8,6 +8,7 @@ setup() {
     cluster_pret
     RACINE="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
     CLI="$RACINE/manage/devzone"
+    RACINE_GIT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
     export DEVZONE_NO_START=1
     cd "$BATS_TEST_TMPDIR" || return 1
 }
@@ -299,7 +300,7 @@ fake_docker() {
 @test "devzone: each container command is in the launcher list" {
     local cmd noms
     # Final case of .devcontainer/devzone: lines with 4 spaces, before ')'
-    noms="$(sed -n '/^case "\${1:-}" in/,/^esac/p' "$RACINE/.devcontainer/devzone" |
+    noms="$(sed -n '/^case "\${1:-}" in/,/^esac/p' "$RACINE_GIT/.devcontainer/devzone" |
         grep -oE '^    [^ ][^)]*\)' | sed 's/)$//' | tr '|' '\n' | tr -d ' "')"
     [ -n "$noms" ]
     # No expansion: the default case « * » must not become a list of files
