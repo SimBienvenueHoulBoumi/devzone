@@ -271,15 +271,18 @@ fake_docker() {
     while IFS= read -r c; do
         [ -n "$c" ] || continue
         [ "$c" != "bin/" ] || continue
-        [ -e "$RACINE/${c%/}" ] || { echo "cited path but missing in core/: $c"; return 1; }
+        [ -e "$RACINE/${c%/}" ] || [ -e "$RACINE_GIT/${c%/}" ] || { echo "cited path but missing: $c"; return 1; }
     done <<<"$chemins_core"
     # Paths relative to repo root (Makefile, .gitattributes, fonctionnel.yml)
+    # Variables hold the patterns to avoid bats nested-quote issues
+    local pat_bash='(bash|run: bash) [A-Za-z0-9_.-]*/[A-Za-z0-9_./-]+'
+    local pat_yml='^ +- "[^"*]+'
     chemins_root="$(
-        grep -oE 'manage/[A-Za-z0-9_./-]+' "$RACINE_GIT/Makefile"
-        grep -oE 'bash [A-Za-z0-9_./-]+' "$RACINE_GIT/Makefile" | awk '{ print $2 }'
+        grep -oE 'core/manage/[A-Za-z0-9_./-]+' "$RACINE_GIT/Makefile"
+        grep -oE 'bash core/[A-Za-z0-9_./-]+' "$RACINE_GIT/Makefile" | awk '{ print $2 }'
         awk '!/^#/ && NF && $1 ~ /\// && $1 !~ /\*/ { print $1 }' "$RACINE_GIT/.gitattributes"
-        grep -oE '"'"'(bash|run: bash) [A-Za-z0-9_.-]*/[A-Za-z0-9_./-]+'"'"' "$RACINE_GIT/.github/workflows/fonctionnel.yml" | awk '"'"'{ print $NF }'"'"'
-        grep -oE '"'"'^ +- "[^"*]+'"'"' "$RACINE_GIT/.github/workflows/fonctionnel.yml" | sed '"'"'s/^ *- "//'"'"'
+        grep -oE "$pat_bash" "$RACINE_GIT/.github/workflows/fonctionnel.yml" | awk '{ print $NF }'
+        grep -oE "$pat_yml" "$RACINE_GIT/.github/workflows/fonctionnel.yml" | sed 's/^ *- "//'
     )"
     [ -n "$chemins_root" ]
     while IFS= read -r c; do
