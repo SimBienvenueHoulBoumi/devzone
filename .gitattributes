@@ -8,7 +8,7 @@
 Dockerfile          text eol=lf
 Makefile            text eol=lf
 # Scripts bash sans extension (lancés directement)
-core/manage/devzone            text eol=lf
+core/lib/manage/devzone            text eol=lf
 .devcontainer/devzone   text eol=lf
 *.yaml              text eol=lf
 *.yml               text eol=lf

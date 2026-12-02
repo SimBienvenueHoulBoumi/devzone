@@ -17,18 +17,18 @@
     "environnement"
   ],
   "bin": {
-    "devzone": "manage/devzone"
+    "devzone": "lib/manage/devzone"
   },
   "scripts": {
-    "prepack": "bash manage/scripts/ci/build-binaries.sh"
+    "prepack": "bash lib/manage/scripts/ci/build-binaries.sh"
   },
   "files": [
     "bin/",
-    "manage/devzone",
+    "lib/manage/devzone",
     ".devcontainer/",
     "Makefile",
     ".gitattributes",
-    "manage/scripts/",
+    "lib/manage/scripts/",
     "README.md",
     "LICENSE",
     "charts/"
