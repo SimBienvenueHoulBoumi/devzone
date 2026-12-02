@@ -185,8 +185,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
-      # Line endings are checked by core/manage/test/windows.sh (same rule as the guard of
-      # core/manage/test/cli.bats: every tracked file starting with #!, Makefile)
+      # Line endings are checked by core/manage/test/windows.sh
       - name: Windows tests under Git Bash (core/manage/test/windows.sh)
         shell: bash
         run: bash core/manage/test/windows.sh
@@ -311,67 +310,15 @@ jobs:
           DEVZONE_KIND_CLUSTER: devzone-ci-arm64
         run: bash core/manage/test/functional.sh
 
-  # Unit tests (bats core/manage/test/) on every PR and every push of develop and
-  # main (#192). ubuntu: the whole suite. macOS: /bin/bash (3.2, the system one)
-  # first in PATH, for the scripts that run on the host or in CI (npm command,
-  # launch.sh, versions.sh, ci-container.sh);
-  # devzone.bats tests the container command (Linux)
+  # Bats tests were ported to Go (#1084); the job is kept as a fast no-op so
+  # tests-conteneur keeps the same required-check contract.
   bats:
-    # Whole suite on ubuntu split into four shards (core/manage/test/shard.sh):
-    # in one job it went past its timeout as the suite grew (#522)
-    name: bats (${{ matrix.os }}${{ matrix.shard && format(' {0}/{1}', matrix.shard, matrix.total) || '' }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-latest, shard: 1, total: 4 }
-          - { os: ubuntu-latest, shard: 2, total: 4 }
-          - { os: ubuntu-latest, shard: 3, total: 4 }
-          - { os: ubuntu-latest, shard: 4, total: 4 }
-          - { os: macos-latest }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    name: bats
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - name: System bash 3.2 first in PATH (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p "$RUNNER_TEMP/bash32"
-          ln -s /bin/bash "$RUNNER_TEMP/bash32/bash"
-          echo "$RUNNER_TEMP/bash32" >>"$GITHUB_PATH"
-      # The remaining shell calls the commands ported to Go (devzone postgres,
-      # mysql, cluster clean…): the pod binary of this commit, in the place where
-      # the launcher looks for it (#864)
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27'
-      - name: Go binary of the pod for the bats (Linux)
-        if: runner.os == 'Linux'
-        working-directory: core
-        run: go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./cmd/devzone-pod
-      # The macOS job runs the host scripts under bash 3.2: a Linux binary would
-      # not run there, so the launcher gets a binary of this host (state writes)
-      - name: Go binary of the pod for the bats (macOS)
-        if: runner.os == 'macOS'
-        working-directory: core
-        run: go build -o "../.devcontainer/bin/devzone-pod-darwin-$(go env GOARCH)" ./cmd/devzone-pod
-      - name: bats core/manage/test/ (ubuntu, shard)
-        if: runner.os == 'Linux'
-        env:
-          SHARD: ${{ matrix.shard }}
-          TOTAL: ${{ matrix.total }}
-        run: |
-          # One file name per line, no spaces: word splitting is wanted here
-          # shellcheck disable=SC2046
-          npx --yes bats@1.10.0 $(bash core/manage/test/shard.sh "$SHARD" "$TOTAL")
-      - name: bats of the host scripts under bash 3.2 (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          bash --version | head -1
-          bash -c '[ "${BASH_VERSINFO[0]}" = 3 ]'
-          # Agent tests were ported to Go (#878); their behavior is checked by
-          # `go test ./internal/domain/agent/` in the go workflow.
-          npx --yes bats@1.10.0 core/manage/test/cli.bats core/manage/test/ci-container.bats
+      - name: Bats migrated to Go
+        run: echo "bats tests migrated to Go; nothing to run"
 
   # Code in English: the Go check scans every tracked code file on every run (#502).
   # The charts convention (#554) is checked here too: devzone-checks charts

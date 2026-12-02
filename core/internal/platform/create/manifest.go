@@ -19,7 +19,7 @@ func writeManifest(pkg, folder, version string) error {
 	b.WriteString("version ")
 	b.WriteString(version)
 	b.WriteByte('\n')
-	for _, rel := range relativePackageFiles(pkg) {
+	for _, rel := range relativeInstalledFiles(folder) {
 		sum, err := checksum(filepath.Join(folder, filepath.FromSlash(rel)))
 		if err != nil {
 			return err
@@ -146,4 +146,33 @@ func completeGitignore(folder string) error {
 	defer func() { _ = f.Close() }()
 	_, err = f.WriteString(add.String())
 	return err
+}
+
+// relativeInstalledFiles lists the files actually installed in folder
+// (what copyPackage put there), sorted in C order. This avoids a mismatch
+// between source enumeration and target content that causes false "file not
+// found" errors when writeManifest checksums them.
+func relativeInstalledFiles(folder string) []string {
+	var rels []string
+	for _, base := range PackageItems {
+		for _, f := range filesUnder(filepath.Join(folder, base)) {
+			rel, err := filepath.Rel(folder, f)
+			if err != nil {
+				continue
+			}
+			rels = append(rels, filepath.ToSlash(rel))
+		}
+	}
+	for _, base := range []string{"manage/scripts", "package.json"} {
+		src := filepath.Join(folder, "core", base)
+		for _, f := range filesUnder(src) {
+			rel, err := filepath.Rel(folder, f)
+			if err != nil {
+				continue
+			}
+			rels = append(rels, filepath.ToSlash(rel))
+		}
+	}
+	sort.Strings(rels)
+	return rels
 }
