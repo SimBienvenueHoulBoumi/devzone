@@ -14,11 +14,12 @@ func migrateWorkspaceLayout(folder string) error {
 	src := filepath.Join(folder, "src")
 	if info, err := os.Stat(workspace); err == nil && info.IsDir() {
 		if _, err := os.Stat(src); err == nil {
-			return fmt.Errorf("cannot migrate workspace/: src/ already exists")
+			if err := mergeIntoPlaceholder(workspace, src); err != nil {
+				return err
+			}
 		} else if !os.IsNotExist(err) {
 			return err
-		}
-		if err := os.Rename(workspace, src); err != nil {
+		} else if err := os.Rename(workspace, src); err != nil {
 			return fmt.Errorf("migrate workspace/ to src/: %w", err)
 		}
 	}
@@ -29,6 +30,38 @@ func migrateWorkspaceLayout(folder string) error {
 		return err
 	}
 	return migrateWorkspaceSecrets(src, filepath.Join(folder, ".devzone", "secrets"))
+}
+
+// mergeIntoPlaceholder moves the entries of workspace into src when src holds
+// nothing but its placeholder .gitkeep, the state of a checkout of the repository.
+// A name already taken in src refuses the whole merge, nothing is moved.
+func mergeIntoPlaceholder(workspace, src string) error {
+	entries, err := os.ReadDir(src)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if e.Name() != ".gitkeep" {
+			return fmt.Errorf("cannot migrate workspace/: src/ already exists and is not empty")
+		}
+	}
+	children, err := os.ReadDir(workspace)
+	if err != nil {
+		return err
+	}
+	for _, c := range children {
+		if _, err := os.Lstat(filepath.Join(src, c.Name())); err == nil {
+			return fmt.Errorf("cannot migrate workspace/%s: src/%s already exists", c.Name(), c.Name())
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+	}
+	for _, c := range children {
+		if err := os.Rename(filepath.Join(workspace, c.Name()), filepath.Join(src, c.Name())); err != nil {
+			return fmt.Errorf("migrate workspace/%s to src/: %w", c.Name(), err)
+		}
+	}
+	return os.Remove(workspace)
 }
 
 type secretMove struct{ from, to string }
