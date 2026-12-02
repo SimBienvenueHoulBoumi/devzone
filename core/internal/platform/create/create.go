@@ -146,9 +146,6 @@ func Create(opts Options) error {
 	if err := os.MkdirAll(filepath.Join(target, "src"), 0o755); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(target, "manage"), 0o755); err != nil {
-		return err
-	}
 	if err := copyPackage(opts.Package, target); err != nil {
 		return err
 	}

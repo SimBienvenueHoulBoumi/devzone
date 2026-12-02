@@ -22,7 +22,7 @@ func copyPackage(pkg, target string) error {
 	if err := os.MkdirAll(filepath.Join(target, "core"), 0o755); err != nil {
 		return err
 	}
-	for _, base := range []string{"charts", "manage", "package.json"} {
+	for _, base := range []string{"charts", "manage/scripts", "package.json"} {
 		src := filepath.Join(pkg, "core", base)
 		if _, err := os.Stat(src); err != nil {
 			src = filepath.Join(pkg, base)

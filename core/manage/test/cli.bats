@@ -263,25 +263,30 @@ fake_docker() {
     done
     # bin/ at the root holds the Go binaries built by prepack (#773): present only
     # after a build, ignored by git, never tracked
-    [ -z "$(git ls-files bin)" ] || { echo "bin/ is tracked by git"; return 1; }
-    chemins="$(
-        grep -oE 'manage/[A-Za-z0-9_./-]+' Makefile
-        grep -oE 'bash [A-Za-z0-9_./-]+' Makefile | awk '{ print $2 }'
+    [ -z "$(git -C "$RACINE_GIT" ls-files bin)" ] || { echo "bin/ is tracked by git"; return 1; }
+    # Paths relative to core/ (package.json is in core/)
+    chemins_core="$(
         node -e 'const p = require(process.argv[1]); for (const v of Object.values(p.bin)) console.log(v); for (const f of p.files) console.log(f)' "$RACINE/package.json"
-        # .gitattributes: only the entries with a « / » are paths
-        # («Dockerfile» is a pattern valid everywhere)
-        awk '!/^#/ && NF && $1 ~ /\// && $1 !~ /\*/ { print $1 }' .gitattributes
-        # only the words with a « / » are paths (neither « bash 3.2 » nor « bash --version »)
-        grep -oE '(bash|run: bash) [A-Za-z0-9_.-]*/[A-Za-z0-9_./-]+' .github/workflows/fonctionnel.yml | awk '{ print $NF }'
-        grep -oE '^ +- "[^"*]+' .github/workflows/fonctionnel.yml | sed 's/^ *- "//'
     )"
-    [ -n "$chemins" ]
     while IFS= read -r c; do
         [ -n "$c" ] || continue
-        # bin/ is built by prepack: absent from a checkout
         [ "$c" != "bin/" ] || continue
-        [ -e "${c%/}" ] || { echo "cited path but missing: $c"; return 1; }
-    done <<<"$chemins"
+        [ -e "$RACINE/${c%/}" ] || { echo "cited path but missing in core/: $c"; return 1; }
+    done <<<"$chemins_core"
+    # Paths relative to repo root (Makefile, .gitattributes, fonctionnel.yml)
+    chemins_root="$(
+        grep -oE 'manage/[A-Za-z0-9_./-]+' "$RACINE_GIT/Makefile"
+        grep -oE 'bash [A-Za-z0-9_./-]+' "$RACINE_GIT/Makefile" | awk '{ print $2 }'
+        awk '!/^#/ && NF && $1 ~ /\// && $1 !~ /\*/ { print $1 }' "$RACINE_GIT/.gitattributes"
+        grep -oE '"'"'(bash|run: bash) [A-Za-z0-9_.-]*/[A-Za-z0-9_./-]+'"'"' "$RACINE_GIT/.github/workflows/fonctionnel.yml" | awk '"'"'{ print $NF }'"'"'
+        grep -oE '"'"'^ +- "[^"*]+'"'"' "$RACINE_GIT/.github/workflows/fonctionnel.yml" | sed '"'"'s/^ *- "//'"'"'
+    )"
+    [ -n "$chemins_root" ]
+    while IFS= read -r c; do
+        [ -n "$c" ] || continue
+        [ "$c" != "bin/" ] || continue
+        [ -e "$RACINE_GIT/${c%/}" ] || { echo "cited path but missing in root: $c"; return 1; }
+    done <<<"$chemins_root"
 }
 
 @test "devzone modules: container command refused on the workstation, no folder created" {
