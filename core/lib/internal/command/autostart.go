@@ -143,7 +143,7 @@ func maybeEnsurePortsAutoStart(args []string, out, errOut io.Writer) {
 // help and version are read-only, uninstall and ports disable are a refusal,
 // and stop and the watcher's internal commands keep their effect.
 func autoStartExcluded(args []string) bool {
-	if len(args) == 0 {
+	if len(args) == 0 || os.Getenv("DEVZONE_NO_START") != "" {
 		return true
 	}
 	switch args[0] {
