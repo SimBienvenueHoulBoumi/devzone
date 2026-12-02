@@ -32,58 +32,54 @@ func writeManifest(pkg, folder, version string) error {
 	return os.WriteFile(filepath.Join(folder, ".devzone.version"), []byte(b.String()), 0o644)
 }
 
-// relativePackageFiles lists the package files relative to pkg, sorted in C
-// order, as relative_package_files does. Files that come from filepath.Dir(pkg)
-// via the fallback are listed relative to that parent, so the path never starts
-// with "..".
+// relativePackageFiles lists the package files relative to their install
+// location in a devzone, sorted in C order:
+//   - PackageItems are installed at the devzone root; their rel is base/file.
+//   - Core items (manage/scripts, package.json) are installed under core/;
+//     their rel is core/base/file regardless of whether found in pkg/core/base
+//     or the fallback pkg/base.
 func relativePackageFiles(pkg string) []string {
 	pkgAbs, _ := filepath.Abs(pkg)
 	pkgDir := filepath.Dir(pkgAbs)
 	var rels []string
-	for _, abs := range packageFiles(pkg) {
-		absFile := abs
-		if !filepath.IsAbs(abs) {
-			if a, err := filepath.Abs(abs); err == nil {
-				absFile = a
+
+	// PackageItems: copied to target root
+	for _, base := range PackageItems {
+		root := pkgAbs
+		if _, err := os.Stat(filepath.Join(pkgAbs, base)); err != nil {
+			if _, err2 := os.Stat(filepath.Join(pkgDir, base)); err2 == nil {
+				root = pkgDir
 			}
 		}
-		rel, err := filepath.Rel(pkgAbs, absFile)
-		if err != nil {
-			continue
-		}
-		if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			rel, err = filepath.Rel(pkgDir, absFile)
+		for _, f := range filesUnder(filepath.Join(root, base)) {
+			rel, err := filepath.Rel(root, f)
 			if err != nil {
 				continue
 			}
+			rels = append(rels, filepath.ToSlash(rel))
 		}
-		rels = append(rels, filepath.ToSlash(rel))
 	}
-	sort.Strings(rels)
-	return rels
-}
 
-// packageFiles lists the absolute paths of the package files copied into a
-// devzone: every file under PackageItems plus core/manage/scripts.
-func packageFiles(pkg string) []string {
-	var files []string
-	for _, base := range PackageItems {
-		root := pkg
-		if _, err := os.Stat(filepath.Join(root, base)); err != nil {
-			if _, err2 := os.Stat(filepath.Join(filepath.Dir(pkg), base)); err2 == nil {
-				root = filepath.Dir(pkg)
+	// Core items: always installed at target/core/base regardless of source
+	for _, base := range []string{"manage/scripts", "package.json"} {
+		src := filepath.Join(pkgAbs, "core", base)
+		if _, err := os.Stat(src); err != nil {
+			src = filepath.Join(pkgAbs, base)
+			if _, err2 := os.Stat(src); err2 != nil {
+				continue
 			}
 		}
-		files = append(files, filesUnder(filepath.Join(root, base))...)
-	}
-	for _, base := range []string{"manage/scripts", "package.json"} {
-		src := filepath.Join(pkg, "core", base)
-		if _, err := os.Stat(src); err != nil {
-			src = filepath.Join(pkg, base)
+		for _, f := range filesUnder(src) {
+			rel, err := filepath.Rel(src, f)
+			if err != nil {
+				continue
+			}
+			rels = append(rels, filepath.ToSlash(filepath.Join("core", base, rel)))
 		}
-		files = append(files, filesUnder(src)...)
 	}
-	return files
+
+	sort.Strings(rels)
+	return rels
 }
 
 // filesUnder lists every regular file at or under root; a plain file counts
