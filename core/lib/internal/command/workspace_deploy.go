@@ -34,7 +34,7 @@ func workspaceDeploy(ctx *cli.Context) int {
 	}
 	state := os.Getenv("DEVZONE_STATE")
 	if state == "" {
-		state = filepath.Join(root, ".devzone.modules")
+		state = config.Modules(root)
 	}
 	if !argoCDHoldsWorkspace(ctx.Runner, state) {
 		return 3
@@ -64,7 +64,7 @@ func workspaceDeployArgo(ctx *cli.Context, root, repo, tag string, withImage boo
 	}
 	revision, err := rule.ResolveRevision(context.Background(), rule.RevisionInputs{
 		Runner: ctx.Runner, Root: root, CodeRoot: filepath.Join(root, ".devcontainer"),
-		ConfPath: filepath.Join(root, ".argocd.conf"), Repo: os.Getenv("DEVZONE_REPO_URL"),
+		ConfPath: config.ArgoCDConf(root), Repo: os.Getenv("DEVZONE_REPO_URL"),
 		Chart: "devzone-workspace",
 	})
 	if err != nil {
@@ -93,7 +93,7 @@ func statePath(root string) string {
 	if path := os.Getenv("DEVZONE_STATE"); path != "" {
 		return path
 	}
-	return filepath.Join(root, ".devzone.modules")
+	return config.Modules(root)
 }
 
 // stateLine returns the last value of key in the state file, as state_read

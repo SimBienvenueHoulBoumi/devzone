@@ -86,7 +86,7 @@ func newSession(opts Options) *session {
 		s.state = os.Getenv("DEVZONE_STATE")
 	}
 	if s.state == "" {
-		s.state = filepath.Join(s.root, ".devzone.modules")
+		s.state = config.Modules(s.root)
 	}
 	s.hosts = opts.Hosts
 	if s.hosts == "" {

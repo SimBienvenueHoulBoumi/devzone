@@ -2,7 +2,6 @@ package config
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 )
 
@@ -39,5 +38,5 @@ func gitOpsValue(env, root, key string) string {
 	if value := os.Getenv(env); value != "" {
 		return value
 	}
-	return GetKeyInSection(filepath.Join(root, ".argocd.conf"), "argocd", key)
+	return GetKeyInSection(ArgoCDConf(root), "argocd", key)
 }

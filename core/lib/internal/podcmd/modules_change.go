@@ -3,9 +3,9 @@ package podcmd
 import (
 	"bytes"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/cli"
@@ -42,7 +42,7 @@ func newModules(ctx *cli.Context) *modules {
 	root := devzoneRoot()
 	etat := os.Getenv("DEVZONE_STATE")
 	if etat == "" {
-		etat = filepath.Join(root, ".devzone.modules")
+		etat = config.Modules(root)
 	}
 	_ = os.Setenv("DEVZONE_STATE", etat)
 	return &modules{

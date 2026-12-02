@@ -1,6 +1,7 @@
 package command
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/cli"
@@ -42,5 +43,5 @@ func commandServices(args []string, out, errOut io.Writer) int {
 // modulesFile is the state file of the workstation devzone folder, as in the
 // shell scripts sourced by manage/workspace.sh.
 func modulesFile() string {
-	return ".devzone.modules"
+	return config.NameModules
 }

@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -18,7 +19,7 @@ import (
 )
 
 // FileName is the manifest written at the root of a devzone folder.
-const FileName = ".devzone.version"
+const FileName = config.NameVersion
 
 // UnknownVersion is reported for a folder or a package with no readable version.
 // The value is the one the shell scripts printed, so the output does not change.

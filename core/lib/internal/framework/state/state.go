@@ -3,6 +3,7 @@
 package state
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,8 +23,8 @@ type State struct {
 // path already points at a .devzone.modules file.
 func New(location string) *State {
 	path := location
-	if !strings.HasSuffix(path, ".devzone.modules") {
-		path = filepath.Join(location, ".devzone.modules")
+	if !strings.HasSuffix(path, config.NameModules) {
+		path = config.Modules(location)
 	}
 	return &State{path: path}
 }

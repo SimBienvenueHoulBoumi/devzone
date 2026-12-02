@@ -6,8 +6,8 @@ package passwords
 import (
 	"bytes"
 	"errors"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
-	"path/filepath"
 )
 
 const header = "# devzone : identifiers of the accounts created by devzone. Plain-text secrets:\n" +
@@ -16,7 +16,7 @@ const header = "# devzone : identifiers of the accounts created by devzone. Plai
 
 // Path returns the grouped credentials file of the devzone folder.
 func Path(root string) string {
-	return filepath.Join(root, ".password")
+	return config.Password(root)
 }
 
 // Regenerate rebuilds .password from the workspace folders, silently on

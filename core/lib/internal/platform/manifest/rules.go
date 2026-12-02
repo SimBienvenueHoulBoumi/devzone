@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -62,11 +63,11 @@ func realPath(p string) (string, error) {
 // nothing else.
 func IsProtected(rel string) bool {
 	switch rel {
-	case "src", ".devzone.version", ".devzone.modules", ".devzone.packages",
-		".password", ".app", ".devzone.log", ".git":
+	case "src", config.NameVersion, config.NameModules, config.NamePackages,
+		config.NamePassword, ".app", config.NameLog, ".git":
 		return true
 	}
-	for _, prefix := range []string{"src/", ".devzone.modules-", ".git/"} {
+	for _, prefix := range []string{"src/", config.NameModules + "-", ".git/"} {
 		if strings.HasPrefix(rel, prefix) {
 			return true
 		}

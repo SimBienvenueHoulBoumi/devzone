@@ -3,7 +3,6 @@ package exec
 import (
 	"context"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
@@ -34,7 +33,7 @@ func ContextName() string {
 	if dir == "" {
 		dir = "."
 	}
-	if name := config.GetKeyInSection(filepath.Join(dir, ".argocd.conf"), "cluster", "context"); name != "" {
+	if name := config.GetKeyInSection(config.ArgoCDConf(dir), "cluster", "context"); name != "" {
 		return name
 	}
 	return DevzoneContextName

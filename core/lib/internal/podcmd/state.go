@@ -3,6 +3,7 @@ package podcmd
 import (
 	"context"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"path/filepath"
 	"strings"
@@ -109,7 +110,7 @@ func statePath() string {
 	if root == "" {
 		root = os.Getenv("HOME")
 	}
-	return filepath.Join(root, ".devzone.modules")
+	return config.Modules(root)
 }
 
 // modulesFromArgs parses modules from args or returns the default module list.

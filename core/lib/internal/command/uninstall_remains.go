@@ -2,8 +2,8 @@ package command
 
 import (
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"io"
-	"path/filepath"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/domain/argocd"
 )
@@ -24,7 +24,7 @@ func printRemains(out io.Writer, root string, host hostPlan) {
 	fmt.Fprintln(out, "  base image mcr.microsoft.com/devcontainers/base (shared): "+engineCommand()+" rmi mcr.microsoft.com/devcontainers/base:ubuntu-24.04")
 	fmt.Fprintln(out, "  devcontainer CLI npx cache: ~/.npm/_npx")
 	fmt.Fprintln(out, "  \"GitHub CLI\" authorization on your account: GitHub → Settings → Applications")
-	if repo := (argocd.Conf{Path: filepath.Join(root, ".argocd.conf")}).Get("argocd", "repo"); repo != "" && repo != "none" {
+	if repo := (argocd.Conf{Path: config.ArgoCDConf(root)}).Get("argocd", "repo"); repo != "" && repo != "none" {
 		fmt.Fprintf(out, "  GitOps repository not removed: %s (delete it yourself if you want to)\n", repo)
 	}
 	fmt.Fprintf(out, "  this folder: %s\n", root)
