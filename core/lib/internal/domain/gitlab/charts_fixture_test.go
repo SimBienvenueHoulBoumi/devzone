@@ -1,8 +1,10 @@
 package gitlab
 
 import (
+	"encoding/base64"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/domain/argocd"
@@ -32,4 +34,25 @@ func installedApplication(f *fixture) {
 	f.probe = func() (argocd.ExistingApplication, bool, error) {
 		return argocd.ExistingApplication{ReleaseName: "gitlab"}, false, nil
 	}
+}
+
+func writtenApplicationManifest(t *testing.T, f *fixture) string {
+	t.Helper()
+	for _, c := range f.r.Calls() {
+		if c.Name != "gh" || !hasArgContaining(c.Args, "devzone-gitlab.yaml") {
+			continue
+		}
+		for _, arg := range c.Args {
+			if !strings.HasPrefix(arg, "content=") {
+				continue
+			}
+			data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(arg, "content="))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(data)
+		}
+	}
+	t.Fatalf("no Application written in %v", f.calls())
+	return ""
 }
