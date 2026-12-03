@@ -52,6 +52,9 @@ func RenderHelmApplication(w io.Writer, app HelmApplication) error {
 	if len(app.ValueFiles) > 0 {
 		fmt.Fprintf(&b, "    - repoURL: %s\n      targetRevision: HEAD\n      ref: values\n", app.ValuesRepo)
 	}
+	// A Job is a one-off task: only its existence matters, and a finished one is not
+	// synchronised again (the chart renames its Job at each version).
+	b.WriteString("  ignoreDifferences:\n    - group: batch\n      kind: Job\n      jsonPointers:\n        - /spec\n")
 	fmt.Fprintf(&b, "  destination:\n    server: https://kubernetes.default.svc\n    namespace: %s\n", app.Namespace)
 	b.WriteString("  syncPolicy:\n    syncOptions:\n      - CreateNamespace=true\n      - PruneLast=true\n")
 	_, err := io.WriteString(w, b.String())

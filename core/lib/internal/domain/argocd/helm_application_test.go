@@ -20,6 +20,9 @@ func TestRenderHelmApplicationNeverPrunes(t *testing.T) {
 			t.Fatalf("missing %q:\n%s", want, out)
 		}
 	}
+	if !strings.Contains(out, "ignoreDifferences:\n    - group: batch\n      kind: Job\n      jsonPointers:\n        - /spec\n") {
+		t.Fatalf("finished jobs must be ignored:\n%s", out)
+	}
 	for _, forbidden := range []string{"automated:", "finalizers:", "prune: true"} {
 		if strings.Contains(out, forbidden) {
 			t.Fatalf("forbidden %q:\n%s", forbidden, out)
