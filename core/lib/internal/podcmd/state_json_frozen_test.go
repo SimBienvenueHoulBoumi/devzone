@@ -20,6 +20,7 @@ func TestStateJSONFrozenFull(t *testing.T) {
 	writeJSONFile(t, filepath.Join(root, "packages.failed"), "npm\nhelm\n")
 
 	r := stubRunner{t: t, responses: map[string]exec.Result{}}
+	presentApplications(r.responses, "gitlab", "postgres", "mysql")
 	r.program(nil, 0, "Test User\n", "git", "config", "--get", "user.name")
 	r.program(nil, 0, "test@example.invalid\n", "git", "config", "--get", "user.email")
 	r.program(nil, 0, "Token scopes: 'gist', 'repo'\n", "gh", "auth", "status")
