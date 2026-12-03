@@ -29,7 +29,12 @@ kubedock:
   # resources before the API starts. https://github.com/joyrex2001/kubedock/blob/master/config.md
   reapmax: 30m
   pruneStart: true
+  # Explicit requests: without them Kubernetes takes the limit as request, which
+  # makes the pod unschedulable on a small node (first-install, #1047).
   resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
     limits:
       cpu: "1"
       memory: "1Gi"
@@ -42,6 +47,9 @@ buildkit:
   # default profiles block (BuildKit docs, rootless). AppArmor: Kubernetes 1.30+.
   unconfined: true
   resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
     limits:
       cpu: "2"
       memory: "4Gi"
