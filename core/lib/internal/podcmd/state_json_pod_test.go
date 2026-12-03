@@ -19,6 +19,7 @@ func TestStateJSONFrozenPod(t *testing.T) {
 	writeJSONFile(t, config.Version(root), "version 3.2.1\n")
 
 	r := stubRunner{t: t, responses: map[string]exec.Result{}}
+	presentApplications(r.responses, "gitlab")
 	r.program(nil, 1, "", "git", "config", "--get", "user.name")
 	r.program(nil, 1, "", "git", "config", "--get", "user.email")
 	r.program(nil, 0, "Token scopes: 'workflow'\n", "gh", "auth", "status")

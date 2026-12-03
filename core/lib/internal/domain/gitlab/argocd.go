@@ -103,9 +103,6 @@ func (r *run) gitopsProvider() string { return config.GitOpsProvider(r.root) }
 // applicationExists reports whether the Application devzone-gitlab is in the
 // devzone-argocd namespace (catalogue_argocd_application_exists).
 func (r *run) applicationExists() bool {
-	if r.stateValue("argocd") != "on" {
-		return false
-	}
 	_, err := r.kubectlDevzone([]string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-gitlab"})
 	return err == nil
 }

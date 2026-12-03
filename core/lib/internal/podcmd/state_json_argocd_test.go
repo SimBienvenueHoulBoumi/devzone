@@ -15,6 +15,7 @@ func TestStatusSaysWhichServicesAreHeld(t *testing.T) {
 	_, code, stateFile := jsonFixture(t)
 	writeJSONFile(t, stateFile, "gitlab=on\npostgres=on\nmysql=on\nargocd=on\n")
 	responses := map[string]exec.Result{}
+	presentApplications(responses, "gitlab", "postgres", "mysql")
 	runner := stubRunner{t: t, responses: responses}
 	runner.program(nil, 0, "gitlab ready\n", "devzone", "gitlab", "status")
 	runner.program(nil, 0, "postgres ready\n", "bash", code+"/postgres/postgres.sh", "status")
