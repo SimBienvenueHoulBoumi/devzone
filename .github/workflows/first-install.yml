@@ -14,6 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: devzone-core (bibliothèque, version figée)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: v0.1.0
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/checkout@v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -39,7 +47,7 @@ jobs:
       - name: Disposable kind cluster
         run: kind create cluster --name devzone-first-install --wait 120s
       - name: Install devzone as a new user does (npm package)
-        working-directory: core
+        working-directory: devzone-core
         run: |
           set -euo pipefail
           npm pack --silent >/dev/null
@@ -47,7 +55,7 @@ jobs:
           npm install -g --prefix "$prefix" ./devzone-*.tgz
           echo "$prefix/bin" >>"$GITHUB_PATH"
       - name: Scenario (first installation, report)
-        working-directory: core
+        working-directory: devzone-core
         env:
           # gh reads the devzone chart revision from GitHub (read-only token)
           GH_TOKEN: ${{ github.token }}

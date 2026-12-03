@@ -29,6 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: devzone-core (bibliothèque, version figée)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: v0.1.0
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -38,14 +46,14 @@ jobs:
       # The pod CLI binary enters the image through the build context: the Dockerfile
       # copies .devcontainer/ whole, so the binary built here ships with the image (#754).
       - name: Build devzone-pod
-        working-directory: core
+        working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
             CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
           done
       # Public DNS for the runner Docker: its DNS sometimes fails on archive.ubuntu.com (#468)
       - name: Runner Docker DNS
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks ci-dns
       # One retry of the build (#758), as in the publish job below: a corrupt SDKMAN
       # download fails the first attempt now and then, even with a pinned Maven.
@@ -84,6 +92,14 @@ jobs:
       # Image tag: version without the v (vX.Y.Z -> X.Y.Z), also pushed as latest
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: devzone-core (bibliothèque, version figée)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: v0.1.0
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -93,7 +109,7 @@ jobs:
       # The pod CLI binary enters the image through the build context: the Dockerfile
       # copies .devcontainer/ whole, so the binary built here ships with the image (#754).
       - name: Build devzone-pod
-        working-directory: core
+        working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
             CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod

@@ -25,7 +25,7 @@
 # The posted design uses the proposed heading of the ticket protocol, never the
 # validated one: the ticket check only accepts a design from the maintainer, who
 # takes it over on the ticket, then marks the PR ready. The exact headings are
-# read from core/lib/manage/scripts/ci/ticket-protocol.txt (data).
+# read from devzone-core/lib/manage/scripts/ci/ticket-protocol.txt (data).
 #
 # Accepted exception (version bumps only, packages and image tools): the workflow
 # validates the ticket it creates, so that the ticket branch can be created; the
@@ -62,6 +62,14 @@ jobs:
     env:
       DRY_RUN: ${{ inputs.dry_run }}
     steps:
+      - name: devzone-core (bibliothèque, version figée)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: v0.1.0
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       # The App token only exists when the comparison finds a package or an image
       # tool behind: so the checkout uses the default token, without keeping its
       # credentials, then the remote is rewritten with the App token before
@@ -139,7 +147,7 @@ jobs:
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
           set -euo pipefail
-          protocol() { sed -n "${1}p" core/lib/manage/scripts/ci/ticket-protocol.txt; }
+          protocol() { sed -n "${1}p" devzone-core/lib/manage/scripts/ci/ticket-protocol.txt; }
           label="$(protocol 2)"
           need_heading="$(protocol 3)"
           notes_heading="$(protocol 4)"
@@ -225,7 +233,7 @@ jobs:
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
           set -euo pipefail
-          protocol() { sed -n "${1}p" core/lib/manage/scripts/ci/ticket-protocol.txt; }
+          protocol() { sed -n "${1}p" devzone-core/lib/manage/scripts/ci/ticket-protocol.txt; }
           label="$(protocol 2)"
           need_heading="$(protocol 3)"
           notes_heading="$(protocol 4)"
