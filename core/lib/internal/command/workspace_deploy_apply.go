@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/workspace"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,12 +18,16 @@ import (
 
 // workspaceChartRequire checks that the workspace chart is present and named
 // devzone-workspace, as the pod command did, before an Application is declared.
+// The chart ships with the installed package, not with the user's folder: the
+// folder root is looked up first (source checkout), then the package root.
 func workspaceChartRequire(root string) int {
-	data, err := os.ReadFile(filepath.Join(root, "charts", "devzone-workspace", "Chart.yaml"))
-	if err != nil || !strings.Contains(string(data), "name: devzone-workspace\n") {
-		return 2
+	for _, base := range []string{root, workspace.PackageRoot()} {
+		data, err := os.ReadFile(filepath.Join(base, "charts", "devzone-workspace", "Chart.yaml"))
+		if err == nil && strings.Contains(string(data), "name: devzone-workspace\n") {
+			return 0
+		}
 	}
-	return 0
+	return 2
 }
 
 // workspaceApplyApplication writes the workspace Application to the GitOps
