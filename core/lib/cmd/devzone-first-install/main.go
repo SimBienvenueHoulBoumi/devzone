@@ -229,5 +229,12 @@ func checkWorkspacePod(string) error {
 		events = events[i:]
 	}
 	fmt.Println(events)
+	node, _ := exec.Command("kubectl", "describe", "nodes").CombinedOutput()
+	if i := strings.Index(string(node), "Allocated resources:"); i >= 0 {
+		fmt.Println(string(node)[i:])
+	}
+	pods, _ := exec.Command("kubectl", "get", "pods", "-A", "-o",
+		"custom-columns=NS:.metadata.namespace,NAME:.metadata.name,CPU:.spec.containers[*].resources.requests.cpu").CombinedOutput()
+	fmt.Println(string(pods))
 	return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
 }
