@@ -167,7 +167,7 @@ func checkPostgresApp(string) error {
 		"--for=jsonpath={.status.sync.status}=Synced",
 	} {
 		out, err := exec.Command("kubectl", "-n", config.NamespaceArgoCD, "wait",
-			"application/devzone-postgres", cond, "--timeout=300s").CombinedOutput()
+			"application/"+applicationName("postgres"), cond, "--timeout=300s").CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
 		}
@@ -184,7 +184,7 @@ func checkApplicationsDeclared(string) error {
 		return fmt.Errorf("list applications: %w", err)
 	}
 	names := strings.Fields(string(out))
-	for _, want := range []string{"devzone-postgres"} {
+	for _, want := range []string{applicationName("postgres")} {
 		found := false
 		for _, n := range names {
 			if n == want {
@@ -196,4 +196,9 @@ func checkApplicationsDeclared(string) error {
 		}
 	}
 	return nil
+}
+
+// applicationName is the Argo CD Application of a service: devzone-<service>.
+func applicationName(service string) string {
+	return "devzone-" + service
 }
