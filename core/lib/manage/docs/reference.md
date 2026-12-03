@@ -621,6 +621,10 @@ devzone workspace argocd app list | app remove <N>
 
 #### GitOps repository and `.devzone/config/argocd.conf`
 
+Set the address on the workstation with `devzone workspace argocd init --repo <address>`. Any HTTPS or SSH repository is accepted; a browser address (`.../tree/<branch>/...`) is normalised: the repository goes in `repo`, the branch in `revision`. GitHub creates the repository only when `gh` is connected and the address points at github.com.
+
+On a first installation of GitLab, devzone writes two Applications to the `apps/` folder of the GitOps repository: `devzone-gitlab` (the official `gitlab` chart, 9.11.16) and `devzone-gitlab-runner` (the official `gitlab-runner` chart, 0.88.2), with their values in `values/`. They are synchronised by hand and never prune. An existing GitLab keeps its wrapper Application (`charts/devzone-gitlab`) until a migration of the runner is validated.
+
 The declarations do not stay in the cluster: they live in a **GitOps repository specific to the user**, which Argo CD follows, and in a **configuration file** of the devzone folder, `.devzone/config/argocd.conf`, in the same form as `.repowarden.conf`:
 
 ```ini
