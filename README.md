@@ -279,6 +279,25 @@ The module files remain the source: `.devzone/secrets/postgres/<projet>.env`, `.
 
 The GitLab Rails secret is kept in `.devzone/secrets/gitlab/rails-secret.yaml` (600) and reapplied on a reinstallation; failing that, if the secret was lost, the summary warns: “GitLab reinstalled: if the browser shows 422, delete the site data of gitlab.localhost”.
 
+## Configuring GitLab
+
+Use this to keep your GitOps repository on the GitLab of your cluster instead of GitHub.
+
+1. Enable the module: `devzone enable gitlab`.
+2. In GitLab (`http://gitlab.localhost:8929`), create a **private** project for your GitOps repository, for example `devzone/devzone-argocd`.
+3. In that project, create a **project access token** with only the `read_repository` scope and the Reporter role. Copy it once: GitLab shows it only at creation.
+4. Store the token in the devzone folder, readable by you only, without printing it:
+
+   ```bash
+   read -rs T && printf '%s' "$T" > .devzone/secrets/gitlab/gitops-token && unset T
+   chmod 600 .devzone/secrets/gitlab/gitops-token
+   ```
+
+   The folder `.devzone/secrets/` is ignored by git: never commit it, never paste the token in a ticket or a chat.
+5. Point devzone at the repository, with the address you use in your browser: `devzone workspace argocd init --repo http://gitlab.localhost:8929/devzone/devzone-argocd.git`.
+
+Argo CD reads the repository from inside the cluster, through the service address `http://gitlab-webservice-default.devzone-gitlab.svc:8181/devzone/devzone-argocd.git`. Your token is only used to read that repository.
+
 ## Connecting to PostgreSQL
 
 The `postgres` module installs a shared PostgreSQL 16 on the devzone cluster: one database and one user per project. All commands are run in the container (`devzone workspace shell`).
