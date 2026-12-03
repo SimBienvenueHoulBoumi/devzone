@@ -68,3 +68,23 @@ func TestCopyFile(t *testing.T) {
 		t.Fatalf("want content, got %q", string(got))
 	}
 }
+
+// Without the devcontainer Dockerfile (devzone-core), the go directive of go.mod
+// gives the version.
+func TestGoVersionOfFallsBackToGoMod(t *testing.T) {
+	repo := t.TempDir()
+	core := filepath.Join(repo, "core")
+	if err := os.MkdirAll(core, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(core, "go.mod"), []byte("module x\n\ngo 1.27\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := goVersionOf(repo, core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "1.27" {
+		t.Fatalf("want 1.27, got %q", got)
+	}
+}
