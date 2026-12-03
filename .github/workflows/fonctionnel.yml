@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -142,7 +142,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -212,7 +212,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -289,7 +289,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -377,7 +377,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -413,7 +413,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
+          ref: v0.1.1
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
