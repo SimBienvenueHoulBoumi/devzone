@@ -38,9 +38,14 @@ jobs:
           install -m 0755 "$tmp/kubectl" "$bin_dir/kubectl"
       - name: Disposable kind cluster
         run: kind create cluster --name devzone-first-install --wait 120s
-      - name: Build devzone
+      - name: Install devzone as a new user does (npm package)
         working-directory: core
-        run: go build -o "${RUNNER_TEMP}/devzone-tools/devzone" ./lib/cmd/devzone
+        run: |
+          set -euo pipefail
+          npm pack --silent >/dev/null
+          prefix="${RUNNER_TEMP}/devzone-npm"
+          npm install -g --prefix "$prefix" ./devzone-*.tgz
+          echo "$prefix/bin" >>"$GITHUB_PATH"
       - name: Scenario (first installation, report)
         working-directory: core
         run: go run ./lib/cmd/devzone-first-install
