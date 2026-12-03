@@ -41,7 +41,11 @@ func heldByArgoCD(d jsonDeps, name string) bool {
 	if name != "gitlab" && name != "postgres" && name != "mysql" {
 		return false
 	}
-	return d.st.Get(name) == "on" && d.st.Get("argocd") == "on"
+	if d.st.Get(name) != "on" {
+		return false
+	}
+	_, code, err := d.run("kubectl", "-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-"+name)
+	return err == nil && code == 0
 }
 
 // serviceDNS returns the in-cluster DNS name of a service module.

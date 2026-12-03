@@ -81,16 +81,6 @@ func (m *module) hookRelease() int {
 
 // catalogArgocdApplicationExists reports whether devzone-<app> Application exists.
 func (m *module) catalogArgocdApplicationExists(app string) bool {
-	data, _ := os.ReadFile(m.state)
-	on := false
-	for _, line := range strings.Split(string(data), "\n") {
-		if strings.TrimSpace(line) == "argocd=on" {
-			on = true
-		}
-	}
-	if !on {
-		return false
-	}
 	res, err := m.kubectl("-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-"+app)
 	return err == nil && res.Code == 0
 }
