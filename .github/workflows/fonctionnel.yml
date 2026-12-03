@@ -44,11 +44,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # base and head of the PR, for the list of changed files
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -77,11 +80,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -138,11 +144,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -208,11 +217,14 @@ jobs:
           git config --global core.autocrlf true
           git config --global core.safecrlf false
       - uses: actions/checkout@v7
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -285,11 +297,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -373,11 +388,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
@@ -409,11 +427,14 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
-      - name: devzone-core (bibliothèque, version figée)
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
         uses: actions/checkout@v7
         with:
           repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.1
+          ref: ${{ steps.core.outputs.ref }}
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
