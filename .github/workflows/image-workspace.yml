@@ -32,20 +32,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
       # The pod CLI binary enters the image through the build context: the Dockerfile
       # copies .devcontainer/ whole, so the binary built here ships with the image (#754).
       - name: Build devzone-pod
-        working-directory: core
+        working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
             CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
           done
       # Public DNS for the runner Docker: its DNS sometimes fails on archive.ubuntu.com (#468)
       - name: Runner Docker DNS
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks ci-dns
       # One retry of the build (#758), as in the publish job below: a corrupt SDKMAN
       # download fails the first attempt now and then, even with a pinned Maven.
@@ -87,13 +98,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
       # The pod CLI binary enters the image through the build context: the Dockerfile
       # copies .devcontainer/ whole, so the binary built here ships with the image (#754).
       - name: Build devzone-pod
-        working-directory: core
+        working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
             CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
