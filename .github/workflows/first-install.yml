@@ -15,6 +15,17 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
@@ -39,7 +50,7 @@ jobs:
       - name: Disposable kind cluster
         run: kind create cluster --name devzone-first-install --wait 120s
       - name: Install devzone as a new user does (npm package)
-        working-directory: core
+        working-directory: devzone-core
         run: |
           set -euo pipefail
           npm pack --silent >/dev/null
@@ -47,7 +58,7 @@ jobs:
           npm install -g --prefix "$prefix" ./devzone-*.tgz
           echo "$prefix/bin" >>"$GITHUB_PATH"
       - name: Scenario (first installation, report)
-        working-directory: core
+        working-directory: devzone-core
         env:
           # gh reads the devzone chart revision from GitHub (read-only token)
           GH_TOKEN: ${{ github.token }}

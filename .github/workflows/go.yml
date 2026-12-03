@@ -1,10 +1,6 @@
-# Go checks of the migration to Go (#358, #710): go vet, gofmt, unit tests, a
-# cross build of ./cmd/devzone (linux, darwin, windows; amd64, arm64) and the
-# 250-line limit of the Go files (devzone-checks layout). The bash
-# entry point is checked by the bats job of fonctionnel.yml, not here. The package
-# job builds the binaries of the npm package (#773) as the publication does:
-# setup-node only, no setup-go, so the Go of the runner may be older than go.mod
-# and build-binaries.sh must select the toolchain by itself.
+# Go checks of devzone's workflow: the checks of the library (vet, gofmt, unit
+# tests, cross build, the 250-line limit, the npm package) run in devzone-core,
+# checked out at the version of go.mod. This job checks the go.mod of devzone.
 name: go
 
 on:
@@ -26,14 +22,25 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
       - name: go vet
-        working-directory: core
+        working-directory: devzone-core
         run: go vet ./lib/cmd/... ./lib/internal/...
       - name: gofmt (a listed file fails the job)
-        working-directory: core
+        working-directory: devzone-core
         run: |
           unformatted="$(gofmt -l lib/cmd lib/internal)"
           if [ -n "$unformatted" ]; then
@@ -41,10 +48,10 @@ jobs:
             exit 1
           fi
       - name: unit tests
-        working-directory: core
+        working-directory: devzone-core
         run: go test ./lib/cmd/... ./lib/internal/... -count=1
       - name: cross build of the binary
-        working-directory: core
+        working-directory: devzone-core
         run: |
           for goos in linux darwin windows; do
             for goarch in amd64 arm64; do
@@ -52,7 +59,7 @@ jobs:
             done
           done
       - name: line limit of the Go files
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks layout
 
   go-windows:
@@ -60,6 +67,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
@@ -67,47 +85,5 @@ jobs:
       # primitives and the workspace commands it drives are tested on the real
       # platform. The fake tools of the shell parity tests are skipped there.
       - name: workspace commands on Windows
-        working-directory: core
+        working-directory: devzone-core
         run: go test ./lib/internal/workspace/ ./lib/internal/command/ -count=1 -timeout 90s
-
-  package:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # Ceiling of the packed package (bytes): measured 11062778 in CI after the
-      # Windows port watcher autostart (ticket #903, +16 KB) plus 10 %, rounded
-      # up to the next thousand (measured with build-binaries.sh and npm pack
-      # --dry-run). The Windows port watcher in Go is the measured cause:
-      # 9379707 -> 9777216 bytes packed when it was ported; see contributing.md
-      MAX_PACKED: 12170000
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - name: build the six binaries (prepack script)
-        working-directory: core
-        run: go run ./lib/cmd/devzone-build/...
-      - name: package contents and size (npm pack --dry-run)
-        working-directory: core
-        run: |
-          npm pack --dry-run --json --ignore-scripts > "$RUNNER_TEMP/pack.json"
-          node -e '
-            const pack = JSON.parse(require("fs").readFileSync(process.argv[1]))[0];
-            const paths = pack.files.map((f) => f.path);
-            const want = ["SHA256SUMS", "devzone-linux-amd64", "devzone-linux-arm64",
-              "devzone-darwin-amd64", "devzone-darwin-arm64",
-              "devzone-windows-amd64.exe", "devzone-windows-arm64.exe"].map((n) => "bin/" + n);
-            const missing = want.filter((p) => !paths.includes(p));
-            if (missing.length > 0) { console.error("missing from the package: " + missing.join(" ")); process.exit(1); }
-            const max = Number(process.env.MAX_PACKED);
-            console.log("package: " + paths.length + " files, " + pack.size + " bytes packed, " + pack.unpackedSize + " unpacked");
-            if (pack.size > max) { console.error("package too big: " + pack.size + " > " + max); process.exit(1); }
-          ' "$RUNNER_TEMP/pack.json"
-      - name: the linux-amd64 binary prints the version of package.json
-        working-directory: core
-        run: |
-          expected="$(node -p 'require("./package.json").version')"
-          actual="$(bin/devzone-linux-amd64 --version)"
-          echo "package.json: $expected, binary: $actual"
-          [ "$actual" = "$expected" ]

@@ -1,5 +1,5 @@
 # Pod-workspace tests on kind (#869). Job fonctionnel: builds the workspace
-# image, loads it into kind, installs core/charts/devzone-workspace and exercises
+# image, loads it into kind, installs devzone-core/charts/devzone-workspace and exercises
 # devzone workspace start|status|stop plus a module command. Job cli: keeps the
 # host CLI checks and runs the same kind pod scenario. Job windows: keeps line
 # endings and npm shim checks; pod-on-kind is not runnable on windows-latest
@@ -12,8 +12,8 @@
 # runs on every PR (no paths filter: the summary must always exist); the
 # changements job decides by path: fonctionnel, cli, windows and ia-arm64 (about
 # ten minutes each, 15 for windows) only run when the PR touches the container,
-# the tests, the CLI, .gitattributes or package.json (core/lib/manage/test/ci-container.sh);
-# a docs-only PR does not wait. Job bats: bats core/lib/manage/test/ (unit tests) on every
+# the tests, the CLI, .gitattributes or package.json (devzone-core/lib/manage/test/ci-container.sh);
+# a docs-only PR does not wait. Job bats: bats devzone-core/lib/manage/test/ (unit tests) on every
 # PR, with no path decision (a test can read the docs or a workflow), on ubuntu
 # and on macOS with the system bash 3.2 (host scripts). tests-conteneur passes
 # when bats passed and the four others passed, or did not have to run; a failure
@@ -44,6 +44,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # base and head of the PR, for the list of changed files
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - name: Changed files touching the container, the tests or the CLI
         id: detection
         env:
@@ -54,7 +65,7 @@ jobs:
             pull_request)
               git diff --name-only "$BASE...$TETE" >changes.txt
               cat changes.txt
-              tester="$(cd core && go run ./lib/cmd/devzone-checks/... a-tester <../changes.txt)"
+              tester="$(cd devzone-core && go run ./lib/cmd/devzone-checks/... a-tester <../changes.txt)"
               ;;
             push) tester=false ;; # develop and main: already tested by the PR, bats only
             *) tester=true ;;     # by hand: everything runs
@@ -69,11 +80,22 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
       - name: Runner Docker DNS
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks ci-dns
       - name: Install kind, kubectl, helm
         shell: bash
@@ -112,7 +134,7 @@ jobs:
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-fonctionnel
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-pod-test/...
 
   cli:
@@ -122,11 +144,22 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
       - name: Runner Docker DNS
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks ci-dns
       - name: Install kind, kubectl, helm
         shell: bash
@@ -163,12 +196,12 @@ jobs:
           install -m 0755 "$tmp/linux-${arch}/helm" "$bin_dir/helm"
           rm -rf "$tmp"
       - name: CLI terminal checks (no container mode)
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-cli-test/...
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-cli
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-pod-test/...
 
   windows:
@@ -184,13 +217,24 @@ jobs:
           git config --global core.autocrlf true
           git config --global core.safecrlf false
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       # Go builds the packaged binary (prepack) and resolves the Go program (#884)
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
-      - name: Windows tests (core/lib/cmd/devzone-windows-test)
+      - name: Windows tests (devzone-core/lib/cmd/devzone-windows-test)
         shell: bash
-        run: cd core && go run ./lib/cmd/devzone-windows-test/...
+        run: cd devzone-core && go run ./lib/cmd/devzone-windows-test/...
       - name: Pod-on-kind not runnable on Windows runners
         shell: bash
         run: |
@@ -203,7 +247,7 @@ jobs:
       - name: The devzone command through the npm .cmd shim (like a user)
         shell: cmd
         run: |
-          cd core || exit /b 1
+          cd devzone-core || exit /b 1
           node -p "require(process.argv[1]).version" %CD%\package.json > %RUNNER_TEMP%\version.txt || exit /b 1
           set /p VERSION=<%RUNNER_TEMP%\version.txt
           call npm pack --silent --pack-destination %RUNNER_TEMP% || exit /b 1
@@ -253,6 +297,17 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -262,7 +317,7 @@ jobs:
       # State writes (enable ai) are a Go pod command: provide the binary as in
       # the bats jobs, so this real arm64 host run does not need a shell fallback
       - name: Go binary of the pod for the arm64 host
-        working-directory: core
+        working-directory: devzone-core
         run: go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
       - name: devzone enable ai, then claude --version and opencode --version
         env:
@@ -310,7 +365,7 @@ jobs:
       - name: Pod workspace on kind (start/status/stop + module)
         env:
           DEVZONE_KIND_CLUSTER: devzone-ci-arm64
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-pod-test/...
 
   # Bats tests were ported to Go (#1084); the job is kept as a fast no-op so
@@ -333,19 +388,30 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - name: english check (Go)
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks english
       - name: names check (files and folders in English, #716)
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks names
       # helm is installed on the runner: lint and render of each chart, wrapper
       # dependency pulled anonymously (OCI)
       - name: charts convention (devzone-checks charts)
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks charts
       - name: utf8 variables (devzone-checks utf8)
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks/... utf8
 
   # Summary required to merge (requiredChecks): always run, never "skipped"
@@ -361,6 +427,17 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+      - name: version de devzone-core (go.mod, source unique)
+        id: core
+        run: echo "ref=$(grep -E '^require github.com/SimBienvenueHoulBoumi/devzone-core ' go.mod | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: devzone-core (bibliothèque, version lue dans go.mod)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       # Bats jobs that never got a runner (cancelled after about 15 minutes, no
       # step): says so and gives the rerun command. Exits 0 and changes no verdict
       - name: Diagnostic of jobs that never started
@@ -369,7 +446,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks/... diagnostic "$REPO" "$RUN_ID"
       - name: Container tests passed, or not needed
         env:
@@ -380,5 +457,5 @@ jobs:
           WINDOWS: ${{ needs.windows.result }}
           IA_ARM64: ${{ needs.ia-arm64.result }}
           BATS: ${{ needs.bats.result }}
-        working-directory: core
+        working-directory: devzone-core
         run: go run ./lib/cmd/devzone-checks/... synthese "$TESTER" "$CHANGEMENTS" "$FONCTIONNEL" "$CLI" "$WINDOWS" "$IA_ARM64" "$BATS"

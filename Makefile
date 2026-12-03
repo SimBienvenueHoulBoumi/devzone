@@ -19,13 +19,13 @@ help: ## Lists the commands
 	@echo "✖ make $@ does not exist (make up, shell, stop, down, rebuild and status were removed): use devzone workspace start|shell|stop|status" >&2; exit 1
 
 test-fonctionnel: hors-conteneur ## Functional tests: isolated devzone, built then removed (5 to 10 min)
-	@cd core && go run ./lib/cmd/devzone-pod-test/...
+	@go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-pod-test
 
 test-cli: hors-conteneur ## CLI tests in a real terminal: isolated devzone, then removed (10 to 15 min)
-	@cd core && go run ./lib/cmd/devzone-cli-test/...
+	@go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-cli-test
 
 desinstaller: hors-conteneur ## Removes Kubernetes objects of this devzone instance, after confirmation
-	@bash core/lib/manage/devzone uninstall
+	@bash "$$(go list -m -f '{{.Dir}}' github.com/SimBienvenueHoulBoumi/devzone-core)/lib/manage/devzone" uninstall
 
 uninstall: hors-conteneur ## Removes Kubernetes objects of this devzone instance, after confirmation (alias of the remove target)
-	@bash core/lib/manage/devzone uninstall
+	@bash "$$(go list -m -f '{{.Dir}}' github.com/SimBienvenueHoulBoumi/devzone-core)/lib/manage/devzone" uninstall

@@ -20,11 +20,7 @@ charts/devzone-gitlab/charts/
 /.devcontainer/bin/
 /dist/
 
-# Core dumps written at the root of a worktree by a crashed process; a future
-# core/ folder of the repository stays trackable.
-/core
+# Core dumps written at the root of a worktree by a crashed process.
 /core.[0-9]*
-!/core/
 
 # Binaries of the npm package, built by prepack (not versioned)
-/core/bin/
