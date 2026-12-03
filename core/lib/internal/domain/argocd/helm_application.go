@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 )
 
 // HelmApplication is an Argo CD Application reading a chart from a chart
@@ -28,7 +30,7 @@ func RenderHelmApplication(w io.Writer, app HelmApplication) error {
 		return fmt.Errorf("helm application %q: name, namespace, repository, chart, version and release are required", app.Name)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: %s\n  namespace: argocd\n", app.Name)
+	fmt.Fprintf(&b, "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: %s\n  namespace: "+config.NamespaceArgoCD+"\n", app.Name)
 	b.WriteString("  labels:\n    app.kubernetes.io/managed-by: devzone\n    devzone.io/kind: service\n")
 	b.WriteString("  # Deleting this Application keeps the service and its data: no finalizer.\n")
 	b.WriteString("spec:\n  project: default\n  sources:\n")
