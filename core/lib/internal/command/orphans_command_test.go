@@ -35,6 +35,14 @@ func TestOrphansListsObjectsAbsentFromTheApplication(t *testing.T) {
 	}
 }
 
+// TestOrphansNeverListVolumes checks that the claims of a StatefulSet are not
+// listed: they come from its volumeClaimTemplates and hold the data.
+func TestOrphansNeverListVolumes(t *testing.T) {
+	if strings.Contains(orphanKinds, "persistentvolumeclaims") {
+		t.Fatal("volumes must never be proposed as orphans")
+	}
+}
+
 func TestOrphansRefusesWithoutApplication(t *testing.T) {
 	var out, errOut bytes.Buffer
 	if code := orphansCommand(&cli.Context{Out: &out, Err: &errOut, Runner: fake.New()}); code != 2 {
