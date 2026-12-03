@@ -13,6 +13,14 @@ func main() {
 		die(err.Error())
 	}
 	repoRoot := filepath.Dir(coreRoot)
+	// npm postpack runs "clean": the copies of the root files made for the
+	// package are removed, so core/ does not keep duplicates of the root.
+	if len(os.Args) > 1 && os.Args[1] == "clean" {
+		if err := cleanRootFiles(coreRoot); err != nil {
+			die(err.Error())
+		}
+		return
+	}
 
 	want, err := readGoVersion(filepath.Join(repoRoot, ".devcontainer", "Dockerfile"))
 	if err != nil {
