@@ -108,9 +108,10 @@ func checkNoLegacy(work string) error {
 	return nil
 }
 
-// enableArgoCD runs the module activation a new user runs, in the new folder.
+// enableArgoCD runs, on the workstation, the command workspace start runs to
+// install Argo CD ("devzone enable" is a pod command, refused on the host).
 func enableArgoCD(work string) error {
-	cmd := exec.Command("devzone", "enable", "argocd")
+	cmd := exec.Command("devzone", "workspace", "services", "enable", "argocd")
 	cmd.Dir = filepath.Join(work, "mon-devzone")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	return cmd.Run()
