@@ -13,8 +13,9 @@ import (
 )
 
 // orphanKinds are the kinds a release creates and that a removed definition
-// leaves behind in its namespace.
-const orphanKinds = "deployments,statefulsets,services,configmaps,serviceaccounts,roles,rolebindings,persistentvolumeclaims,jobs"
+// leaves behind in its namespace. Volumes are never listed: the claims of a
+// StatefulSet come from its volumeClaimTemplates and hold the data.
+const orphanKinds = "deployments,statefulsets,services,configmaps,serviceaccounts,roles,rolebindings,jobs"
 
 // orphansCommand implements "devzone orphans <application> [--context CTX]":
 // it reads only, lists the objects of the release that the Application no
