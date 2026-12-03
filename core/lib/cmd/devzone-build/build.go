@@ -78,6 +78,16 @@ func copyFile(src, dst string, mode fs.FileMode) error {
 	return err
 }
 
+// cleanRootFiles removes the copies that copyRootFiles made in coreRoot.
+func cleanRootFiles(coreRoot string) error {
+	for _, name := range rootEntries {
+		if err := os.RemoveAll(filepath.Join(coreRoot, name)); err != nil {
+			return fmt.Errorf("remove %s: %w", name, err)
+		}
+	}
+	return nil
+}
+
 func buildAll(coreRoot string) error {
 	outDir := filepath.Join(coreRoot, "bin")
 	if err := os.RemoveAll(outDir); err != nil {

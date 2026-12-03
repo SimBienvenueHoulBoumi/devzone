@@ -25,3 +25,6 @@ charts/devzone-gitlab/charts/
 /core
 /core.[0-9]*
 !/core/
+
+# Binaries of the npm package, built by prepack (not versioned)
+/core/bin/
