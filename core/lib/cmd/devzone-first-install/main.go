@@ -40,6 +40,9 @@ func main() {
 		{"enable argocd", enableArgoCD},
 		{"argocd server ready", checkArgoCDReady},
 		{"no helm release except argocd", checkOnlyArgoHelm},
+		{"enable postgres", enablePostgres},
+		{"postgres application healthy", checkPostgresApp},
+		{"applications declared in argocd", checkApplicationsDeclared},
 	}
 	failed := 0
 	for _, s := range steps {
@@ -143,6 +146,53 @@ func checkOnlyArgoHelm(string) error {
 	for _, r := range releases {
 		if r.Name != "argocd" {
 			return fmt.Errorf("unexpected helm release %q", r.Name)
+		}
+	}
+	return nil
+}
+
+// enablePostgres runs, on the workstation, the command that declares postgres
+// as an Argo CD Application.
+func enablePostgres(work string) error {
+	cmd := exec.Command("devzone", "workspace", "services", "enable", "postgres")
+	cmd.Dir = filepath.Join(work, "mon-devzone")
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	return cmd.Run()
+}
+
+// checkPostgresApp waits until the postgres Application is Synced and Healthy.
+func checkPostgresApp(string) error {
+	for _, cond := range []string{
+		"--for=jsonpath={.status.health.status}=Healthy",
+		"--for=jsonpath={.status.sync.status}=Synced",
+	} {
+		out, err := exec.Command("kubectl", "-n", config.NamespaceArgoCD, "wait",
+			"application/devzone-postgres", cond, "--timeout=300s").CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+		}
+	}
+	return nil
+}
+
+// checkApplicationsDeclared checks that the services of the scenario are
+// declared as Argo CD Applications.
+func checkApplicationsDeclared(string) error {
+	out, err := exec.Command("kubectl", "-n", config.NamespaceArgoCD, "get",
+		"applications", "-o", "jsonpath={.items[*].metadata.name}").Output()
+	if err != nil {
+		return fmt.Errorf("list applications: %w", err)
+	}
+	names := strings.Fields(string(out))
+	for _, want := range []string{"devzone-postgres"} {
+		found := false
+		for _, n := range names {
+			if n == want {
+				found = true
+			}
+		}
+		if !found {
+			return fmt.Errorf("application %s not declared (found: %s)", want, strings.Join(names, " "))
 		}
 	}
 	return nil
