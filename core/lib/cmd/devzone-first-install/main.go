@@ -40,6 +40,7 @@ func main() {
 		{"enable argocd", enableArgoCD},
 		{"argocd server ready", checkArgoCDReady},
 		{"no helm release except argocd", checkOnlyArgoHelm},
+		{"start the workspace", startWorkspace},
 		{"enable postgres", enablePostgres},
 		{"postgres application healthy", checkPostgresApp},
 		{"applications declared in argocd", checkApplicationsDeclared},
@@ -201,4 +202,13 @@ func checkApplicationsDeclared(string) error {
 // applicationName is the Argo CD Application of a service: devzone-<service>.
 func applicationName(service string) string {
 	return "devzone-" + service
+}
+
+// startWorkspace runs, on the workstation, the command that starts the
+// workspace pod; postgres is enabled only once the pod runs.
+func startWorkspace(work string) error {
+	cmd := exec.Command("devzone", "workspace", "start")
+	cmd.Dir = filepath.Join(work, "mon-devzone")
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	return cmd.Run()
 }
