@@ -162,6 +162,7 @@ func TestStatusModules(t *testing.T) {
 	t.Run("held by argocd", func(t *testing.T) {
 		_, script, stateFile, r := statusFixture(t)
 		writeJSONFile(t, stateFile, "mysql=on\nargocd=on\n")
+		presentApplications(r.responses, "mysql")
 		r.program(nil, 0, "", script, "argocd", "status")
 		r.program(nil, 0, "", script, "mysql", "status")
 		contains(t, runStatusText(t, r), "                    tenu par Argo CD : Application devzone-mysql")

@@ -29,6 +29,10 @@ func (r stubRunner) Run(_ context.Context, name string, args []string, opts exec
 		key += "\x00" + strings.Join(opts.Env, "\x00")
 	}
 	res, ok := r.responses[key]
+	if !ok && name == "kubectl" && strings.Contains(strings.Join(args, " "), "application.argoproj.io") {
+		// an Application not programmed by the test is absent from the cluster
+		return exec.Result{Code: 1, Stderr: []byte("Error from server (NotFound): not found")}, nil
+	}
 	if !ok {
 		r.t.Fatalf("unexpected command: %s %v env=%v", name, args, opts.Env)
 		return exec.Result{}, fmt.Errorf("unexpected command")
@@ -119,4 +123,13 @@ func firstJSONDiff(want, got string) string {
 		}
 	}
 	return ""
+}
+
+// presentApplications programs the cluster to answer that the Applications
+// devzone-<name> exist: the held-by-Argo-CD decision reads the cluster.
+func presentApplications(responses map[string]exec.Result, names ...string) {
+	for _, n := range names {
+		args := []string{"-n", config.NamespaceArgoCD, "get", "application.argoproj.io", "devzone-" + n}
+		responses["kubectl\x00"+strings.Join(args, "\x00")] = exec.Result{}
+	}
 }
