@@ -15,6 +15,14 @@ func PackageRoot() string { return packageRoot() }
 // packageRoot returns the folder holding charts/ and package.json, searched
 // from the binary like the bash entry point does for its chart_path.
 func packageRoot() string {
+	// The bash entry runs a copy of the binary from the cache: it gives the
+	// package through DEVZONE_BASH_ENTRY = <package>/lib/manage/devzone.
+	if entry := os.Getenv("DEVZONE_BASH_ENTRY"); entry != "" {
+		pkg := filepath.Dir(filepath.Dir(filepath.Dir(entry)))
+		if _, err := os.Stat(filepath.Join(pkg, "charts")); err == nil {
+			return pkg
+		}
+	}
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Dir(exe)
 		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
