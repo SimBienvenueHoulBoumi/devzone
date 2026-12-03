@@ -32,9 +32,9 @@ func main() {
 	}
 	defer os.RemoveAll(work)
 	steps := []step{
-		{"installation neuve dans un dossier vide", firstInstall},
-		{"disposition attendue", checkLayout},
-		{"aucun fichier de l'ancienne disposition", checkNoLegacy},
+		{"first installation in an empty folder", firstInstall},
+		{"expected layout", checkLayout},
+		{"no file of the old layout", checkNoLegacy},
 	}
 	failed := 0
 	for _, s := range steps {
@@ -48,7 +48,7 @@ func main() {
 		}
 		fmt.Printf("✔ %s (%s)\n", s.name, d)
 	}
-	fmt.Printf("\nRésultat : %d étape(s), %d en échec\n", len(steps), failed)
+	fmt.Printf("\nResult: %d step(s), %d failed\n", len(steps), failed)
 	if failed > 0 {
 		os.Exit(1)
 	}
