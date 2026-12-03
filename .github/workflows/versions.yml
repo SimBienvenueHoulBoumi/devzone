@@ -62,14 +62,6 @@ jobs:
     env:
       DRY_RUN: ${{ inputs.dry_run }}
     steps:
-      - name: devzone-core (bibliothèque, version figée)
-        uses: actions/checkout@v7
-        with:
-          repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
-          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
-          path: devzone-core
-          persist-credentials: false
       # The App token only exists when the comparison finds a package or an image
       # tool behind: so the checkout uses the default token, without keeping its
       # credentials, then the remote is rewritten with the App token before
@@ -78,6 +70,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # ticket branches and full histories
+      - name: devzone-core (bibliothèque, version figée)
+        uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: v0.1.0
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: devzone-core
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'

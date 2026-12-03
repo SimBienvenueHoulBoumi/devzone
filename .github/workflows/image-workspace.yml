@@ -29,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -36,9 +39,6 @@ jobs:
           ref: v0.1.0
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -92,6 +92,9 @@ jobs:
       # Image tag: version without the v (vX.Y.Z -> X.Y.Z), also pushed as latest
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -99,9 +102,6 @@ jobs:
           ref: v0.1.0
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:

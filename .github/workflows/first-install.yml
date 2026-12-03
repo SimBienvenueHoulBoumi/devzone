@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v7
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -22,7 +23,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      - uses: actions/checkout@v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'

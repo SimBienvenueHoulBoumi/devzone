@@ -41,6 +41,9 @@ jobs:
     outputs:
       tester: ${{ steps.detection.outputs.tester }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # base and head of the PR, for the list of changed files
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -49,9 +52,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # base and head of the PR, for the list of changed files
       - name: Changed files touching the container, the tests or the CLI
         id: detection
         env:
@@ -76,6 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v7
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -84,7 +85,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      - uses: actions/checkout@v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
@@ -137,6 +137,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v7
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -145,7 +146,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      - uses: actions/checkout@v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
@@ -201,6 +201,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      # Windows workstation settings; before the checkout, otherwise the copy is already made
+      - name: Checkout with core.autocrlf true (like a Windows workstation)
+        shell: cmd
+        run: |
+          git config --global core.autocrlf true
+          git config --global core.safecrlf false
+      - uses: actions/checkout@v7
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -209,13 +216,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      # Windows workstation settings; before the checkout, otherwise the copy is already made
-      - name: Checkout with core.autocrlf true (like a Windows workstation)
-        shell: cmd
-        run: |
-          git config --global core.autocrlf true
-          git config --global core.safecrlf false
-      - uses: actions/checkout@v7
       # Go builds the packaged binary (prepack) and resolves the Go program (#884)
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -284,6 +284,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v7
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -292,7 +293,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -360,14 +360,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: devzone-core (bibliothèque, version figée)
-        uses: actions/checkout@v7
-        with:
-          repository: SimBienvenueHoulBoumi/devzone-core
-          ref: v0.1.0
-          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
-          path: devzone-core
-          persist-credentials: false
       - name: Bats migrated to Go
         run: echo "bats tests migrated to Go; nothing to run"
 
@@ -378,6 +370,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -385,9 +380,6 @@ jobs:
           ref: v0.1.0
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
           persist-credentials: false
       - name: english check (Go)
         working-directory: devzone-core
@@ -416,6 +408,7 @@ jobs:
       contents: read
       actions: read
     steps:
+      - uses: actions/checkout@v7
       - name: devzone-core (bibliothèque, version figée)
         uses: actions/checkout@v7
         with:
@@ -424,7 +417,6 @@ jobs:
           token: ${{ secrets.DEVZONE_CORE_TOKEN }}
           path: devzone-core
           persist-credentials: false
-      - uses: actions/checkout@v7
       # Bats jobs that never got a runner (cancelled after about 15 minutes, no
       # step): says so and gives the rerun command. Exits 0 and changes no verdict
       - name: Diagnostic of jobs that never started
