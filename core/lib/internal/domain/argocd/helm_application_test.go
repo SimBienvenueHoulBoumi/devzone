@@ -14,7 +14,7 @@ func TestRenderHelmApplicationNeverPrunes(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := b.String()
-	for _, want := range []string{"chart: gitlab", "targetRevision: 9.11.16", "releaseName: gitlab",
+	for _, want := range []string{"namespace: devzone-argocd", "chart: gitlab", "targetRevision: 9.11.16", "releaseName: gitlab",
 		"- $values/values/gitlab.yaml", "ref: values", "PruneLast=true"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q:\n%s", want, out)
