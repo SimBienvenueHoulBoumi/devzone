@@ -46,6 +46,9 @@ func splitGitLabFiles(wrapperValues, namespace, valuesRepo string) (map[string]s
 	}); err != nil {
 		return nil, err
 	}
+	// The upgrade check is a pre-upgrade hook that Argo CD also runs on a first
+	// installation, where the chart-info ConfigMap it needs does not exist yet.
+	gitlabValues += "upgradeCheck:\n  enabled: false\n"
 	return map[string]string{
 		"values/gitlab.yaml":              gitlabValues,
 		"values/gitlab-runner.yaml":       runnerValues,

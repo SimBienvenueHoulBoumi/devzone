@@ -33,6 +33,9 @@ func TestSplitGitLabFilesUsesOfficialChartsAndCutValues(t *testing.T) {
 	if !strings.Contains(files["values/gitlab.yaml"], "gitlab-runner:\n  install: false") {
 		t.Fatal("the bundled runner must stay disabled in the GitLab chart")
 	}
+	if !strings.Contains(files["values/gitlab.yaml"], "upgradeCheck:\n  enabled: false\n") {
+		t.Fatal("first installation must disable the upgrade check hook")
+	}
 	if !strings.Contains(files["values/gitlab-runner.yaml"], "runners:") {
 		t.Fatal("runner values lack the runners block")
 	}
