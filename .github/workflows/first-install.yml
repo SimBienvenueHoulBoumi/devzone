@@ -1,0 +1,49 @@
+# First installation as a new user, on a disposable kind cluster (#1047).
+# Manual only (workflow_dispatch): nothing runs on pull requests or pushes.
+# The scenario refuses any kubectl context other than its own kind cluster.
+name: first-install
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  first-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+      - name: Install kind, kubectl
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin_dir="${RUNNER_TEMP}/devzone-tools"
+          mkdir -p "$bin_dir"
+          echo "$bin_dir" >>"$GITHUB_PATH"
+          tmp="$(mktemp -d)"
+          kind_version=0.33.0
+          kind_sha=aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+          curl -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/v${kind_version}/kind-linux-amd64" -o "$tmp/kind"
+          echo "$kind_sha  $tmp/kind" | sha256sum -c --quiet
+          install -m 0755 "$tmp/kind" "$bin_dir/kind"
+          kubectl_version=v1.37.3
+          curl -fsSL "https://dl.k8s.io/release/${kubectl_version}/bin/linux/amd64/kubectl" -o "$tmp/kubectl"
+          curl -fsSL "https://dl.k8s.io/release/${kubectl_version}/bin/linux/amd64/kubectl.sha256" -o "$tmp/kubectl.sha256"
+          echo "$(cat "$tmp/kubectl.sha256")  $tmp/kubectl" | sha256sum -c --quiet
+          install -m 0755 "$tmp/kubectl" "$bin_dir/kubectl"
+      - name: Disposable kind cluster
+        run: kind create cluster --name devzone-first-install --wait 120s
+      - name: Build devzone
+        working-directory: core
+        run: go build -o "${RUNNER_TEMP}/devzone-tools/devzone" ./lib/cmd/devzone
+      - name: Scenario (first installation, report)
+        working-directory: core
+        run: go run ./lib/cmd/devzone-first-install
+      - name: Delete the disposable cluster
+        if: always()
+        run: kind delete cluster --name devzone-first-install
