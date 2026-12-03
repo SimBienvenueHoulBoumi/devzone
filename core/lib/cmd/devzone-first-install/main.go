@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/SimBienvenueHoulBoumi/devzone/lib/internal/framework/config"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -117,7 +118,7 @@ func enableArgoCD(work string) error {
 
 // checkArgoCDReady waits for the Argo CD server deployment of its namespace.
 func checkArgoCDReady(string) error {
-	out, err := exec.Command("kubectl", "-n", "devzone-argocd", "rollout", "status",
+	out, err := exec.Command("kubectl", "-n", config.NamespaceArgoCD, "rollout", "status",
 		"deployment/argocd-server", "--timeout=300s").CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
