@@ -44,8 +44,19 @@ type module struct {
 
 // chartPath returns the chart folder of a service in the shipped code tree,
 // not under the instance root that only holds state and workspace secrets.
+// The chart is shipped with the installed package, not with the user's folder:
+// the bash entry (DEVZONE_BASH_ENTRY = <package>/lib/manage/devzone) gives the
+// package root. Without it, or when the package has no such chart, the chart is
+// looked up next to the code root as before.
 func (m *module) chartPath(svc string) string {
-	return filepath.Join(filepath.Dir(m.codeRoot), "charts", "devzone-"+svc)
+	name := "devzone-" + svc
+	if entry := os.Getenv("DEVZONE_BASH_ENTRY"); entry != "" {
+		pkg := filepath.Dir(filepath.Dir(filepath.Dir(entry)))
+		if info, err := os.Stat(filepath.Join(pkg, "charts", name)); err == nil && info.IsDir() {
+			return filepath.Join(pkg, "charts", name)
+		}
+	}
+	return filepath.Join(filepath.Dir(m.codeRoot), "charts", name)
 }
 
 // refuse prints the module refusal message and returns code 2.
