@@ -96,7 +96,7 @@ func checkWindowsPath(s *suite, tmp, version string) {
 		fmt.Println("  ○ skipped (outside Windows: no cygpath)")
 		return
 	}
-	npmScript := filepath.Join(tmp, "npm", "node_modules", "devzone", "lib", "manage", "devzone")
+	npmScript := filepath.Join(tmp, "npm", "node_modules", "devzone-core", "lib", "manage", "devzone")
 	winScript, err := exec.Command(cygpath, "-u", npmScript).Output()
 	if err != nil {
 		s.ko("Windows path: cygpath", string(winScript))
