@@ -22,7 +22,7 @@ func main() {
 		return
 	}
 
-	want, err := readGoVersion(filepath.Join(repoRoot, ".devcontainer", "Dockerfile"))
+	want, err := goVersionOf(repoRoot, coreRoot)
 	if err != nil {
 		die(err.Error())
 	}

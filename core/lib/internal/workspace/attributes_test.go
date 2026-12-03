@@ -48,7 +48,7 @@ func lfRuleMatches(pattern, path string) bool {
 // core.autocrlf writes CRLF bytes in golden files and embedded data, which the
 // golden comparison and the binaries built there then see.
 func TestGitattributesKeepsReferencesLF(t *testing.T) {
-	root := filepath.Join("..", "..", "..", "..")
+	root := repoRootWithAttributes(t)
 	data, err := os.ReadFile(filepath.Join(root, ".gitattributes"))
 	if err != nil {
 		t.Fatal(err)
@@ -103,5 +103,26 @@ func TestGitattributesKeepsReferencesLF(t *testing.T) {
 	}
 	if found == 0 {
 		t.Fatal("no reference file found: the check would cover nothing")
+	}
+}
+
+// repoRootWithAttributes returns the nearest folder above the test that holds a
+// .gitattributes file: the root of the devzone repository, or the root of
+// devzone-core when core/ is checked out alone.
+func repoRootWithAttributes(t *testing.T) string {
+	t.Helper()
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, ".gitattributes")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatal("no .gitattributes above the test")
+		}
+		dir = parent
 	}
 }

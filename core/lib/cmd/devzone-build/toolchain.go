@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -27,6 +28,31 @@ func readGoVersion(dockerfilePath string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("no ARG GO_VERSION in %s", dockerfilePath)
+}
+
+// goVersionOf returns the Go version to build with: the ARG GO_VERSION of the
+// devcontainer Dockerfile when the repository has one, else the go directive of
+// core/go.mod, so that core/ builds alone (devzone-core).
+func goVersionOf(repoRoot, coreRoot string) (string, error) {
+	dockerfile := filepath.Join(repoRoot, ".devcontainer", "Dockerfile")
+	if _, err := os.Stat(dockerfile); err == nil {
+		return readGoVersion(dockerfile)
+	}
+	return readGoModVersion(filepath.Join(coreRoot, "go.mod"))
+}
+
+// readGoModVersion returns the go directive of a go.mod file.
+func readGoModVersion(goMod string) (string, error) {
+	data, err := os.ReadFile(goMod)
+	if err != nil {
+		return "", fmt.Errorf("%s not found (the Go version is read there)", goMod)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if fields := strings.Fields(line); len(fields) == 2 && fields[0] == "go" {
+			return fields[1], nil
+		}
+	}
+	return "", fmt.Errorf("no go directive in %s", goMod)
 }
 
 func selectToolchain(want string) error {
