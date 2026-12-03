@@ -20,7 +20,8 @@
     "devzone": "lib/manage/devzone"
   },
   "scripts": {
-    "prepack": "go run ./lib/cmd/devzone-build/..."
+    "prepack": "go run ./lib/cmd/devzone-build/...",
+    "postpack": "go run ./lib/cmd/devzone-build/... clean"
   },
   "files": [
     "bin/",
