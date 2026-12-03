@@ -5,6 +5,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -32,9 +33,12 @@ func main() {
 	}
 	defer os.RemoveAll(work)
 	steps := []step{
-		{"installation neuve dans un dossier vide", firstInstall},
-		{"disposition attendue", checkLayout},
-		{"aucun fichier de l'ancienne disposition", checkNoLegacy},
+		{"first installation in an empty folder", firstInstall},
+		{"expected layout", checkLayout},
+		{"no file of the old layout", checkNoLegacy},
+		{"enable argocd", enableArgoCD},
+		{"argocd server ready", checkArgoCDReady},
+		{"no helm release except argocd", checkOnlyArgoHelm},
 	}
 	failed := 0
 	for _, s := range steps {
@@ -48,7 +52,7 @@ func main() {
 		}
 		fmt.Printf("✔ %s (%s)\n", s.name, d)
 	}
-	fmt.Printf("\nRésultat : %d étape(s), %d en échec\n", len(steps), failed)
+	fmt.Printf("\nResult: %d step(s), %d failed\n", len(steps), failed)
 	if failed > 0 {
 		os.Exit(1)
 	}
@@ -98,6 +102,45 @@ func checkNoLegacy(work string) error {
 	for _, rel := range []string{".argocd.conf", ".devzone.modules", ".password", "workspace"} {
 		if _, err := os.Stat(filepath.Join(folder, rel)); err == nil {
 			return fmt.Errorf("legacy %s created", rel)
+		}
+	}
+	return nil
+}
+
+// enableArgoCD runs the module activation a new user runs, in the new folder.
+func enableArgoCD(work string) error {
+	cmd := exec.Command("devzone", "enable", "argocd")
+	cmd.Dir = filepath.Join(work, "mon-devzone")
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	return cmd.Run()
+}
+
+// checkArgoCDReady waits for the Argo CD server deployment of its namespace.
+func checkArgoCDReady(string) error {
+	out, err := exec.Command("kubectl", "-n", "devzone-argocd", "rollout", "status",
+		"deployment/argocd-server", "--timeout=300s").CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+// checkOnlyArgoHelm checks that the only helm release is argocd itself: the
+// services must come from Argo CD Applications, not from helm.
+func checkOnlyArgoHelm(string) error {
+	out, err := exec.Command("helm", "list", "-A", "-o", "json").Output()
+	if err != nil {
+		return fmt.Errorf("helm list: %w", err)
+	}
+	var releases []struct {
+		Name string `json:"name"`
+	}
+	if err := json.Unmarshal(out, &releases); err != nil {
+		return fmt.Errorf("helm list output: %w", err)
+	}
+	for _, r := range releases {
+		if r.Name != "argocd" {
+			return fmt.Errorf("unexpected helm release %q", r.Name)
 		}
 	}
 	return nil
