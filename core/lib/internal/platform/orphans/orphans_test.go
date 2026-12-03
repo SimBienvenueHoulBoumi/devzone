@@ -26,10 +26,10 @@ func TestFindSortsByKindThenName(t *testing.T) {
 
 func TestReportNamesEachObject(t *testing.T) {
 	out := Report("gitlab", []Object{{"Deployment", "gitlab-gitlab-runner"}})
-	if !strings.Contains(out, "Deployment/gitlab-gitlab-runner") || !strings.Contains(out, "1 objet(s)") {
+	if !strings.Contains(out, "Deployment/gitlab-gitlab-runner") || !strings.Contains(out, "1 orphan object(s)") {
 		t.Fatalf("report = %q", out)
 	}
-	if !strings.Contains(Report("gitlab", nil), "aucun objet orphelin") {
+	if !strings.Contains(Report("gitlab", nil), "no orphan object") {
 		t.Fatal("empty report misses the good news")
 	}
 }

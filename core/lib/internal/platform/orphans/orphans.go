@@ -42,10 +42,10 @@ func Find(cluster, desired []Object) []Object {
 // Report renders the orphans as one line per object, or a line saying there is none.
 func Report(release string, list []Object) string {
 	if len(list) == 0 {
-		return fmt.Sprintf("✔ %s : aucun objet orphelin\n", release)
+		return fmt.Sprintf("✔ %s: no orphan object\n", release)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "⚠ %s : %d objet(s) orphelin(s), présents dans le cluster et absents de la définition\n", release, len(list))
+	fmt.Fprintf(&b, "⚠ %s: %d orphan object(s), present in the cluster and absent from the definition\n", release, len(list))
 	for _, o := range list {
 		fmt.Fprintf(&b, "  %s/%s\n", o.Kind, o.Name)
 	}
