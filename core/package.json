@@ -1,5 +1,5 @@
 {
-  "name": "devzone",
+  "name": "devzone-core",
   "version": "0.0.0",
   "description": "Ton poste de développement Linux, prêt en une commande, identique sur Mac, Windows et Linux.",
   "license": "GPL-3.0-only",
