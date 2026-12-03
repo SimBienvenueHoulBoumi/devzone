@@ -17,7 +17,6 @@ src/*
 charts/devzone-argocd/charts/
 charts/devzone-gitlab/charts/
 /bin/
-/.devcontainer/bin/
 /dist/
 
 # Core dumps written at the root of a worktree by a crashed process.

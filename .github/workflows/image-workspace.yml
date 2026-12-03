@@ -52,7 +52,7 @@ jobs:
         working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o ".devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
           done
       # Public DNS for the runner Docker: its DNS sometimes fails on archive.ubuntu.com (#468)
       - name: Runner Docker DNS
@@ -66,7 +66,7 @@ jobs:
         continue-on-error: true
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
-          configFile: .devcontainer/devcontainer.json
+          configFile: devzone-core/.devcontainer/devcontainer.json
           imageName: ghcr.io/simbienvenuehoulboumi/devzone-workspace
           imageTag: ${{ github.sha }}
           push: never
@@ -77,7 +77,7 @@ jobs:
         if: steps.build.outcome == 'failure'
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
-          configFile: .devcontainer/devcontainer.json
+          configFile: devzone-core/.devcontainer/devcontainer.json
           imageName: ghcr.io/simbienvenuehoulboumi/devzone-workspace
           imageTag: ${{ github.sha }}
           push: never
@@ -118,7 +118,7 @@ jobs:
         working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o ".devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
           done
       - name: Image version
         id: version
@@ -140,7 +140,7 @@ jobs:
         continue-on-error: true
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
-          configFile: .devcontainer/devcontainer.json
+          configFile: devzone-core/.devcontainer/devcontainer.json
           imageName: ghcr.io/simbienvenuehoulboumi/devzone-workspace
           imageTag: ${{ steps.version.outputs.version }},latest
           platform: linux/amd64,linux/arm64
@@ -152,7 +152,7 @@ jobs:
         if: steps.publish.outcome == 'failure'
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
-          configFile: .devcontainer/devcontainer.json
+          configFile: devzone-core/.devcontainer/devcontainer.json
           imageName: ghcr.io/simbienvenuehoulboumi/devzone-workspace
           imageTag: ${{ steps.version.outputs.version }},latest
           platform: linux/amd64,linux/arm64

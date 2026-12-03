@@ -132,7 +132,7 @@ jobs:
       - name: Repowarden at the same pinned version as the container
         if: steps.retards.outputs.present == 'true' || steps.outils.outputs.present == 'true'
         run: |
-          version="$(sed -nE 's/^REPOWARDEN_VERSION=([^[:space:]]+)$/\1/p' .devcontainer/versions.env | head -1)"
+          version="$(sed -nE 's/^REPOWARDEN_VERSION=([^[:space:]]+)$/\1/p' devzone-core/.devcontainer/versions.env | head -1)"
           npm install -g "repowarden@$version"
       # The remote carries the App token: the pushes of the loops below are signed
       # by the App, which triggers the CI and the ticket tracking.
@@ -202,7 +202,7 @@ jobs:
             repowarden ticket "$n"
             go run ./lib/cmd/devzone-versions --appliquer "$paquet" "$nouvelle"
             # versions.env holds the repowarden version since #503
-            git add -- .devcontainer/versions.env .devcontainer/devzone
+            git add -- devzone-core/.devcontainer/versions.env .devcontainer/devzone
             repowarden cc -m "$paquet $nouvelle" \
               --type chore --scope devcontainer \
               --body "Bumps $paquet from $ancienne to $nouvelle, latest npm version." \
