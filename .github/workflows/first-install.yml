@@ -48,6 +48,9 @@ jobs:
           echo "$prefix/bin" >>"$GITHUB_PATH"
       - name: Scenario (first installation, report)
         working-directory: core
+        env:
+          # gh reads the devzone chart revision from GitHub (read-only token)
+          GH_TOKEN: ${{ github.token }}
         run: go run ./lib/cmd/devzone-first-install
       - name: Delete the disposable cluster
         if: always()
