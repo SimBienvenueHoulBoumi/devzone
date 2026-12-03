@@ -322,6 +322,7 @@ jobs:
       - name: devzone enable ai, then claude --version and opencode --version
         env:
           DEVZONE_STATE: ${{ runner.temp }}/devzone-modules
+        working-directory: devzone-core
         run: |
           uname -m
           node --version
