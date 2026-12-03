@@ -41,6 +41,7 @@ func main() {
 		{"argocd server ready", checkArgoCDReady},
 		{"no helm release except argocd", checkOnlyArgoHelm},
 		{"start the workspace", startWorkspace},
+		{"workspace pod ready", checkWorkspacePod},
 		{"enable postgres", enablePostgres},
 		{"postgres application healthy", checkPostgresApp},
 		{"applications declared in argocd", checkApplicationsDeclared},
@@ -211,4 +212,22 @@ func startWorkspace(work string) error {
 	cmd.Dir = filepath.Join(work, "mon-devzone")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	return cmd.Run()
+}
+
+// checkWorkspacePod waits for the workspace pod; when it is not ready, the pod
+// events are printed so the report shows why (image pull, crash, scheduling).
+func checkWorkspacePod(string) error {
+	out, err := exec.Command("kubectl", "-n", config.NamespaceWorkspace, "wait",
+		"pod/devzone-workspace-0", "--for=condition=Ready", "--timeout=300s").CombinedOutput()
+	if err == nil {
+		return nil
+	}
+	desc, _ := exec.Command("kubectl", "-n", config.NamespaceWorkspace, "describe",
+		"pod/devzone-workspace-0").CombinedOutput()
+	events := string(desc)
+	if i := strings.Index(events, "Events:"); i >= 0 {
+		events = events[i:]
+	}
+	fmt.Println(events)
+	return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
 }
