@@ -318,10 +318,11 @@ jobs:
       # the bats jobs, so this real arm64 host run does not need a shell fallback
       - name: Go binary of the pod for the arm64 host
         working-directory: devzone-core
-        run: go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
+        run: go build -o ".devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
       - name: devzone enable ai, then claude --version and opencode --version
         env:
           DEVZONE_STATE: ${{ runner.temp }}/devzone-modules
+        working-directory: devzone-core
         run: |
           uname -m
           node --version

@@ -55,7 +55,7 @@ jobs:
         run: |
           for goos in linux darwin windows; do
             for goarch in amd64 arm64; do
-              GOOS="$goos" GOARCH="$goarch" go build -o "../.devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone
+              GOOS="$goos" GOARCH="$goarch" go build -o ".devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone
             done
           done
       - name: line limit of the Go files
