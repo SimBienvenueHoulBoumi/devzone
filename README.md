@@ -32,13 +32,13 @@ devzone avoids them: the same environment on every workstation, on your machine.
 devzone prepares an Ubuntu environment with pinned tool versions, and runs it in one of these two places:
 
 - **inside the Kubernetes cluster** of your machine, by default, as soon as a cluster answers at creation: the workstation is a pod `devzone-workspace-0` (namespace `devzone-workspace`);
-Nothing is hosted: everything runs on your machine. `src/` is kept across rebuilds, and the projects of the workstation stay in the pod's volume. The mode of each workstation is written in `.devzone/config/modules` (`workspace=kubernetes`); the details are in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#kubernetes-workspace).
+Nothing is hosted: everything runs on your machine. `src/` is kept across rebuilds, and the projects of the workstation stay in the pod's volume. The mode of each workstation is written in `.devzone/config/modules` (`workspace=kubernetes`); the details are in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#kubernetes-workspace).
 
 ## Quick start
 
 ### Prerequisites
 
-- **Kubernetes (default mode)**: a Kubernetes 1.30 or newer cluster that answers, with `kubectl` and `helm` on the machine. On Mac and Windows, the simplest is the Docker Desktop cluster: *Settings → Kubernetes → Enable Kubernetes*. devzone itself does not need Docker in this mode, but the Docker Desktop cluster stops with Docker Desktop (if the cluster does not answer, see [Frequently asked questions](#frequently-asked-questions)). Details in the [Kubernetes workspace](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#kubernetes-workspace).
+- **Kubernetes (default mode)**: a Kubernetes 1.30 or newer cluster that answers, with `kubectl` and `helm` on the machine. On Mac and Windows, the simplest is the Docker Desktop cluster: *Settings → Kubernetes → Enable Kubernetes*. devzone itself does not need Docker in this mode, but the Docker Desktop cluster stops with Docker Desktop (if the cluster does not answer, see [Frequently asked questions](#frequently-asked-questions)). Details in the [Kubernetes workspace](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#kubernetes-workspace).
 - Node and npm (for `npx` or the global installation).
 - `make` (only for `make uninstall`; on Windows without `make`, use `npx devzone uninstall`).
 
@@ -132,7 +132,7 @@ devzone mon-devzone
                             to get a cluster, then you rerun
 ```
 
-Without a cluster, in a terminal, devzone offers to choose a remote cluster (a context of your kubeconfig, whose name you retype to confirm) or to create a minikube; without a terminal, it stops and shows commands to copy (it never runs them, and no cloud credential passes through it): a remote cluster (`aws eks update-kubeconfig`, `gcloud container clusters get-credentials`, `az aks get-credentials`, which declare it in your kubeconfig; make it the current kubectl context), or a local cluster (Docker Desktop: *Settings → Kubernetes → Enable Kubernetes*, or `minikube start -p devzone`). Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#direct-creation-in-the-cluster).
+Without a cluster, in a terminal, devzone offers to choose a remote cluster (a context of your kubeconfig, whose name you retype to confirm) or to create a minikube; without a terminal, it stops and shows commands to copy (it never runs them, and no cloud credential passes through it): a remote cluster (`aws eks update-kubeconfig`, `gcloud container clusters get-credentials`, `az aks get-credentials`, which declare it in your kubeconfig; make it the current kubectl context), or a local cluster (Docker Desktop: *Settings → Kubernetes → Enable Kubernetes*, or `minikube start -p devzone`). Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#direct-creation-in-the-cluster).
 
 ### Check that everything works
 
@@ -159,7 +159,7 @@ git clone https://github.com/ton-compte/ton-projet.git
 mkdir mon-projet && cd mon-projet && git init -b main
 ```
 
-To learn more: [Starting a project](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#starting-a-project). Develop devzone in the pod with `devzone workspace start|shell|vscode`.
+To learn more: [Starting a project](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#starting-a-project). Develop devzone in the pod with `devzone workspace start|shell|vscode`.
 
 ## What devzone contains
 
@@ -167,7 +167,7 @@ To learn more: [Starting a project](https://github.com/SimBienvenueHoulBoumi/dev
 |---|---|
 | Languages | Java 21 + Maven + Gradle, Node LTS + pnpm, Go 1.27.4, Python 3.12 (apt) + uv |
 | Containers, Kubernetes | Host Docker (shared socket), kubectl, helm, k9s, kind; connection to the host cluster (`kubernetes` module); Testcontainers (`TESTCONTAINERS_HOST_OVERRIDE`); mounts (`$LOCAL_WORKSPACE_FOLDER`) |
-| GitHub (or GitLab), quality | gh, or glab connected to a GitLab instance (`devzone platform gitlab` in the container, [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#platform-github-or-gitlab)); repowarden (global git hooks), shellcheck, bats, actionlint, gitleaks, ruff, vulture, pytest |
+| GitHub (or GitLab), quality | gh, or glab connected to a GitLab instance (`devzone platform gitlab` in the container, [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#platform-github-or-gitlab)); repowarden (global git hooks), shellcheck, bats, actionlint, gitleaks, ruff, vulture, pytest |
 | AI assistants | Claude Code, opencode (`ai` module, disabled by default) |
 
 ## Installing a tool that stays
@@ -198,7 +198,7 @@ The list lives in `.devzone/config/packages` at the root of the devzone folder, 
 | Status | — | `devzone workspace status` |
 | **Uninstall** (Kubernetes objects of this devzone instance, after confirmation) | — | `devzone uninstall` (in a devzone folder) |
 
-In Kubernetes mode, the same commands apply to the pod `devzone-workspace-0`. The GitLab, PostgreSQL and Argo CD services are installed from the workstation: `devzone workspace services enable postgres` (see [the reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#devzone-services-in-the-kubernetes-workspace)). You can also develop there: `devzone workspace clone <url>` makes a working clone in the pod, `devzone ticket <n>` creates the worktree of a ticket there and `devzone agent` launches opencode there without a copy ([developing in the pod](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#developing-devzone-and-repowarden-in-the-pod)). Argo CD is installed by default there and keeps the deployments: interface at https://localhost:8443 (password `admin` in `.devzone/secrets/password`), GitOps repository `<login>/devzone-argocd` created on your GitHub, projects declared in `.devzone/config/argocd.conf` (`devzone workspace argocd app add <repo>`); see [Argo CD in the Kubernetes workspace](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#argo-cd-in-the-kubernetes-workspace).
+In Kubernetes mode, the same commands apply to the pod `devzone-workspace-0`. The GitLab, PostgreSQL and Argo CD services are installed from the workstation: `devzone workspace services enable postgres` (see [the reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#devzone-services-in-the-kubernetes-workspace)). You can also develop there: `devzone workspace clone <url>` makes a working clone in the pod, `devzone ticket <n>` creates the worktree of a ticket there and `devzone agent` launches opencode there without a copy ([developing in the pod](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#developing-devzone-and-repowarden-in-the-pod)). Argo CD is installed by default there and keeps the deployments: interface at https://localhost:8443 (password `admin` in `.devzone/secrets/password`), GitOps repository `<login>/devzone-argocd` created on your GitHub, projects declared in `.devzone/config/argocd.conf` (`devzone workspace argocd app add <repo>`); see [Argo CD in the Kubernetes workspace](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#argo-cd-in-the-kubernetes-workspace).
 
 In the container, `devzone --version` shows the version of the workspace image, and `devzone --help` lists all the commands. Extract:
 
@@ -228,7 +228,7 @@ The command shows the folder's version and the package's, and does nothing if th
 
 `src/`, `.devzone/config/modules`, `.devzone/config/packages`, `.devzone/secrets/password`, `.app`, `.devzone/state/log` and the Docker volumes are never touched.
 
-The Kubernetes workspace is updated separately: `devzone workspace update` moves it to the latest stable release (or `--version X.Y.Z`), image, charts and Argo CD at the same tag. **The pod `devzone-workspace-0` is recreated**: the VS Code windows attached to the pod are disconnected. The image is checked on ghcr.io before any write, and nothing changes if it does not exist yet. Details in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#updating-the-workspace).
+The Kubernetes workspace is updated separately: `devzone workspace update` moves it to the latest stable release (or `--version X.Y.Z`), image, charts and Argo CD at the same tag. **The pod `devzone-workspace-0` is recreated**: the VS Code windows attached to the pod are disconnected. The image is checked on ghcr.io before any write, and nothing changes if it does not exist yet. Details in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#updating-the-workspace).
 
 In the workspace pod, the `devzone` summary reports a more recent published version (npm check at most once a day, without blocking offline): `○ devzone X.Y.Z disponible : sur le poste, devzone update`.
 
@@ -236,17 +236,17 @@ In the workspace pod, the `devzone` summary reports a more recent published vers
 
 **Mode at creation**: `--kubernetes` (workspace in the cluster, refused without a cluster). Without an option, the cluster must answer, otherwise nothing is created (see [A cluster at creation](#a-cluster-at-creation)).
 
-**`ai` module**: enables Claude Code and opencode (pinned versions), with the repowarden guard that stops them before they modify `main` or `develop` or commit without `repowarden cc` (see [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#ai-assistants-guard)). To enable it: `devzone enable ai`. They are uninstalled when the module is disabled, but your logins stay in their volumes. The module also sets up a guard that stops the `docker` commands of agents: devzone is Kubernetes first, only pods are containers (`kubectl`, or a disposable pod, instead).
+**`ai` module**: enables Claude Code and opencode (pinned versions), with the repowarden guard that stops them before they modify `main` or `develop` or commit without `repowarden cc` (see [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#ai-assistants-guard)). To enable it: `devzone enable ai`. They are uninstalled when the module is disabled, but your logins stay in their volumes. The module also sets up a guard that stops the `docker` commands of agents: devzone is Kubernetes first, only pods are containers (`kubectl`, or a disposable pod, instead).
 
-**Models on your computer**: devzone hosts no model. If Ollama runs on your machine, `devzone enable ai` detects its models and connects them to opencode (nothing is installed or downloaded). `devzone ai` lists them with the default model, `devzone ai check` says whether each one is up to date without downloading anything, and `devzone ai rapport` details the selected model and why (the `DEVZONE_HOST_MODEL` variable, a measurement, or the rule “a code model first, then the smallest”). Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#opencode-configuration). The `llm` module (model hosted in the cluster) has been removed: devzone hosts no model.
+**Models on your computer**: devzone hosts no model. If Ollama runs on your machine, `devzone enable ai` detects its models and connects them to opencode (nothing is installed or downloaded). `devzone ai` lists them with the default model, `devzone ai check` says whether each one is up to date without downloading anything, and `devzone ai rapport` details the selected model and why (the `DEVZONE_HOST_MODEL` variable, a measurement, or the rule “a code model first, then the smallest”). Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#opencode-configuration). The `llm` module (model hosted in the cluster) has been removed: devzone hosts no model.
 
 **`kubernetes` module**: enables, at each startup, the connection to the host cluster and the installation of metrics-server on local clusters (to see CPU and RAM in k9s). To enable it: `devzone enable kubernetes`. Without this module, kubectl, helm, k9s and kind remain installed.
 
-**GitHub or GitLab platform**: GitHub by default (new architecture). To serve a team on GitLab: `devzone platform gitlab --url URL` (or without `--url` when the `gitlab` module is enabled, for the test instance): glab is installed (pinned version, checksum verified) and connected to the instance, and `devzone` shows it instead of the `gh` checks. `devzone platform github` goes back (glab removed). GitLab is reachable directly from the workstation without a temporary relay. Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#platform-github-or-gitlab).
+**GitHub or GitLab platform**: GitHub by default (new architecture). To serve a team on GitLab: `devzone platform gitlab --url URL` (or without `--url` when the `gitlab` module is enabled, for the test instance): glab is installed (pinned version, checksum verified) and connected to the instance, and `devzone` shows it instead of the `gh` checks. `devzone platform github` goes back (glab removed). GitLab is reachable directly from the workstation without a temporary relay. Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#platform-github-or-gitlab).
 
 **`postgres` module**: a shared PostgreSQL, one database per project (see [Connecting to PostgreSQL](#connecting-to-postgresql)). To enable it: `devzone enable postgres`.
 
-**`argocd` module**: Argo CD on the devzone cluster, interface at https://127.0.0.1:8443 in the container (see [Argo CD](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#argo-cd)). To enable it: `devzone enable argocd`. With the module on, GitLab, PostgreSQL, MySQL, the workspace and the catalogue applications are Applications, development clones included; an existing installation is adopted without losing data, and without a usable revision the command fails instead of installing directly. Argo CD itself is the only exception.
+**`argocd` module**: Argo CD on the devzone cluster, interface at https://127.0.0.1:8443 in the container (see [Argo CD](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#argo-cd)). To enable it: `devzone enable argocd`. With the module on, GitLab, PostgreSQL, MySQL, the workspace and the catalogue applications are Applications, development clones included; an existing installation is adopted without losing data, and without a usable revision the command fails instead of installing directly. Argo CD itself is the only exception.
 
 **`devzone agent --pod` option**: launches an agent session in an isolated disposable pod (ticket #222). The pod is created with limited resources (2 CPU, 4 Gi memory), restricted mounts of the workspace and the state, and a mandatory affinity to the workspace pod. It isolates: the ticket's worktree at the same path as in the workspace, the repository's `.git`, and state subfolders (.config/opencode, .local/share/opencode, .local/state/oc-lancer, .local/npm read-only). It does NOT isolate: the network (unfiltered, that is #220), the host kubeconfig, `~/.config/gh`, `~/.claude`, the other worktrees, and, since the repository's `.git` is mounted, the git references of the other branches remain readable and writable there. Without `--pod`, the current `devzone agent` behavior is strictly unchanged.
 
@@ -330,7 +330,7 @@ spring:
     password: ${DB_PASSWORD}
 ```
 
-Other commands: `devzone postgres list`, `devzone postgres psql monprojet` (console), `devzone postgres delete monprojet`, `devzone cluster [CTX]` (to see or change the cluster). Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#postgresql).
+Other commands: `devzone postgres list`, `devzone postgres psql monprojet` (console), `devzone postgres delete monprojet`, `devzone cluster [CTX]` (to see or change the cluster). Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#postgresql).
 
 ### Viewing the database contents
 
@@ -376,7 +376,7 @@ A project's user owns **its** database (it creates tables, indexes, data in it) 
 
 ## See my application in the browser
 
-On the Kubernetes workstation, `devzone workspace start` starts a port watcher: each TCP port ≥ 1024 that listens in the pod is relayed to `127.0.0.1` of the workstation, at the same number, by `kubectl port-forward`. A server started in the pod (`npm run dev`, port 5173) therefore answers at `http://localhost:5173`, without a command. The enabled services (PostgreSQL, MySQL, Argo CD) are relayed too, on their usual port. The Services of applications deployed in the cluster are relayed the same way, each on a local port (80 → 8080; a port already taken elsewhere becomes another port): `devzone workspace ports status` shows their URL `http://127.0.0.1:<port>`. A Service can be excluded with the annotation `devzone.io/relay: "false"`. The watcher is driven with `devzone workspace ports start|stop|status`; details in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#applications-and-services-on-the-workstations-localhost). Its automatic start needs no command: the Go program installs or repairs it after a folder creation, an update or any successful devzone command from a devzone folder, silently once it is current. `devzone workspace ports disable` and `devzone uninstall` remember the refusal in `.devzone/state/ports-disabled` in that folder; `devzone workspace ports enable` removes the marker. On Windows, the automatic start is a scheduled task of the user (#903); it has not yet been tried on a real Windows workstation, only with Go tests.
+On the Kubernetes workstation, `devzone workspace start` starts a port watcher: each TCP port ≥ 1024 that listens in the pod is relayed to `127.0.0.1` of the workstation, at the same number, by `kubectl port-forward`. A server started in the pod (`npm run dev`, port 5173) therefore answers at `http://localhost:5173`, without a command. The enabled services (PostgreSQL, MySQL, Argo CD) are relayed too, on their usual port. The Services of applications deployed in the cluster are relayed the same way, each on a local port (80 → 8080; a port already taken elsewhere becomes another port): `devzone workspace ports status` shows their URL `http://127.0.0.1:<port>`. A Service can be excluded with the annotation `devzone.io/relay: "false"`. The watcher is driven with `devzone workspace ports start|stop|status`; details in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#applications-and-services-on-the-workstations-localhost). Its automatic start needs no command: the Go program installs or repairs it after a folder creation, an update or any successful devzone command from a devzone folder, silently once it is current. `devzone workspace ports disable` and `devzone uninstall` remember the refusal in `.devzone/state/ports-disabled` in that folder; `devzone workspace ports enable` removes the marker. On Windows, the automatic start is a scheduled task of the user (#903); it has not yet been tried on a real Windows workstation, only with Go tests.
 
 The relays kept in the state of a workstation instance are listed and closed with `devzone port`:
 
@@ -389,7 +389,7 @@ In the Kubernetes workspace, the applications and services of the pod use `devzo
 
 From the workstation: `http://localhost:8080`. The manual relay is recreated automatically at container startup, toward the container's current address; it is removed by `make uninstall` (label `devzone.instance`). The automatic relay disappears with the application.
 
-Spring Boot listens on `0.0.0.0` by default: do not set `server.address` to `127.0.0.1`, otherwise the relay cannot reach the application. A port already taken on the workstation, an invalid port or an unreachable host Docker are refused with a non-zero exit code. Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#ports-to-the-workstation).
+Spring Boot listens on `0.0.0.0` by default: do not set `server.address` to `127.0.0.1`, otherwise the relay cannot reach the application. A port already taken on the workstation, an invalid port or an unreachable host Docker are refused with a non-zero exit code. Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#ports-to-the-workstation).
 
 ## Frequently asked questions
 
@@ -409,7 +409,7 @@ Spring Boot listens on `0.0.0.0` by default: do not set `server.address` to `127
   - **Docker answers, not the cluster**: `✖ Kubernetes cluster <contexte> unreachable (<serveur>): enable Kubernetes in Docker Desktop (Settings → Kubernetes) or check kubectl config get-contexts`. Enable Kubernetes in Docker Desktop (*Settings → Kubernetes → Enable Kubernetes*).
   - **Other cluster**: `✖ Kubernetes cluster <contexte> unreachable (<serveur>)`, followed by `Check the contexts: kubectl config get-contexts`. Check the chosen context, or change it with `devzone use CTX`.
 
-  Details in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md#the-cluster-does-not-answer).
+  Details in the [reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#the-cluster-does-not-answer).
 - **Git identity problem when committing**: set it once. With GitHub: `gh auth login -s workflow` (the identity is deduced automatically). Without GitHub: `git config --file ~/.config/git/config user.name "<nom>"` and `git config --file ~/.config/git/config user.email "<email>"`.
 - **`devzone workspace start` seems stuck**: follow the detail with `devzone workspace status` and the pod logs.
 
@@ -441,8 +441,8 @@ npm uninstall -g devzone
 
 ## Going further
 
-- [Detailed reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/reference.md)
-- [Contributing](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.1/lib/manage/docs/contributing.md): tests, delivery process and organization
+- [Detailed reference](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md)
+- [Contributing](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/contributing.md): tests, delivery process and organization
 
 ## License
 
