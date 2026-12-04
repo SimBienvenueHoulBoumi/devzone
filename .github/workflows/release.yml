@@ -77,6 +77,10 @@ jobs:
       packages: write
     with:
       tag: ${{ needs.release.outputs.tag_name }}
+    # The reusable workflow checks out devzone-core with this secret: it must be
+    # passed explicitly, a called workflow does not inherit the caller's secrets
+    secrets:
+      DEVZONE_CORE_TOKEN: ${{ secrets.DEVZONE_CORE_TOKEN }}
 
   # Ticket tracking: delivered in a prerelease -> preprod; published, or
   # delivered on main without a new version (neither fix nor feat) -> done and closed

@@ -14,6 +14,10 @@ on:
         description: Release tag (vX.Y.Z)
         type: string
         required: true
+    secrets:
+      DEVZONE_CORE_TOKEN:
+        description: Token to check out devzone-core (private)
+        required: false
   workflow_dispatch:
     inputs:
       tag:
