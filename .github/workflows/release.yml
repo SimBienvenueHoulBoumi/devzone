@@ -58,14 +58,42 @@ jobs:
     # New release, or manual run: catches up the last release if it is not on
     # npm yet (no effect otherwise)
     if: vars.REPOWARDEN_NPM == 'true' && (needs.release.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch')
-    uses: simdevWarden/repowarden/.github/workflows/npm-publish.yml@v4
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
-    with:
-      tag: ${{ needs.release.outputs.tag_name }}
-    secrets:
-      npm-token: ${{ secrets.NPM_TOKEN }}
+      id-token: write # confiance OIDC (trusted publishing) : pas de jeton npm
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Version de devzone-core (go.mod)
+        id: core
+        run: echo "ref=$(grep -o 'devzone-core v[0-9.]*' go.mod | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      # devzone-core est le paquet npm : son prepack compile les binaires et copie
+      # les fichiers racine de ce dépôt (il doit donc se trouver dans core/)
+      - uses: actions/checkout@v7
+        with:
+          repository: SimBienvenueHoulBoumi/devzone-core
+          ref: ${{ steps.core.outputs.ref }}
+          token: ${{ secrets.DEVZONE_CORE_TOKEN }}
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: core/go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publier devzone sur npm (version du tag)
+        working-directory: core
+        env:
+          TAG: ${{ needs.release.outputs.tag_name }}
+        run: |
+          npm install -g npm@latest
+          npm --version
+          npm pkg set name=devzone version="${TAG#v}"
+          npm publish --provenance --access public --tag latest
 
   # Kubernetes workspace image published at each delivery (#486)
   image:
