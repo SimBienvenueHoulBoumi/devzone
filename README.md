@@ -159,7 +159,7 @@ git clone https://github.com/ton-compte/ton-projet.git
 mkdir mon-projet && cd mon-projet && git init -b main
 ```
 
-To learn more: [Starting a project](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#starting-a-project). Develop devzone in the pod with `devzone workspace start|shell|vscode`.
+To learn more: [Starting a project](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#starting-a-project). Develop devzone in the pod with `devzone workspace start|shell`.
 
 ## What devzone contains
 
