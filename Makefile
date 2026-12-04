@@ -1,7 +1,7 @@
 # Workstation control without VS Code
 
 .DEFAULT_GOAL := help
-.PHONY: help hors-conteneur test-fonctionnel test-cli desinstaller uninstall
+.PHONY: help hors-conteneur test-fonctionnel test-cli desinstaller uninstall secrets-app
 
 # These commands control the container from the host: run in the container
 # (which uses the host Docker, #291), they would create a second devzone next
@@ -29,3 +29,9 @@ desinstaller: hors-conteneur ## Removes Kubernetes objects of this devzone insta
 
 uninstall: hors-conteneur ## Removes Kubernetes objects of this devzone instance, after confirmation (alias of the remove target)
 	@bash "$$(go list -m -f '{{.Dir}}' github.com/SimBienvenueHoulBoumi/devzone-core)/lib/manage/devzone" uninstall
+
+# Writes the four repowarden secrets of devzone-core from the App's private key.
+# Existing secrets are kept; FORCE=1 rewrites them; PEM=<file> picks the key
+# (default: the newest .pem of ~/Downloads). The App ID defaults to the public one.
+secrets-app: ## Pose les secrets repowarden de devzone-core (existants conservés ; FORCE=1, PEM=<fichier>)
+	@go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-app-secrets $(if $(FORCE),-force) $(if $(PEM),-pem "$(PEM)")
