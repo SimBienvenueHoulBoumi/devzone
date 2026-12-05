@@ -56,7 +56,7 @@ jobs:
         working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o ".devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o ".devcontainer/bin/devzone-pod-linux-$arch" ./lib/cmd/devzone-pod
           done
       # Public DNS for the runner Docker: its DNS sometimes fails on archive.ubuntu.com (#468)
       - name: Runner Docker DNS
@@ -122,7 +122,7 @@ jobs:
         working-directory: devzone-core
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o ".devcontainer/bin/devzone-pod-linux-$(go env GOARCH)" ./lib/cmd/devzone-pod
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -o ".devcontainer/bin/devzone-pod-linux-$arch" ./lib/cmd/devzone-pod
           done
       - name: Image version
         id: version
