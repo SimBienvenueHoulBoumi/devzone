@@ -29,7 +29,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: simdevWarden/repowarden/.github/workflows/release-auto.yml@v4
+    uses: simdevWarden/repowarden/.github/workflows/release-auto.yml@v4.18.0
     permissions: { contents: write, pull-requests: write, actions: write, checks: read, statuses: write, issues: read }
     with:
       mode: tag
