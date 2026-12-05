@@ -1,12 +1,12 @@
 {
   "name": "devzone-workstation",
   "private": true,
-  "description": "Commandes de développement de devzone : remplacent les cibles de l'ancien Makefile. Le paquet publié (npm devzone) ne contient pas ce fichier.",
+  "description": "Development commands of devzone, replacing the former Makefile targets. The published npm package (devzone) does not contain this file.",
   "scripts": {
-    "hors-conteneur": "if [ -f /.dockerenv ] || [ \"$PWD\" = /workspaces/devzone ]; then echo '✖ run it on your machine (Mac or PC terminal), not in the devzone pod.' >&2; exit 1; fi",
-    "test:fonctionnel": "npm run -s hors-conteneur && go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-pod-test",
-    "test:cli": "npm run -s hors-conteneur && go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-cli-test",
-    "desinstaller": "npm run -s hors-conteneur && bash \"$(go list -m -f '{{.Dir}}' github.com/SimBienvenueHoulBoumi/devzone-core)/lib/manage/devzone\" uninstall",
+    "outside-container": "if [ -f /.dockerenv ] || [ \"$PWD\" = /workspaces/devzone ]; then echo '✖ run it on your machine (Mac or PC terminal), not in the devzone pod.' >&2; exit 1; fi",
+    "test:functional": "npm run -s outside-container && go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-pod-test",
+    "test:cli": "npm run -s outside-container && go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-cli-test",
+    "uninstall": "npm run -s outside-container && bash \"$(go list -m -f '{{.Dir}}' github.com/SimBienvenueHoulBoumi/devzone-core)/lib/manage/devzone\" uninstall",
     "secrets:app": "go run github.com/SimBienvenueHoulBoumi/devzone-core/lib/cmd/devzone-app-secrets"
   }
 }
