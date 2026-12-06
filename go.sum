@@ -34,3 +34,7 @@ github.com/SimBienvenueHoulBoumi/devzone-core v0.1.26 h1:KyZjwsOJQtxytGF+a4hYjxo
 github.com/SimBienvenueHoulBoumi/devzone-core v0.1.26/go.mod h1:FhPWmCdrmm1bmhaGRgXr0vFRcZA7gv6RE+OpmlSJKjs=
 github.com/SimBienvenueHoulBoumi/devzone-core v0.1.27 h1:AVsZf66UXk4SnhhIbCMtgMoMfMQ3hDVpm5P4dvY7AQE=
 github.com/SimBienvenueHoulBoumi/devzone-core v0.1.27/go.mod h1:FhPWmCdrmm1bmhaGRgXr0vFRcZA7gv6RE+OpmlSJKjs=
+github.com/SimBienvenueHoulBoumi/devzone-core v0.1.28 h1:diSwP+SnHequTNoc0t+YYN/3XR+yaW+hGq4BFPVZVQo=
+github.com/SimBienvenueHoulBoumi/devzone-core v0.1.28/go.mod h1:FhPWmCdrmm1bmhaGRgXr0vFRcZA7gv6RE+OpmlSJKjs=
+github.com/SimBienvenueHoulBoumi/devzone-core v0.1.29 h1:hyO84UdaqaKHVNpb0MePKGeMq7DRemqh7C+ldJ8FLZA=
+github.com/SimBienvenueHoulBoumi/devzone-core v0.1.29/go.mod h1:FhPWmCdrmm1bmhaGRgXr0vFRcZA7gv6RE+OpmlSJKjs=
