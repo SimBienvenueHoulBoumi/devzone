@@ -23,3 +23,11 @@ charts/devzone-gitlab/charts/
 /core.[0-9]*
 
 # Binaries of the npm package, built by prepack (not versioned)
+
+# Configuration du conteneur de dev, lue depuis devzone-core (non versionnée ici)
+/.devcontainer/
+# Sauvegardes de devzone update
+.devzone.backup/
+# Each workspace project has its own git repository
+workspace/*
+!workspace/.gitkeep
