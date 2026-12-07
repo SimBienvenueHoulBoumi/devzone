@@ -40,7 +40,6 @@ Nothing is hosted: everything runs on your machine. `src/` is kept across rebuil
 
 - **Kubernetes (default mode)**: a Kubernetes 1.30 or newer cluster that answers, with `kubectl` and `helm` on the machine. On Mac and Windows, the simplest is the Docker Desktop cluster: *Settings → Kubernetes → Enable Kubernetes*. devzone itself does not need Docker in this mode, but the Docker Desktop cluster stops with Docker Desktop (if the cluster does not answer, see [Frequently asked questions](#frequently-asked-questions)). Details in the [Kubernetes workspace](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#kubernetes-workspace).
 - Node and npm (for `npx` or the global installation).
-- `make` (only for `make uninstall`; on Windows without `make`, use `npx devzone uninstall`).
 
 On Windows: it is recommended to clone with Git for Windows (the scripts keep LF line endings thanks to `.gitattributes`, and the npm command finds the `bash` it requires).
 
@@ -387,16 +386,15 @@ devzone port --close <n> # removes the relay and its port from the state
 
 In the Kubernetes workspace, the applications and services of the pod use `devzone workspace ports` instead: their relays are driven from the workstation by `kubectl port-forward`.
 
-From the workstation: `http://localhost:8080`. The manual relay is recreated automatically at container startup, toward the container's current address; it is removed by `make uninstall` (label `devzone.instance`). The automatic relay disappears with the application.
+From the workstation: `http://localhost:8080`. The manual relay is recreated automatically at container startup, toward the container's current address; it is removed by `npx devzone uninstall` (label `devzone.instance`). The automatic relay disappears with the application.
 
 Spring Boot listens on `0.0.0.0` by default: do not set `server.address` to `127.0.0.1`, otherwise the relay cannot reach the application. A port already taken on the workstation, an invalid port or an unreachable host Docker are refused with a non-zero exit code. Details in [https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md](https://github.com/SimBienvenueHoulBoumi/devzone-core/blob/v0.1.8/lib/manage/docs/reference.md#ports-to-the-workstation).
 
 ## Frequently asked questions
 
-- **Docker absent or stopped**: `npx devzone`, `devzone workspace start` and `make uninstall` check Docker first and tell you what to do: install it (Docker Desktop, or Docker Engine on Linux), start Docker Desktop, or, on Linux, add your account to the `docker` group (`sudo usermod -aG docker $USER`, then a new session). With `npx devzone mon-devzone`, the folder is created anyway: once Docker is started, `cd mon-devzone && devzone workspace start`.
+- **Docker absent or stopped**: `npx devzone`, `devzone workspace start` and `npx devzone uninstall` check Docker first and tell you what to do: install it (Docker Desktop, or Docker Engine on Linux), start Docker Desktop, or, on Linux, add your account to the `docker` group (`sudo usermod -aG docker $USER`, then a new session). With `npx devzone mon-devzone`, the folder is created anyway: once Docker is started, `cd mon-devzone && devzone workspace start`.
 - **Access to the host's Docker socket**: the host machine's Docker socket is mounted in the container. This grants administrator access to the host's Docker, including for AI agents. It is a deliberate security trade-off documented in the Limits section. To restrict access, use the mechanisms specific to Docker Desktop/Linux.
 - **The first launch is long**: this is normal (building the image, downloading the base images). It takes 4 to 5 min as measured, plus the download of the base images on a new machine.
-- **`make` is missing on Windows**: you can use `npx @devcontainers/cli` (see the table “Day to day”) or Git Bash. The scripts are compatible (LF line endings).
 - **The Kubernetes cluster does not answer**: devzone never creates a cluster. At creation, without a cluster that answers (within 5 s), nothing is created: the command fails (code 1), says why and lists the ways to get a cluster (see [A cluster at creation](#a-cluster-at-creation)):
 
   ```text
